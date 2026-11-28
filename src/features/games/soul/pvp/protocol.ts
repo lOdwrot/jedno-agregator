@@ -4,16 +4,16 @@ import { PARISH_CARDS } from "../data/parish";
 import { TALE_CARDS } from "../data/tales";
 import { FINISH_BONUS } from "../data/types";
 import type { Action } from "../engine/actions";
-import type { DeckList, Game } from "../engine/state";
+import type { DeckList, Game, PlayerId } from "../engine/state";
 
 /** Bump when the engine or the messages change — older clients are turned away politely. */
-export const PROTOCOL = 14;
+export const PROTOCOL = 15;
 
 export type Msg =
   /** guest → host, right after connecting */
-  | { t: "hello"; v: number; name: string; deck: DeckList }
-  /** host → guest: a new game (also a rematch), in the host's ("me") perspective */
-  | { t: "start"; game: Game }
+  | { t: "hello"; v: number; name: string; deck: DeckList; sleeve?: string }
+  /** host → guest: a new game (also a rematch), in the host's ("me") perspective, + both sleeves */
+  | { t: "start"; game: Game; sleeves?: Record<PlayerId, string> }
   /** guest → host: a move the guest wants to make */
   | { t: "act"; a: Action }
   /** host → guest: the n-th move of the game (either player's) + checksum of the state after it */

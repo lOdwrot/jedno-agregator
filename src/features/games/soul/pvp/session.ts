@@ -11,6 +11,8 @@ export interface Session {
   /** Host only — to deal a rematch. */
   decks?: Record<PlayerId, DeckList>;
   names: Record<PlayerId, string>;
+  /** Card sleeves of both players, in the host's perspective ("me" = host). */
+  sleeves: Record<PlayerId, string>;
 }
 
 export const newPvpGame = (decks: Record<PlayerId, DeckList>, names: Record<PlayerId, string>) =>

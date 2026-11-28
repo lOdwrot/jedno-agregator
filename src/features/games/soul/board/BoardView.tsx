@@ -27,6 +27,8 @@ interface Props {
   theme?: BoardTheme;
   /** A card that needs a target was dropped on the table, not on a card: let the player pick one. */
   onChooseTarget?: (uid: number) => void;
+  /** Sleeves of the bottom ("me") and top ("ai") side as the screen shows them. */
+  sleeves?: Partial<Record<PlayerId, string>>;
 }
 
 const ZONE_LABEL = {
@@ -67,6 +69,7 @@ export function BoardView({
   onDiscard,
   theme = "default",
   onChooseTarget,
+  sleeves,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 390, h: 640 });
@@ -89,7 +92,7 @@ export function BoardView({
     void loadBoard()
       .then(async ({ BoardRenderer: R }) => {
         r = new R();
-        await r.init(el, reduced, theme);
+        await r.init(el, reduced, theme, sleeves);
         if (!alive) return r.destroy();
         r.resize(el.clientWidth, el.clientHeight);
         renderer.current = r;

@@ -18,15 +18,18 @@ export function PvpDuel({ session, onExit }: Props) {
   const [gone, setGone] = useState<string | null>(null);
   const [rematch, setRematch] = useState<"asked" | "wanted" | null>(null);
   const net = useMemo(() => ({ role, link }), [role, link]);
+  // the screen shows its own seat at the bottom: the guest sees the host's sleeve on top
+  const sleeves =
+    role === "host" ? session.sleeves : { me: session.sleeves.ai, ai: session.sleeves.me };
 
   const deal = useCallback(() => {
     if (!session.decks) return;
     const g = newPvpGame(session.decks, names);
-    link.send({ t: "start", game: g });
+    link.send({ t: "start", game: g, sleeves: session.sleeves });
     setOver(null);
     setRematch(null);
     setGame((p) => ({ g, key: p.key + 1 }));
-  }, [link, names, session.decks]);
+  }, [link, names, session.decks, session.sleeves]);
 
   useEffect(() => {
     const off = link.onMessage((m) => {
@@ -67,6 +70,7 @@ export function PvpDuel({ session, onExit }: Props) {
       key={game.key}
       initial={game.g}
       opponent={{ emoji: "🤝", name: rival }}
+      sleeves={sleeves}
       net={net}
       frozen={!!gone}
       onOver={setOver}

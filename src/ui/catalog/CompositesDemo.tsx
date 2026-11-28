@@ -26,6 +26,7 @@ import { Demo, Group } from "./Demo";
 export function CompositesDemo() {
   const [dialog, setDialog] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [full, setFull] = useState(false);
   const [sel, setSel] = useState("");
   const { toast } = useToast();
   return (
@@ -35,6 +36,9 @@ export function CompositesDemo() {
           <Button onClick={() => setDialog(true)}>Otwórz Dialog</Button>
           <Button variant="navy" onClick={() => setSheet(true)}>
             Otwórz Sheet
+          </Button>
+          <Button variant="soft" onClick={() => setFull(true)}>
+            Sheet od dołu (pełny ekran)
           </Button>
           <Button variant="soft" onClick={() => toast("Zapisano!", { tone: "success" })}>
             Toast
@@ -62,6 +66,9 @@ export function CompositesDemo() {
               { value: "2", label: "Caritas" },
             ]}
           />
+        </Sheet>
+        <Sheet open={full} onClose={() => setFull(false)} side="bottom" title="Podgląd">
+          <Text>Panel wyjeżdża z dołu i zajmuje cały ekran — na każdej szerokości.</Text>
         </Sheet>
       </Demo>
       <Demo name="TextField">

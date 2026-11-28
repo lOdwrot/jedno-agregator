@@ -21,7 +21,10 @@ export function InPlayStatus({ g, c, compact = false }: { g: Game; c: InPlay; co
   return (
     <section
       aria-label="Stan postaci na stole"
-      className={cn("flex flex-col rounded-card bg-navy text-white", compact ? "gap-2 p-2" : "gap-3 p-3")}
+      className={cn(
+        "flex flex-col rounded-card bg-navy text-white",
+        compact ? "gap-2 p-2" : "gap-3 p-3",
+      )}
     >
       <div className="flex items-center gap-3">
         <p

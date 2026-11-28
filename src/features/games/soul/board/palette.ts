@@ -37,6 +37,13 @@ const TOKENS = [
   "silver-300",
   "silver-500",
   "silver-700",
+  "sleeve-crimson-900",
+  "sleeve-crimson-600",
+  "sleeve-crimson-400",
+  "sleeve-emerald-900",
+  "sleeve-emerald-600",
+  "sleeve-emerald-400",
+  "sleeve-frame",
 ] as const;
 
 export type Token = (typeof TOKENS)[number];

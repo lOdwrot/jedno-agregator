@@ -15,10 +15,12 @@ interface Props {
   onFinish: (won: boolean) => number;
   onAgain: () => void;
   onExit: () => void;
+  /** The player's card sleeve. */
+  sleeve?: string;
 }
 
 /** The tutorial duel: fixed decks, a guide for the first two souls, the last two on your own. */
-export function TutorialDuel({ onFinish, onAgain, onExit }: Props) {
+export function TutorialDuel({ onFinish, onAgain, onExit, sleeve }: Props) {
   const [initial] = useState<Game>(createTutorialGame);
   const [over, setOver] = useState<{ won: boolean; reason: string; earned: number } | null>(null);
   const onOver = useCallback(
@@ -32,6 +34,7 @@ export function TutorialDuel({ onFinish, onAgain, onExit }: Props) {
     <DuelView
       initial={initial}
       opponent={OPPONENT}
+      sleeves={{ me: sleeve }}
       tutorial={SCRIPT}
       onOver={onOver}
       exitLabel="Przerwij samouczek i wróć do menu"

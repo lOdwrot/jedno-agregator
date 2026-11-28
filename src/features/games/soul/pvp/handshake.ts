@@ -3,6 +3,7 @@ import type { DeckList } from "../engine/state";
 import type { Link } from "./link";
 import { cleanName, PROTOCOL, validDeck, type Msg } from "./protocol";
 import { newPvpGame, type Session } from "./session";
+import { cleanSleeve } from "../sleeves/catalog";
 
 const WAIT = 15000;
 
@@ -21,7 +22,12 @@ function next<T extends Msg["t"]>(link: Link, types: T[]): Promise<Extract<Msg, 
   });
 }
 
-export async function hostHandshake(link: Link, name: string, deck: DeckList): Promise<Session> {
+export async function hostHandshake(
+  link: Link,
+  name: string,
+  deck: DeckList,
+  sleeve?: string,
+): Promise<Session> {
   const hello = await next(link, ["hello"]);
   const refuse = (reason: string) => {
     link.send({ t: "refuse", reason });
@@ -35,17 +41,24 @@ export async function hostHandshake(link: Link, name: string, deck: DeckList): P
   const names = { me: cleanName(name, "Gospodarz"), ai: cleanName(hello.name, "Gość") };
   const decks = { me: deck, ai: hello.deck };
   const game = newPvpGame(decks, names);
-  link.send({ t: "start", game });
-  return { role: "host", link, game, decks, names };
+  const sleeves = { me: cleanSleeve(sleeve), ai: cleanSleeve(hello.sleeve) };
+  link.send({ t: "start", game, sleeves });
+  return { role: "host", link, game, decks, names, sleeves };
 }
 
-export async function guestHandshake(link: Link, name: string, deck: DeckList): Promise<Session> {
-  link.send({ t: "hello", v: PROTOCOL, name: cleanName(name, "Gość"), deck });
+export async function guestHandshake(
+  link: Link,
+  name: string,
+  deck: DeckList,
+  sleeve?: string,
+): Promise<Session> {
+  link.send({ t: "hello", v: PROTOCOL, name: cleanName(name, "Gość"), deck, sleeve });
   const m = await next(link, ["start", "refuse"]);
   if (m.t === "refuse") {
     link.close();
     throw new Error(m.reason);
   }
   const names = m.game.pvp?.names ?? { me: "Gospodarz", ai: "Gość" };
-  return { role: "guest", link, game: m.game, names };
+  const sleeves = { me: cleanSleeve(m.sleeves?.me), ai: cleanSleeve(m.sleeves?.ai ?? sleeve) };
+  return { role: "guest", link, game: m.game, names, sleeves };
 }

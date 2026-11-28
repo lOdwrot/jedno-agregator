@@ -8,6 +8,7 @@ import { albumEntries, albumTally, type AlbumEntry } from "../collection/album";
 import type { Profile } from "../collection/profile";
 import { CardMini } from "../components/CardMini";
 import { AlbumCardDialog } from "./AlbumCardDialog";
+import { activeSleeve } from "../sleeves/shop";
 
 type Filter = "all" | "owned" | "missing" | "prestige";
 const FILTERS: { value: Filter; label: string }[] = [
@@ -143,7 +144,7 @@ export function Album({ profile }: { profile: Profile }) {
       ) : (
         <p className="text-ink-muted">Nie ma tu jeszcze żadnej karty.</p>
       )}
-      <AlbumCardDialog entry={open} onClose={() => setOpen(null)} />
+      <AlbumCardDialog entry={open} sleeve={activeSleeve(profile)} onClose={() => setOpen(null)} />
     </div>
   );
 }

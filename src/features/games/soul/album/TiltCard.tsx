@@ -5,10 +5,11 @@ import { getCard } from "../data/cards";
 import type { Finish } from "../data/types";
 import { CardBack } from "../components/CardBack";
 import { CardFace } from "../components/CardFace";
+import { SleeveBack } from "../sleeves/SleeveBack";
 import { PopeInfoButton } from "../popes/PopeInfoButton";
 import { drawParticles } from "./drawParticles";
 import { EMISSION, emit, stepParticles, type Particle } from "./glassParticles";
-import { atRest, clampTilt, restingY, settle, type Spin } from "./spring";
+import { atRest, clampTilt, clampTurn, flip, release, rest, settle, type Spin } from "./spring";
 
 /** Perspective of the stage (px) — the particles are projected with the same one. */
 const PERSPECTIVE = 900;
@@ -17,29 +18,45 @@ const DRAG_X = 0.35;
 
 const face = (ay: number) => (((Math.round(ay / 180) % 2) + 2) % 2 === 0 ? "front" : "back");
 
+/** Width of the card's own layout (max-w-xs); `fit` scales it up from there. */
+const CARD_W = 320;
+/** Share of the stage a fitted card may fill: more room above / below, where figures step out. */
+const FIT_W = 0.96;
+const FIT_H = 0.8;
+const MAX_FIT = 2.4;
+
 /**
  * A card you turn with a finger (or the mouse / arrow keys), like holding it in your hand:
- * free spin around the vertical axis (the back shows the dove), a limited tilt, a light glare
- * that follows the angle, and a spring back to rest. Gilded prints shed gold dust and stained
+ * spin around the vertical axis (the back shows the dove; one turn goes at most a full circle),
+ * a limited tilt, a light glare that follows the angle, and a spring back to rest. Gilded prints shed gold dust and stained
  * prints fling glass shards and sparkles into 3D space — the faster the turn, the more.
  */
 export function TiltCard({
   cardId,
   finish,
   showLesson = false,
+  fit = false,
+  sleeve,
   className,
 }: {
   cardId: string;
   finish: Finish;
   /** Demon cards: the "how it tempts / how to resist" lesson on the face. */
   showLesson?: boolean;
+  /** Fill the parent (which must have a height) and scale the card up to the space. */
+  fit?: boolean;
+  /** The player's sleeve on the back; none = the booster's plain back. */
+  sleeve?: string;
   className?: string;
 }) {
   const reduced = usePrefersReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
   const glareRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const spin = useRef<Spin>({ ax: 0, ay: 0, vx: 0, vy: 0 });
+  const stageRef = useRef<HTMLDivElement>(null);
+  const spin = useRef<Spin>(rest());
+  const [scale, setScale] = useState(1);
+  const scaleRef = useRef(1);
   const drag = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const wake = useRef<() => void>(() => {});
   const [side, setSide] = useState<"front" | "back">("front");
@@ -82,11 +99,9 @@ export function TiltCard({
       last = now;
       const s = spin.current;
       if (!drag.current) {
-        spin.current = reduced
-          ? { ax: 0, ay: restingY({ ...s, vy: 0 }), vx: 0, vy: 0 }
-          : settle(s, dt);
+        spin.current = reduced ? { ...s, ax: 0, ay: s.ty, vx: 0, vy: 0 } : settle(s, dt);
         if (atRest(spin.current))
-          spin.current = { ...spin.current, ax: 0, ay: restingY(spin.current), vx: 0, vy: 0 };
+          spin.current = { ...spin.current, ax: 0, ay: spin.current.ty, vx: 0, vy: 0 };
       }
       paint();
       const pose = { ax: spin.current.ax, ay: spin.current.ay };
@@ -105,13 +120,13 @@ export function TiltCard({
           prev,
           pose,
           dt,
-          { w: card.offsetWidth, h: card.offsetHeight },
+          { w: card.offsetWidth * scaleRef.current, h: card.offsetHeight * scaleRef.current },
           carry,
         );
         carry = out.carry;
         parts = stepParticles([...parts, ...out.born], dt);
         const ctx = canvas.getContext("2d");
-        if (ctx) drawParticles(ctx, parts, finish, PERSPECTIVE, dpr);
+        if (ctx) drawParticles(ctx, parts, finish, PERSPECTIVE * scaleRef.current, dpr);
       }
       prev = pose;
       const resting = !drag.current && spin.current.vx === 0 && spin.current.vy === 0;
@@ -137,10 +152,32 @@ export function TiltCard({
     };
   }, [finish, reduced, sparkly]);
 
+  // `fit`: as big as the stage allows, keeping room for figures stepping out of the card
+  useEffect(() => {
+    const stage = stageRef.current;
+    const card = cardRef.current;
+    if (!fit || !stage || !card || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      const ch = card.offsetHeight || CARD_W * 1.4;
+      if (!w || !h) return;
+      const k = Math.max(0.6, Math.min(MAX_FIT, (w * FIT_W) / CARD_W, (h * FIT_H) / ch));
+      scaleRef.current = k;
+      setScale(k);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    ro.observe(card);
+    measure();
+    return () => ro.disconnect();
+  }, [fit]);
+
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
-    spin.current = { ...spin.current, vx: 0, vy: 0 };
+    // a new turn: up to a full circle from the face the card is on (or heading to)
+    spin.current = { ...spin.current, vx: 0, vy: 0, base: spin.current.ty };
     wake.current();
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -148,16 +185,18 @@ export function TiltCard({
     if (!d || d.id !== e.pointerId) return;
     const now = performance.now();
     const dt = Math.max(0.008, (now - d.t) / 1000);
-    const dy = (e.clientX - d.x) * DRAG_Y;
-    const dx = -(e.clientY - d.y) * DRAG_X;
+    const k = scaleRef.current;
+    const dx = -((e.clientY - d.y) * DRAG_X) / k;
     const s = spin.current;
     const ax = clampTilt(s.ax + dx);
+    const ay = clampTurn(s, s.ay + ((e.clientX - d.x) * DRAG_Y) / k);
     // a smoothed throw speed, used when the finger lets go
     spin.current = {
+      ...s,
       ax,
-      ay: s.ay + dy,
+      ay,
       vx: s.vx * 0.5 + ((ax - s.ax) / dt) * 0.5,
-      vy: s.vy * 0.5 + (dy / dt) * 0.5,
+      vy: s.vy * 0.5 + ((ay - s.ay) / dt) * 0.5,
     };
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now };
   };
@@ -165,36 +204,43 @@ export function TiltCard({
     if (drag.current?.id !== e.pointerId) return;
     // a finger that stopped before letting go doesn't throw the card
     if (performance.now() - drag.current.t > 80) spin.current = { ...spin.current, vx: 0, vy: 0 };
+    spin.current = release(spin.current);
     drag.current = null;
     wake.current();
   };
 
-  /** Keyboard: arrows push the card (a full flip under reduced motion), Home / End = front / back. */
-  const push = (vx: number, vy: number) => {
+  /** Keyboard: left / right flip to the next face, up / down nod the card, Home / End = front / back. */
+  const turn = (dir: 1 | -1) => {
     const s = spin.current;
-    spin.current = reduced
-      ? { ...s, ay: s.ay + Math.sign(vy) * 180 }
-      : { ...s, vx: s.vx + vx, vy: s.vy + vy };
+    // from rest a press starts a new turn; quick presses add up to a full circle at most
+    const from = atRest(s) ? { ...s, base: s.ty } : s;
+    spin.current = flip(from, dir);
+    if (reduced) spin.current = { ...spin.current, ay: spin.current.ty, vy: 0 };
+    wake.current();
+  };
+  const nod = (vx: number) => {
+    if (reduced) return;
+    spin.current = { ...spin.current, vx: spin.current.vx + vx };
     wake.current();
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const s = spin.current;
     const k = e.key;
-    if (k === "ArrowRight") push(0, 420);
-    else if (k === "ArrowLeft") push(0, -420);
-    else if (k === "ArrowUp") push(260, 0);
-    else if (k === "ArrowDown") push(-260, 0);
+    if (k === "ArrowRight") turn(1);
+    else if (k === "ArrowLeft") turn(-1);
+    else if (k === "ArrowUp") nod(260);
+    else if (k === "ArrowDown") nod(-260);
     else if (k === "Home" || k === "End") {
       const want = k === "Home" ? "front" : "back";
-      if (face(s.ay) !== want) push(0, 700);
+      if (face(spin.current.ty) !== want) turn(1);
     } else return;
     e.preventDefault();
   };
 
   const name = getCard(cardId).name;
   return (
-    <div className={cn("flex flex-col items-center gap-3", className)}>
+    <div className={cn("flex flex-col items-center gap-3", fit && "h-full min-h-0", className)}>
       <div
+        ref={stageRef}
         role="slider"
         tabIndex={0}
         aria-label={`Obróć kartę: ${name}`}
@@ -208,43 +254,61 @@ export function TiltCard({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
-        className="relative grid w-full cursor-grab touch-none place-items-center rounded-card px-4 py-8 select-none active:cursor-grabbing"
-        style={{ perspective: `${PERSPECTIVE}px` }}
+        className={cn(
+          "relative grid w-full cursor-grab touch-none place-items-center rounded-card select-none active:cursor-grabbing",
+          fit ? "min-h-0 flex-1" : "px-4 py-8",
+        )}
+        style={{ perspective: `${PERSPECTIVE * scale}px` }}
       >
-        <div ref={cardRef} className="relative w-full max-w-xs transform-3d">
-          <div className="relative rounded-card backface-hidden">
-            <CardFace
-              cardId={cardId}
-              finish={finish}
-              active
-              stories={false}
-              showLesson={showLesson}
-              depth
-            />
-            {/* the glare stays on the card; figures stepping out of it are not clipped */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden rounded-card"
-            >
-              <span
-                ref={glareRef}
-                className={cn(
-                  "absolute -inset-1/2 bg-radial from-white/70 via-white/10 to-transparent to-60% opacity-25 mix-blend-soft-light",
-                  finish !== "plain" && "mix-blend-overlay",
-                )}
+        <div
+          className={cn("w-full max-w-xs transform-3d", fit && "w-xs shrink-0")}
+          style={fit ? { transform: `scale(${scale})` } : undefined}
+        >
+          <div ref={cardRef} className="relative w-full transform-3d">
+            <div className="relative rounded-card backface-hidden">
+              <CardFace
+                cardId={cardId}
+                finish={finish}
+                active
+                stories={false}
+                showLesson={showLesson}
+                depth
               />
-            </span>
+              {/* the glare stays on the card; figures stepping out of it are not clipped */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-card"
+              >
+                <span
+                  ref={glareRef}
+                  className={cn(
+                    "absolute -inset-1/2 bg-radial from-white/70 via-white/10 to-transparent to-60% opacity-25 mix-blend-soft-light",
+                    finish !== "plain" && "mix-blend-overlay",
+                  )}
+                />
+              </span>
+            </div>
+            {sleeve ? (
+              <SleeveBack
+                sleeve={sleeve}
+                className="absolute inset-0 rotate-y-180 backface-hidden"
+              />
+            ) : (
+              <CardBack
+                foil="from-logo-blue via-navy-600 to-logo-blue"
+                className="absolute inset-0 rotate-y-180 backface-hidden"
+              />
+            )}
           </div>
-          <CardBack
-            foil="from-logo-blue via-navy-600 to-logo-blue"
-            className="absolute inset-0 rotate-y-180 backface-hidden"
-          />
         </div>
         {sparkly && (
           <canvas
             ref={canvasRef}
             aria-hidden="true"
-            className="pointer-events-none absolute -top-10 left-0 h-[calc(100%+5rem)] w-full"
+            className={cn(
+              "pointer-events-none absolute left-0 w-full",
+              fit ? "top-0 h-full" : "-top-10 h-[calc(100%+5rem)]",
+            )}
           />
         )}
       </div>

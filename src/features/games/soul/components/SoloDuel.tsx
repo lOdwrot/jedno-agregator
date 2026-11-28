@@ -37,6 +37,8 @@ interface Props {
   onTaleWin?: (cardId: string) => void;
   /** Leaving before the end: counts as a defeat for the rank. */
   onForfeit: () => void;
+  /** The player's card sleeve (the computer keeps the default back). */
+  sleeve?: string;
 }
 
 const opponentDeck = (o: Opponent): DeckList =>
@@ -54,6 +56,7 @@ export function SoloDuel({
   training = false,
   deck,
   aiDeck,
+  sleeve,
   onFinish,
   onSighting,
   bestiary,
@@ -90,6 +93,7 @@ export function SoloDuel({
   return (
     <DuelView
       initial={initial}
+      sleeves={{ me: sleeve }}
       opponent={training ? { ...opponent, name: `${opponent.name} (trening)` } : opponent}
       onOver={onOver}
       onSighting={sight}

@@ -75,6 +75,17 @@
   --color-river-light: #a9dcf5;
 }
 
+/* Card sleeves (koszulki) of Walka o duszę: basic colours + the black TCG sleeve frame (read by the canvas). */
+@theme static {
+  --color-sleeve-crimson-900: #4a0f1a;
+  --color-sleeve-crimson-600: #8f2335;
+  --color-sleeve-crimson-400: #c2414f;
+  --color-sleeve-emerald-900: #0b3a2c;
+  --color-sleeve-emerald-600: #17694f;
+  --color-sleeve-emerald-400: #2fa37a;
+  --color-sleeve-frame: #0d1018;
+}
+
 /* Scenes of the saints' tales in Walka o duszę (SVG fills). */
 @theme {
   --color-tale-sky: #bfe3f5;
@@ -580,6 +591,20 @@
  * nothing clips it, it may leave the picture and the card itself.
  * --tilt-y / --tilt-x = sin of the card's angles, --tilt-m = how far it is turned (0…1).
  */
+/* Foil sheen of the premium sleeves: a rainbow band sliding across with the card's turn. */
+.soul-sleeve-foil {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgb(255 158 232 / 0.22) 42%,
+    rgb(158 247 255 / 0.32) 50%,
+    rgb(255 245 158 / 0.22) 58%,
+    transparent 70%
+  );
+  background-size: 250% 250%;
+  background-position: calc(50% + var(--tilt-y, 0) * 60%) calc(50% + var(--tilt-x, 0) * 40%);
+  mix-blend-mode: screen;
+}
 .soul-depth-bg {
   transform: translate(calc(var(--tilt-y, 0) * -8%), calc(var(--tilt-x, 0) * 8%)) scale(1.18);
 }

@@ -113,9 +113,10 @@ After a duel, `DuelDiscoveries` unfolds a demon card directly under its badge (a
 number (shown as `007/85` on `CardFace`, `007` on `CardMini`; demons/energy have none) — NEVER reorder, append new cards at
 the end (`numbers.test.ts`). The hub's "Album" tab (`soul/album/Album.tsx`, data in `collection/album.ts`) is a binder grid:
 missing cards are numbered empty slots, owned ones show the rarest print on top with the other prints peeking out
-underneath. Tapping a card opens `AlbumCardDialog` → `TiltCard` (also the booster zoom and the deck builder preview; pope cards get their
-"Historia" button under the card there): turn it with a finger/mouse/arrows (free spin on Y with the
-back, tilt on X, glare, spring back — `spring.ts`); gilded prints shed gold dust and stained prints fling glass shards and
+underneath. Tapping a card opens `AlbumCardDialog` (a full-screen `Sheet side="bottom"`; `TiltCard fit` scales the card to the
+screen so nothing is cut off) → `TiltCard` (also the booster zoom and the deck builder preview; pope cards get their
+"Historia" button under the card there): turn it with a finger/mouse/arrows (spin on Y with the back — one turn at most
+360° from its starting face: drag clamped, throw capped, landing face fixed on release —, tilt on X, glare, spring back — `spring.ts`); gilded prints shed gold dust and stained prints fling glass shards and
 sparkles into 3D world space, more the faster it turns (`glassParticles.ts` pure math + `drawParticles.ts` canvas; none
 under reduced motion). Depth: `npm run soul-art` also writes every drawn picture as three planes — `bg/<id>.webp` (backdrop), `fg/<id>.webp`
 (the figure, transparent) and `fx/<id>.webp` (sparkles, embers, stars, captions: whatever the scene wraps in `fx()` from
@@ -123,6 +124,14 @@ under reduced motion). Depth: `npm run soul-art` also writes every drawn picture
 `.soul-depth-bg/-fg/-fx` (index.css), moved apart by `--tilt-x/-y/-m` that `TiltCard` sets; the figure/effects layers hold the whole uncropped 4:3 picture,
 cut to the frame while flat and revealed with the turn (`--tilt-m`), stepping out above/below the frame and past the card
 edges (`CardFace depth` drops its `overflow-hidden` for layered pictures only; `art.test.ts` checks the files). Real pictures (Commons photos: popes, saints, real places) get NO depth effect.
+**Sleeves / koszulki** (`soul/sleeves/`): the back of every card of the player's deck, bought in the hub's "Koszulki" tab
+(`SleeveShop`, buying only through the preview dialog). `catalog.ts`: 3 basic (the classic dove back recoloured, `granatowa`
+free/default, tokens `sleeve-*` in a `@theme static` block) + premium TCG-style pictures (Jan Paweł II set, Niebo, Miejsca;
+8 000–15 000 talents) drawn in `scripts/soul-art/sleeveArt.ts`, rendered by `npm run soul-sleeves` to `public/soul/sleeves/<id>.webp`.
+`Profile.sleeves` (bought) / `Profile.sleeve` (worn), `shop.ts` (`activeSleeve`, `buySleeve`, `wearSleeve`). Shown by `SleeveBack`
+(album / deck builder `TiltCard sleeve`; boosters keep the edition's back) and on the board (`CardSprite.setSleeve`, deck stacks in
+`table.ts`) for the player's side only — the computer keeps the default back. PvP: `hello.sleeve` / `start.sleeves` (host
+perspective, `cleanSleeve` on anything from the wire), `Session.sleeves`, each screen shows its own seat at the bottom.
 **Several decks** (`collection/decks.ts`, `DECK_SLOTS` = 3): the ACTIVE deck always lives in `Profile.deck`/`energy` (duels, PvP and
 stats read only those), the other slots in `Profile.decks`, the active index in `Profile.activeDeck` (saved with the profile, so it
 survives a reload; older saves = "Talia 1"). `DeckSwitcher` (chips) sits on the Pojedynek, Multiplayer and Talia tabs; `DeckSlotTools`
