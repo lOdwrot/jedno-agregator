@@ -113,9 +113,10 @@ After a duel, `DuelDiscoveries` unfolds a demon card directly under its badge (a
 number (shown as `007/85` on `CardFace`, `007` on `CardMini`; demons/energy have none) — NEVER reorder, append new cards at
 the end (`numbers.test.ts`). The hub's "Album" tab (`soul/album/Album.tsx`, data in `collection/album.ts`) is a binder grid:
 missing cards are numbered empty slots, owned ones show the rarest print on top with the other prints peeking out
-underneath. Tapping a card opens `AlbumCardDialog` → `TiltCard` (also the booster zoom and the deck builder preview; pope cards get their
-"Historia" button under the card there): turn it with a finger/mouse/arrows (free spin on Y with the
-back, tilt on X, glare, spring back — `spring.ts`); gilded prints shed gold dust and stained prints fling glass shards and
+underneath. Tapping a card opens `AlbumCardDialog` (a full-screen `Sheet side="bottom"`; `TiltCard fit` scales the card to the
+screen so nothing is cut off) → `TiltCard` (also the booster zoom and the deck builder preview; pope cards get their
+"Historia" button under the card there): turn it with a finger/mouse/arrows (spin on Y with the back — one turn at most
+360° from its starting face: drag clamped, throw capped, landing face fixed on release —, tilt on X, glare, spring back — `spring.ts`); gilded prints shed gold dust and stained prints fling glass shards and
 sparkles into 3D world space, more the faster it turns (`glassParticles.ts` pure math + `drawParticles.ts` canvas; none
 under reduced motion). Depth: `npm run soul-art` also writes every drawn picture as three planes — `bg/<id>.webp` (backdrop), `fg/<id>.webp`
 (the figure, transparent) and `fx/<id>.webp` (sparkles, embers, stars, captions: whatever the scene wraps in `fx()` from

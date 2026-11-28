@@ -28,7 +28,7 @@ export interface ModalBaseProps {
 
 interface Props extends ModalBaseProps {
   kind: "dialog" | "sheet";
-  side?: "right" | "left";
+  side?: "right" | "left" | "bottom";
   panelClassName?: string;
 }
 
@@ -127,10 +127,12 @@ export function Modal({
           "flex h-full w-full",
           kind === "dialog"
             ? "items-end justify-center p-0 sm:items-center sm:p-6"
-            : cn(
-                "items-end justify-center md:items-stretch",
-                side === "right" ? "md:justify-end" : "md:justify-start",
-              ),
+            : side === "bottom"
+              ? "items-end justify-center"
+              : cn(
+                  "items-end justify-center md:items-stretch",
+                  side === "right" ? "md:justify-end" : "md:justify-start",
+                ),
         )}
       >
         <div
@@ -140,11 +142,13 @@ export function Modal({
             "relative flex max-h-full w-full flex-col bg-surface shadow-lift",
             kind === "dialog"
               ? "ui-panel-dialog rounded-t-3xl sm:rounded-card"
-              : "ui-panel-sheet max-h-[90dvh] rounded-t-3xl md:max-h-full md:max-w-md md:rounded-none md:rounded-l-3xl",
+              : side === "bottom"
+                ? "ui-panel-sheet h-dvh max-h-dvh rounded-t-3xl"
+                : "ui-panel-sheet max-h-[90dvh] rounded-t-3xl md:max-h-full md:max-w-md md:rounded-none md:rounded-l-3xl",
             panelClassName,
           )}
         >
-          {kind === "sheet" && (
+          {kind === "sheet" && side !== "bottom" && (
             <span
               aria-hidden="true"
               className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-[#D2D9DF] md:hidden"
