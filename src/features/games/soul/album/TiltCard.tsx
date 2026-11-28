@@ -18,10 +18,10 @@ const DRAG_X = 0.35;
 
 const face = (ay: number) => (((Math.round(ay / 180) % 2) + 2) % 2 === 0 ? "front" : "back");
 
-/** Width of the card's own layout (max-w-xs); `fit` scales it up from there. */
-const CARD_W = 320;
+/** Width of the card's own layout (max-w-sm); `fit` scales it up from there. */
+const CARD_W = 384;
 /** Share of the stage a fitted card may fill: more room above / below, where figures step out. */
-const FIT_W = 0.96;
+const FIT_W = 0.98;
 const FIT_H = 0.8;
 const MAX_FIT = 2.4;
 
@@ -256,12 +256,12 @@ export function TiltCard({
         onKeyDown={onKeyDown}
         className={cn(
           "relative grid w-full cursor-grab touch-none place-items-center rounded-card select-none active:cursor-grabbing",
-          fit ? "min-h-0 flex-1" : "px-4 py-8",
+          fit ? "min-h-0 flex-1" : "px-1 py-8 sm:px-4",
         )}
         style={{ perspective: `${PERSPECTIVE * scale}px` }}
       >
         <div
-          className={cn("w-full max-w-xs transform-3d", fit && "w-xs shrink-0")}
+          className={cn("w-full max-w-sm transform-3d", fit && "w-sm shrink-0")}
           style={fit ? { transform: `scale(${scale})` } : undefined}
         >
           <div ref={cardRef} className="relative w-full transform-3d">

@@ -611,9 +611,13 @@
 /* The figure and effects layers hold the whole 4:3 picture, taller than the 128px frame (h-32 in
    CardFace). Flat, they are cut to the frame; the more the card turns, the more of them shows —
    the figure steps out above and below the frame and grows. */
+/* The taller picture frame of the 3D view (h-44 = 176px, see CardFace `depth`). */
+.soul-art-tall {
+  --soul-art-half: 88px;
+}
 .soul-depth-fg,
 .soul-depth-fx {
-  --soul-depth-cut: calc((1 - var(--tilt-m, 0)) * (50% - 64px));
+  --soul-depth-cut: calc((1 - var(--tilt-m, 0)) * (50% - var(--soul-art-half, 64px)));
   clip-path: inset(var(--soul-depth-cut) -60% var(--soul-depth-cut) -60%);
 }
 .soul-depth-fg {

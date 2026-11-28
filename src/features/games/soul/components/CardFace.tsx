@@ -132,7 +132,9 @@ export function CardFace({
           <div
             aria-hidden="true"
             className={cn(
-              "relative grid h-32 place-items-center rounded-xl bg-gradient-to-br",
+              "relative grid place-items-center rounded-xl bg-gradient-to-br",
+              // the 3D view (TiltCard) shows a bigger picture: a taller frame, less of it cropped
+              depth ? "soul-art-tall h-44" : "h-32",
               // the album's 3D view lets the figure step out of the frame (CardArt clips the backdrop)
               !layered && "overflow-hidden",
               art,
