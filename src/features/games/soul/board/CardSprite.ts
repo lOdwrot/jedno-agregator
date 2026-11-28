@@ -26,6 +26,7 @@ import { CARD_H, CARD_W } from "./layout";
 import { FONT_DISPLAY, FONT_SANS, palette, type Token } from "./palette";
 import { PlayableFx } from "./playableFx";
 import { PrestigeFx } from "./prestige";
+import { DEFAULT_SLEEVE, getSleeve, sleeveSrc } from "../sleeves/catalog";
 
 const W = CARD_W;
 const H = CARD_H;
@@ -96,6 +97,8 @@ export class CardSprite extends Container {
   playable: boolean | null = null;
   private playFx = new PlayableFx();
   private t = Math.random() * 6;
+  /** The sleeve on the back (the owner's; opponents keep the default). */
+  sleeve = DEFAULT_SLEEVE;
 
   constructor() {
     super();
@@ -113,6 +116,15 @@ export class CardSprite extends Container {
     this.prestige?.destroy();
     this.prestige = null;
     this.drawFront();
+  }
+
+  /** Puts the card into a sleeve (redraws the back). */
+  setSleeve(id: string | undefined) {
+    const next = getSleeve(id).id;
+    if (next === this.sleeve) return;
+    this.sleeve = next;
+    this.back.removeChildren().forEach((c) => c.destroy());
+    this.drawBack();
   }
 
   setFace(up: boolean) {
@@ -147,13 +159,14 @@ export class CardSprite extends Container {
 
   private drawBack() {
     const p = palette();
+    const s = getSleeve(this.sleeve);
     const g = new Graphics()
       .roundRect(-W / 2, -H / 2, W, H, 16)
-      .fill(grad([p.navy, p["navy-600"], p.navy]))
+      .fill(grad([p[s.tones.from], p[s.tones.via], p[s.tones.from]]))
       .roundRect(-W / 2 + 10, -H / 2 + 10, W - 20, H - 20, 10)
       .stroke({ width: 3, color: p["logo-yellow"], alpha: 0.8 })
       .circle(0, -10, 58)
-      .fill({ color: p["logo-blue"], alpha: 0.5 })
+      .fill({ color: p[s.tones.ring], alpha: 0.5 })
       .circle(0, -10, 58)
       .stroke({ width: 3, color: p["logo-yellow"] });
     const dove = text("🕊️", { fontSize: 64 });
@@ -169,6 +182,28 @@ export class CardSprite extends Container {
     t.anchor.set(0.5);
     t.y = 96;
     this.back.addChild(g, dove, t);
+    this.loadSleeve();
+  }
+
+  /** Premium sleeve: its picture covers the classic back once loaded. */
+  private loadSleeve() {
+    const src = sleeveSrc(getSleeve(this.sleeve));
+    if (!src) return;
+    const id = this.sleeve;
+    void Assets.load<Texture>(src)
+      .then((tex) => {
+        if (this.destroyed || this.sleeve !== id) return;
+        const sp = new Sprite(tex);
+        sp.anchor.set(0.5);
+        sp.width = W;
+        sp.height = H;
+        const mask = new Graphics().roundRect(-W / 2, -H / 2, W, H, 16).fill(palette().surface);
+        const holder = new Container();
+        holder.addChild(mask, sp);
+        holder.mask = mask;
+        this.back.addChild(holder);
+      })
+      .catch(() => undefined);
   }
 
   private drawFront() {

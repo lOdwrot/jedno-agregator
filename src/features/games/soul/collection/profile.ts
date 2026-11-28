@@ -54,6 +54,10 @@ export interface Profile {
   tales?: number;
   /** Saints won in the tales' quizzes, in order. */
   saints?: string[];
+  /** Sleeves bought (see `sleeves/catalog.ts`; the free ones are not listed). */
+  sleeves?: string[];
+  /** The sleeve on the player's cards; missing = the default "granatowa". */
+  sleeve?: string;
 }
 
 export const BOOSTER_PRICE = 100;

@@ -5,6 +5,7 @@ import { getCard } from "../data/cards";
 import type { Finish } from "../data/types";
 import { CardBack } from "../components/CardBack";
 import { CardFace } from "../components/CardFace";
+import { SleeveBack } from "../sleeves/SleeveBack";
 import { PopeInfoButton } from "../popes/PopeInfoButton";
 import { drawParticles } from "./drawParticles";
 import { EMISSION, emit, stepParticles, type Particle } from "./glassParticles";
@@ -35,6 +36,7 @@ export function TiltCard({
   finish,
   showLesson = false,
   fit = false,
+  sleeve,
   className,
 }: {
   cardId: string;
@@ -43,6 +45,8 @@ export function TiltCard({
   showLesson?: boolean;
   /** Fill the parent (which must have a height) and scale the card up to the space. */
   fit?: boolean;
+  /** The player's sleeve on the back; none = the booster's plain back. */
+  sleeve?: string;
   className?: string;
 }) {
   const reduced = usePrefersReducedMotion();
@@ -284,10 +288,17 @@ export function TiltCard({
                 />
               </span>
             </div>
-            <CardBack
-              foil="from-logo-blue via-navy-600 to-logo-blue"
-              className="absolute inset-0 rotate-y-180 backface-hidden"
-            />
+            {sleeve ? (
+              <SleeveBack
+                sleeve={sleeve}
+                className="absolute inset-0 rotate-y-180 backface-hidden"
+              />
+            ) : (
+              <CardBack
+                foil="from-logo-blue via-navy-600 to-logo-blue"
+                className="absolute inset-0 rotate-y-180 backface-hidden"
+              />
+            )}
           </div>
         </div>
         {sparkly && (

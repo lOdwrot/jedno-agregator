@@ -188,8 +188,7 @@ export function rollPack(pack: PackType, rnd: () => number = Math.random): CardK
       const legends = of("legendary");
       const pool = pack.odds.legendaryPool ? legends.filter(pack.odds.legendaryPool) : [];
       card = pickCard(pool.length ? pool : legends, rnd);
-    }
-    else {
+    } else {
       const special = pack.odds.pool ? COLLECTIBLE.filter(pack.odds.pool) : [];
       card = special.length && rnd() < 0.7 ? pickCard(special, rnd) : pickCard(of("rare"), rnd);
     }

@@ -16,6 +16,7 @@ import {
   type Profile,
 } from "../collection/profile";
 import { TiltCard } from "../album/TiltCard";
+import { activeSleeve } from "../sleeves/shop";
 import { DeckRow } from "./DeckRow";
 import { DeckSlotTools } from "./DeckSlotTools";
 import { DeckSwitcher } from "./DeckSwitcher";
@@ -177,6 +178,7 @@ export function DeckBuilder({
             className="mt-10"
             cardId={parseKey(preview).cardId}
             finish={parseKey(preview).finish}
+            sleeve={activeSleeve(profile)}
           />
         )}
       </Dialog>

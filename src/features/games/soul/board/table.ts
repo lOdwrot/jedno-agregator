@@ -1,5 +1,14 @@
 /** Static-ish table: felt halves, card slots, deck stacks, soul counters, discard labels, "thinking" hint. */
-import { Container, FillGradient, Graphics, Text, type Ticker } from "pixi.js";
+import {
+  Assets,
+  Container,
+  FillGradient,
+  Graphics,
+  Sprite,
+  Text,
+  type Texture,
+  type Ticker,
+} from "pixi.js";
 import { BENCH_SIZE, SOULS_TO_WIN } from "../data/cards";
 import type { Game, PlayerId } from "../engine/state";
 import { text } from "./CardSprite";
@@ -8,12 +17,18 @@ import { Inferno, type BoardTheme } from "./inferno";
 import { Meadow } from "./meadow";
 import { anchors, CARD_H, CARD_W, type Anchors } from "./layout";
 import { FONT_DISPLAY, palette } from "./palette";
+import { getSleeve, sleeveSrc } from "../sleeves/catalog";
 
 export class Table {
   readonly layer = new Container();
   private felt = new Graphics();
   private slots = new Graphics();
   private decks = new Graphics();
+  /** Top card of a deck stack in a premium sleeve (its picture). */
+  private deckArt = new Container();
+  private deckTops: Partial<Record<PlayerId, Sprite>> = {};
+  /** Sleeves of the two sides as the screen shows them (bottom = "me"); none = the default back. */
+  sleeves: Partial<Record<PlayerId, string>> = {};
   private labels = new Container();
   readonly thinking: Text;
   readonly benchGlow = new Graphics();
@@ -40,6 +55,7 @@ export class Table {
       this.slots,
       this.benchGlow,
       this.decks,
+      this.deckArt,
       this.labels,
       this.thinking,
     );
@@ -135,18 +151,21 @@ export class Table {
       const d = this.a.deck[pid];
       const s = u * 0.62;
       const n = Math.min(5, Math.ceil(pl.deck.length / 5));
+      const sleeve = this.sleeves[pid] ? getSleeve(this.sleeves[pid]) : null;
+      const hell = this.theme === "infernal" && !sleeve;
       for (let i = 0; i < n; i++) {
         const x = d.x - (CARD_W * s) / 2 - i * 1.5;
         const y = d.y - (CARD_H * s) / 2 - i * 2.5;
         this.decks
           .roundRect(x, y, CARD_W * s, CARD_H * s, 10 * s * 2)
-          .fill(this.theme === "infernal" ? p["hell-800"] : p.navy)
+          .fill(hell ? p["hell-800"] : sleeve ? p[sleeve.tones.from] : p.navy)
           .stroke({
             width: 2,
-            color: this.theme === "infernal" ? p.ember : p["logo-yellow"],
+            color: hell ? p.ember : sleeve ? p[sleeve.tones.edge] : p["logo-yellow"],
             alpha: 0.7,
           });
       }
+      this.deckTop(pid, n, s);
       this.label(`${pl.deck.length}`, d.x, d.y, 22, p["logo-yellow"]);
       this.label("talia", d.x, d.y + (CARD_H * s) / 2 + 9, 11, p.line);
       const dc = this.a.discard[pid];
@@ -156,6 +175,35 @@ export class Table {
     void this.meadow?.set(g.players.me.souls);
     void this.blaze?.set(fireSouls(g));
     if (!g.place) this.label("miejsce", this.a.place.x, this.a.place.y, 11, p.line);
+  }
+
+  /** The picture of a premium sleeve on top of the deck stack. */
+  private deckTop(pid: PlayerId, n: number, s: number) {
+    const src = this.sleeves[pid] ? sleeveSrc(getSleeve(this.sleeves[pid])) : null;
+    let top = this.deckTops[pid];
+    if (!src) {
+      if (top) top.visible = false;
+      return;
+    }
+    if (!top) {
+      top = new Sprite();
+      top.anchor.set(0.5);
+      top.visible = false;
+      this.deckTops[pid] = top;
+      this.deckArt.addChild(top);
+      const sprite = top;
+      void Assets.load<Texture>(src)
+        .then((tex) => {
+          if (!sprite.destroyed) sprite.texture = tex;
+        })
+        .catch(() => undefined);
+    }
+    const d = this.a.deck[pid];
+    const k = Math.max(0, n - 1);
+    top.position.set(d.x - k * 1.5, d.y - k * 2.5);
+    top.width = CARD_W * s;
+    top.height = CARD_H * s;
+    top.visible = n > 0;
   }
 
   private souls(pid: PlayerId, n: number, pvp: boolean) {

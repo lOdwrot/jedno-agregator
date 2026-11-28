@@ -18,6 +18,16 @@ describe("handshake", () => {
     expect(host.game.players.ai.side).toBe("parish");
   });
 
+  it("both sides learn both sleeves (host perspective), unknown ones fall back to the default", async () => {
+    const [h, g] = memoryPair();
+    const [host, guest] = await Promise.all([
+      hostHandshake(h, "Ania", deck(), "totus-tuus"),
+      guestHandshake(g, "Bartek", deck(), "hacked<script>"),
+    ]);
+    expect(host.sleeves).toEqual({ me: "totus-tuus", ai: "granatowa" });
+    expect(guest.sleeves).toEqual(host.sleeves);
+  });
+
   it("turns away a guest with an invalid deck", async () => {
     const [h, g] = memoryPair();
     const [host, guest] = await Promise.allSettled([

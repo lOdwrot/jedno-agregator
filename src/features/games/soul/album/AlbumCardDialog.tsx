@@ -15,9 +15,12 @@ const FINISH_MARK: Record<Finish, string> = { plain: "", gilded: "✦ ", stained
  */
 export function AlbumCardDialog({
   entry,
+  sleeve,
   onClose,
 }: {
   entry: AlbumEntry | null;
+  /** The player's sleeve, shown on the card's back. */
+  sleeve?: string;
   onClose: () => void;
 }) {
   return (
@@ -28,12 +31,20 @@ export function AlbumCardDialog({
       title={entry ? getCard(entry.cardId).name : "Karta"}
       description={entry ? `Nr ${cardNumberLabel(entry.cardId)}` : undefined}
     >
-      {entry && <Body key={entry.cardId} entry={entry} onClose={onClose} />}
+      {entry && <Body key={entry.cardId} entry={entry} sleeve={sleeve} onClose={onClose} />}
     </Sheet>
   );
 }
 
-function Body({ entry, onClose }: { entry: AlbumEntry; onClose: () => void }) {
+function Body({
+  entry,
+  sleeve,
+  onClose,
+}: {
+  entry: AlbumEntry;
+  sleeve?: string;
+  onClose: () => void;
+}) {
   const [finish, setFinish] = useState<Finish>(entry.best ?? "plain");
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col gap-2">
@@ -52,6 +63,7 @@ function Body({ entry, onClose }: { entry: AlbumEntry; onClose: () => void }) {
         key={finish}
         cardId={entry.cardId}
         finish={finish}
+        sleeve={sleeve}
         fit
         className="-mx-4 flex-1 sm:mx-0"
       />

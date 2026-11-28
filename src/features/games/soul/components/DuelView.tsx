@@ -46,6 +46,8 @@ interface Props {
   onExit: () => void;
   /** Tutorial: moves are limited to the current step of the guide. */
   tutorial?: TutorialScript;
+  /** Card sleeves of the bottom ("me") and top ("ai") player as this screen shows them. */
+  sleeves?: Partial<Record<PlayerId, string>>;
 }
 
 /** Full-screen duel: Pixi board in the middle, slim bars on top and bottom, no page scrolling. */
@@ -62,6 +64,7 @@ export function DuelView({
   onExit,
   frozen,
   tutorial,
+  sleeves,
 }: Props) {
   const reduced = usePrefersReducedMotion();
   const root = useRef<HTMLElement>(null);
@@ -215,6 +218,7 @@ export function DuelView({
           onDiscard={setPile}
           onChooseTarget={setChoosing}
           theme={infernal ? "infernal" : "default"}
+          sleeves={sleeves}
         />
         {lessonCard && "lesson" in lessonCard && lessonCard.lesson && (
           <div className="absolute top-1 left-1 z-10 max-w-[15rem] rounded-card bg-surface/95 px-3 py-2 text-ink shadow-lift sm:max-w-xs">

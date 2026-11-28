@@ -36,6 +36,8 @@ import { PrizeTable } from "./components/PrizeTable";
 import { Rules } from "./components/Rules";
 import { Settings } from "./components/Settings";
 import { PvpDuel } from "./pvp/PvpDuel";
+import { SleeveShop } from "./sleeves/SleeveShop";
+import { activeSleeve } from "./sleeves/shop";
 import { PvpLobby } from "./pvp/PvpLobby";
 import { preloadBoard } from "./board/loadBoard";
 import type { Session } from "./pvp/session";
@@ -61,6 +63,7 @@ type Tab =
   | "talia"
   | "album"
   | "boostery"
+  | "koszulki"
   | "bestiariusz"
   | "zasady"
   | "ustawienia";
@@ -178,6 +181,7 @@ export function SoulGame() {
         key={tutorial}
         onFinish={onTutorial}
         onAgain={() => setTutorial(Date.now())}
+        sleeve={activeSleeve(profile)}
         onExit={() => {
           setTutorial(null);
           setTab("walka");
@@ -205,6 +209,7 @@ export function SoulGame() {
         opponent={duel.opponent}
         training={duel.training}
         deck={deckList(profile)}
+        sleeve={activeSleeve(profile)}
         aiDeck={duel.aiDeck}
         onFinish={onFinish}
         onSighting={(id) => update((p) => recordSighting(p, id))}
@@ -294,6 +299,7 @@ export function SoulGame() {
                   <DeckSwitcher profile={profile} update={update} />
                   <PvpLobby
                     deck={deckList(profile)}
+                    sleeve={activeSleeve(profile)}
                     problems={deckProblems(profile)}
                     onEditDeck={() => setTab("talia")}
                     onStart={(session) => {
@@ -314,6 +320,11 @@ export function SoulGame() {
               value: "boostery",
               label: `Boostery${profile.packs ? ` (${profile.packs})` : ""}`,
               content: <BoosterShop profile={profile} update={update} />,
+            },
+            {
+              value: "koszulki",
+              label: "Koszulki",
+              content: <SleeveShop profile={profile} update={update} />,
             },
             { value: "bestiariusz", label: "Bestiariusz", content: <Bestiary profile={profile} /> },
             { value: "zasady", label: "Zasady", content: <Rules /> },

@@ -8,6 +8,8 @@ import { loadName, saveName, type Session } from "./session";
 
 interface Props {
   deck: DeckList;
+  /** The player's card sleeve — the rival sees it too. */
+  sleeve?: string;
   problems: string[];
   onEditDeck: () => void;
   onStart: (s: Session) => void;
@@ -23,7 +25,7 @@ type Phase =
 const card = "flex flex-col gap-3 rounded-card bg-surface p-5 shadow-card";
 
 /** Multiplayer lobby: one person opens a game and reads out the 4-digit code, the other types it in. */
-export function PvpLobby({ deck, problems, onEditDeck, onStart }: Props) {
+export function PvpLobby({ deck, sleeve, problems, onEditDeck, onStart }: Props) {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState("");
   const [phase, setPhase] = useState<Phase>({ k: "idle" });
@@ -64,7 +66,7 @@ export function PvpLobby({ deck, problems, onEditDeck, onStart }: Props) {
       const h = await hostGame((link) => {
         pending.current = link;
         setPhase({ k: "dealing" });
-        hostHandshake(link, name, deck).then(start, (e: unknown) => {
+        hostHandshake(link, name, deck, sleeve).then(start, (e: unknown) => {
           fail("host", e);
         });
       });
@@ -91,7 +93,7 @@ export function PvpLobby({ deck, problems, onEditDeck, onStart }: Props) {
     try {
       const link = await joinGame(code);
       pending.current = link;
-      start(await guestHandshake(link, name, deck));
+      start(await guestHandshake(link, name, deck, sleeve));
     } catch (e) {
       fail("join", e);
     }

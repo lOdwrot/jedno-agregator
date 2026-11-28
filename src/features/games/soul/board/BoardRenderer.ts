@@ -1,6 +1,6 @@
 /** Pixi application of the duel: keeps one sprite per visible card and animates it towards its slot. */
 import { Application, Container } from "pixi.js";
-import { charDef, maxHp, type Game, type InPlay } from "../engine/state";
+import { charDef, maxHp, type Game, type InPlay, type PlayerId } from "../engine/state";
 import type { Frame } from "../engine/events";
 import { CardSprite } from "./CardSprite";
 import { Fx } from "./fx";
@@ -35,7 +35,17 @@ export class BoardRenderer {
   private drag: { key: number; x: number; y: number } | null = null;
   private hl: Highlights = { playable: [], targets: [], bench: false };
 
-  async init(el: HTMLElement, reduced: boolean, theme: BoardTheme = "default") {
+  /** Sleeves of the two sides as the screen shows them (none = the default back). */
+  sleeves: Partial<Record<PlayerId, string>> = {};
+
+  async init(
+    el: HTMLElement,
+    reduced: boolean,
+    theme: BoardTheme = "default",
+    sleeves: Partial<Record<PlayerId, string>> = {},
+  ) {
+    this.sleeves = sleeves;
+    this.table.sleeves = sleeves;
     await document.fonts?.ready;
     const options = {
       resizeTo: el,
@@ -150,6 +160,7 @@ export class BoardRenderer {
         this.sprites.set(s.key, sp);
         fresh++;
       }
+      sp.setSleeve(this.sleeves[s.pid]);
       sp.setCard(info.cardId, info.finish);
       sp.updateInPlay(info.play, info.play ? maxHp(g, info.play) : 0);
       sp.zIndex = this.drag?.key === s.key ? 1000 : s.z;
