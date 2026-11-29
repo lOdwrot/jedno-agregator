@@ -1,24 +1,48 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { BESTIARY_CARDS, RECOGNIZE_AT } from "../collection/bestiary";
 import { newProfile } from "../collection/profile";
+import { bestiaryNumber, formatBestiaryNumber } from "../data/bestiaryNumbers";
 import { Bestiary } from "./Bestiary";
 import { DuelDiscoveries } from "./DuelDiscoveries";
 
 describe("Bestiary", () => {
   const [a, b, c] = BESTIARY_CARDS.filter((x) => x.kind === "character");
+  const no = (id: string) => formatBestiaryNumber(bestiaryNumber(id)!);
+  const profile = { ...newProfile(), bestiary: { [a!.id]: 1, [b!.id]: RECOGNIZE_AT } };
 
-  it("hides unmet cards, greys out met ones and shows recognized ones in full", () => {
-    const profile = { ...newProfile(), bestiary: { [a!.id]: 1, [b!.id]: RECOGNIZE_AT } };
+  it("numbers every card, locks unrecognized ones and opens only recognized ones", () => {
     render(<Bestiary profile={profile} />);
     const total = BESTIARY_CARDS.length;
     expect(screen.getByText(`👁️ Spotkane: 2 / ${total}`)).toBeInTheDocument();
     expect(screen.getByText(`📖 Rozpoznane: 1 / ${total}`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`Karta jeszcze nierozpoznana: ${a!.name}`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`Karta: ${b!.name}`)).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", {
+        name: `Nr ${no(a!.id)}: ${a!.name} — zablokowana, spotkana 1 z ${RECOGNIZE_AT} razy`,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: `Nr ${no(c!.id)} — tej pokusy jeszcze nie spotkałeś` }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(c!.name)).not.toBeInTheDocument();
-    expect(screen.getAllByText("Jak kusi:")).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /Obejrzyj z bliska/ })).toHaveLength(1);
+    expect(
+      screen.getByRole("button", {
+        name: `Nr ${no(b!.id)}: ${b!.name} — rozpoznana. Obejrzyj z bliska.`,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("turns a recognized card in 3D with its lesson", async () => {
+    const user = userEvent.setup();
+    render(<Bestiary profile={profile} />);
+    await user.click(screen.getByRole("button", { name: /Obejrzyj z bliska/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("slider", { name: `Obróć kartę: ${b!.name}` }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText("Jak kusi:")).toBeInTheDocument();
   });
 
   it("tells a new player to go fight first", () => {

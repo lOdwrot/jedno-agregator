@@ -108,6 +108,13 @@ opening `PopeStoryDialog` — portrait hero with St Peter's keys, numbers, "Czy 
 na dziś" and a bead timeline of all popes (`PopeTimeline`, also the navigation; read ones get ✓, `readStories.ts`).
 Texts in `popes/stories.ts` — a new pope card needs a story (`stories.test.ts`). The dialog stops click/Esc propagation
 because it can open inside another dialog.
+**Bestiary** (hub tab "Bestiariusz", `components/Bestiary.tsx`) is a binder like the album: every demon card has a fixed number
+`B001…` (`data/bestiaryNumbers.ts`, `BESTIARY_ORDER` — NEVER reorder, append new demon cards; `bestiaryNumbers.test.ts`).
+Unrecognized cards are locked slots (never met: 🔒 + number; met: shadowy art + `seen/RECOGNIZE_AT`) and cannot be opened;
+recognized ones open `BestiaryCardDialog` (full-screen `CardSwap` → `TiltCard` with `showLesson`, ‹ › through the recognized cards).
+**Deck chips** (`DeckSwitcher`) are split pills: `ChipGroup` options take an `action` (a joined small button, here "i") that opens
+`DeckListDialog` — a read-only deck list of that slot (stats, the deck builder's sections/evolution lines via `deckStages.ts`,
+×count per card, tap a card to turn it in `TiltCard`).
 After a duel, `DuelDiscoveries` unfolds a demon card directly under its badge (a full-width row in the badge list).
 **Card numbers + album** (`data/numbers.ts`, `ALBUM_ORDER`): every collectible parish card and tale saint has a fixed
 number (shown as `007/85` on `CardFace`, `007` on `CardMini`; demons/energy have none) — NEVER reorder, append new cards at

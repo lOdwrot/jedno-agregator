@@ -9,6 +9,18 @@ export interface ChipOption {
   label: ReactNode;
   /** Optional accessible name if `label` is not plain text. */
   ariaLabel?: string;
+  /**
+   * A small extra button joined to the chip's right end (a split pill), e.g. "i" for details.
+   * It is a separate tab stop and never changes the selection.
+   */
+  action?: ChipAction;
+}
+
+export interface ChipAction {
+  /** Accessible name (required, Polish), e.g. "Pokaż talię: Talia 1". */
+  label: string;
+  icon: ReactNode;
+  onClick: () => void;
 }
 
 export interface ChipGroupProps {
@@ -68,7 +80,7 @@ export function ChipGroup({
     <div role="radiogroup" aria-label={label} className={cn("flex flex-wrap gap-2", className)}>
       {options.map((o, i) => {
         const active = i === activeIdx;
-        return (
+        const chip = (
           <button
             key={o.value}
             ref={(el) => {
@@ -83,6 +95,7 @@ export function ChipGroup({
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
               "relative inline-flex min-h-11 items-center rounded-pill px-4 py-1.5 text-sm font-semibold transition-colors",
+              o.action && "rounded-r-none pr-3",
               active
                 ? "font-bold text-white"
                 : "bg-pill text-ink-muted hover:bg-pill/70 hover:text-navy",
@@ -92,7 +105,10 @@ export function ChipGroup({
               <motion.span
                 layoutId={`chip-pill-${uid}`}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-pill bg-accent-strong"
+                className={cn(
+                  "absolute inset-0 rounded-pill bg-accent-strong",
+                  o.action && "rounded-r-none",
+                )}
                 transition={
                   reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }
                 }
@@ -100,6 +116,26 @@ export function ChipGroup({
             )}
             <span className="relative">{o.label}</span>
           </button>
+        );
+        if (!o.action) return chip;
+        const { action } = o;
+        return (
+          <span key={o.value} className="inline-flex items-stretch">
+            {chip}
+            <button
+              type="button"
+              aria-label={action.label}
+              onClick={action.onClick}
+              className={cn(
+                "inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-pill border-l pr-1 transition-colors",
+                active
+                  ? "border-white/40 bg-accent-strong text-white hover:bg-accent-ink"
+                  : "border-line bg-pill text-navy hover:bg-pill/70",
+              )}
+            >
+              {action.icon}
+            </button>
+          </span>
         );
       })}
     </div>

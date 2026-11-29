@@ -29,6 +29,8 @@ const IMG = "https://admin.jedno.net/media/does-not-exist.jpg";
 export function PrimitivesDemo() {
   const [author, setAuthor] = useState<string | null>("a");
   const [pressed, setPressed] = useState(false);
+  const [deck, setDeck] = useState("Talia 1");
+  const [info, setInfo] = useState<string | null>(null);
   const [switched, setSwitched] = useState(true);
   return (
     <Group id="primitives" title="Prymitywy">
@@ -118,6 +120,21 @@ export function PrimitivesDemo() {
             { value: "c", label: "Caritas" },
           ]}
         />
+        <ChipGroup
+          label="Talia"
+          value={deck}
+          onChange={(v) => v && setDeck(v)}
+          options={["Talia 1", "Talia 2"].map((name) => ({
+            value: name,
+            label: name,
+            action: {
+              label: `Informacje: ${name}`,
+              icon: <Icon name="info" size={20} />,
+              onClick: () => setInfo(name),
+            },
+          }))}
+        />
+        {info && <Text>Informacje o: {info}</Text>}
       </Demo>
       <Demo name="Switch">
         <div className="max-w-sm">

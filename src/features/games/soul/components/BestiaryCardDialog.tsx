@@ -1,0 +1,101 @@
+import { useState } from "react";
+import { Button, Icon, IconButton, Sheet } from "@/ui";
+import { BESTIARY_SIZE, formatBestiaryNumber } from "../data/bestiaryNumbers";
+import type { BestiaryEntry } from "../collection/bestiary";
+import { sfx } from "../audio/sfx";
+import { CardSwap, type SwapDir } from "../album/CardSwap";
+
+/**
+ * A recognized demon card up close, full screen (slides up from the bottom), like the album:
+ * turn it in your hand (3D, `TiltCard` via `CardSwap`), read its lesson on the face and flip
+ * through the other recognized cards with the arrows beside "Wróć do bestiariusza".
+ */
+export function BestiaryCardDialog({
+  entries,
+  cardId,
+  onSelect,
+  onClose,
+}: {
+  /** The recognized cards one can flip through, in bestiary order. */
+  entries: readonly BestiaryEntry[];
+  /** The card shown, null = closed. */
+  cardId: string | null;
+  onSelect: (cardId: string) => void;
+  onClose: () => void;
+}) {
+  const entry = entries.find((e) => e.card.id === cardId) ?? null;
+  return (
+    <Sheet
+      open={!!entry}
+      onClose={onClose}
+      side="bottom"
+      title={entry ? entry.card.name : "Karta"}
+      description={entry ? `Nr ${formatBestiaryNumber(entry.number)}/${BESTIARY_SIZE}` : undefined}
+    >
+      {entry && <Body entries={entries} entry={entry} onSelect={onSelect} onClose={onClose} />}
+    </Sheet>
+  );
+}
+
+function Body({
+  entries,
+  entry,
+  onSelect,
+  onClose,
+}: {
+  entries: readonly BestiaryEntry[];
+  entry: BestiaryEntry;
+  onSelect: (cardId: string) => void;
+  onClose: () => void;
+}) {
+  const [dir, setDir] = useState<SwapDir>(1);
+  const at = entries.indexOf(entry);
+  const many = entries.length > 1;
+  const neighbour = (d: SwapDir) => entries[(at + d + entries.length) % entries.length] ?? entry;
+  const go = (d: SwapDir) => {
+    setDir(d);
+    sfx.draw();
+    onSelect(neighbour(d).card.id);
+  };
+  return (
+    <div className="mx-auto flex h-full max-w-3xl flex-col gap-2">
+      <CardSwap
+        cardId={entry.card.id}
+        finish="plain"
+        dir={dir}
+        showLesson
+        className="-mx-4 flex-1 sm:mx-0"
+      />
+      <p className="text-center text-xs text-ink-muted">
+        <span aria-hidden="true">↔ </span>Obracaj palcem lub strzałkami
+      </p>
+      <p className="text-center text-sm font-bold text-navy">Spotkana w walce: {entry.seen}×</p>
+      <p className="sr-only" aria-live="polite">
+        {many && `Karta ${at + 1} z ${entries.length}: ${entry.card.name}`}
+      </p>
+      <div className="flex shrink-0 items-center gap-2">
+        {many && (
+          <IconButton
+            variant="soft"
+            label={`Poprzednia karta: ${neighbour(-1).card.name}`}
+            onClick={() => go(-1)}
+          >
+            <Icon name="chevronLeft" />
+          </IconButton>
+        )}
+        <Button variant="navy" fullWidth onClick={onClose} className="min-w-0 flex-1">
+          Wróć do bestiariusza
+        </Button>
+        {many && (
+          <IconButton
+            variant="soft"
+            label={`Następna karta: ${neighbour(1).card.name}`}
+            onClick={() => go(1)}
+          >
+            <Icon name="chevronRight" />
+          </IconButton>
+        )}
+      </div>
+    </div>
+  );
+}

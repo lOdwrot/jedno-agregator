@@ -3,6 +3,8 @@
  * A card appears in the bestiary after the first sighting (as a greyed-out teaser) and is
  * "recognized" — its details and lesson become readable — after `RECOGNIZE_AT` sightings.
  */
+import { BESTIARY_ORDER } from "../data/bestiaryNumbers";
+import { getCard } from "../data/cards";
 import { DEMON_CARDS } from "../data/demons";
 import type { CardDef } from "../data/types";
 import type { Profile } from "./profile";
@@ -61,6 +63,21 @@ export function bestiaryGroups(p: Profile): BestiaryGroup[] {
     };
   });
 }
+
+export interface BestiaryEntry {
+  card: CardDef;
+  /** 1-based bestiary number. */
+  number: number;
+  seen: number;
+  recognized: boolean;
+}
+
+/** Every bestiary card in number order — met or not — for the binder view. */
+export const bestiaryEntries = (p: Profile): BestiaryEntry[] =>
+  BESTIARY_ORDER.map((id, i) => {
+    const seen = sightings(p, id);
+    return { card: getCard(id), number: i + 1, seen, recognized: seen >= RECOGNIZE_AT };
+  });
 
 export function bestiaryTally(groups: BestiaryGroup[]): Tally {
   return groups.reduce(

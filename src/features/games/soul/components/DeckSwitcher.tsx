@@ -1,10 +1,16 @@
-import { ChipGroup } from "@/ui";
+import { useState } from "react";
+import { ChipGroup, Icon } from "@/ui";
 import { cn } from "@/lib/cn";
 import { DECK_SIZE } from "../data/cards";
 import { activeDeckIndex, deckSlots, shownName, slotSize, switchDeck } from "../collection/decks";
 import type { Profile } from "../collection/profile";
+import { activeSleeve } from "../sleeves/shop";
+import { DeckListDialog } from "./DeckListDialog";
 
-/** Pick the active deck (remembered in the saved profile, so it survives a reload). */
+/**
+ * Pick the active deck (remembered in the saved profile, so it survives a reload). Each chip
+ * has a joined "i" button that opens the read-only list of that deck (`DeckListDialog`).
+ */
 export function DeckSwitcher({
   profile,
   update,
@@ -14,7 +20,9 @@ export function DeckSwitcher({
   update: (fn: (p: Profile) => Profile) => void;
   className?: string;
 }) {
-  const options = deckSlots(profile).map((s, i) => {
+  const [shown, setShown] = useState<number | null>(null);
+  const slots = deckSlots(profile);
+  const options = slots.map((s, i) => {
     const name = shownName(s, i);
     const size = slotSize(s);
     return {
@@ -28,6 +36,11 @@ export function DeckSwitcher({
         </>
       ),
       ariaLabel: `${name}, ${size} z ${DECK_SIZE} kart`,
+      action: {
+        label: `Informacje o talii: ${name}`,
+        icon: <Icon name="info" size={20} />,
+        onClick: () => setShown(i),
+      },
     };
   });
   return (
@@ -38,6 +51,12 @@ export function DeckSwitcher({
         options={options}
         value={String(activeDeckIndex(profile))}
         onChange={(v) => v !== null && update((p) => switchDeck(p, Number(v)))}
+      />
+      <DeckListDialog
+        slot={shown === null ? null : (slots[shown] ?? null)}
+        index={shown ?? 0}
+        sleeve={activeSleeve(profile)}
+        onClose={() => setShown(null)}
       />
     </div>
   );

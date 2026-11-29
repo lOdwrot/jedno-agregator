@@ -57,12 +57,15 @@ export function CardSwap({
   finish,
   sleeve,
   dir,
+  showLesson,
   className,
 }: {
   cardId: string;
   finish: Finish;
   sleeve?: string;
   dir: SwapDir;
+  /** Demon cards: the "how it tempts / how to resist" lesson on the face. */
+  showLesson?: boolean;
   className?: string;
 }) {
   const reduced = usePrefersReducedMotion();
@@ -81,7 +84,14 @@ export function CardSwap({
           style={{ transformPerspective: 1100 }}
           className="absolute inset-0 flex flex-col"
         >
-          <TiltCard key={finish} cardId={cardId} finish={finish} sleeve={sleeve} fit />
+          <TiltCard
+            key={finish}
+            cardId={cardId}
+            finish={finish}
+            sleeve={sleeve}
+            showLesson={showLesson}
+            fit
+          />
         </motion.div>
       </AnimatePresence>
       {!reduced && cardId !== first && <Arrival key={cardId} dir={dir} />}

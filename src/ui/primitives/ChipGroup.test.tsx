@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChipGroup } from "./ChipGroup";
@@ -43,6 +44,31 @@ describe("ChipGroup", () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(screen.getByRole("radio", { name: "Alfa" }));
+    expect(screen.getByRole("radio", { name: "Alfa" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("adds a joined action button that does not change the selection", async () => {
+    const user = userEvent.setup();
+    const onInfo = vi.fn();
+    const onChange = vi.fn();
+    render(
+      <ChipGroup
+        label="Talia"
+        value="a"
+        onChange={onChange}
+        options={[
+          { value: "a", label: "Alfa" },
+          {
+            value: "b",
+            label: "Beta",
+            action: { label: "Pokaż: Beta", icon: "i", onClick: onInfo },
+          },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Pokaż: Beta" }));
+    expect(onInfo).toHaveBeenCalledOnce();
+    expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole("radio", { name: "Alfa" })).toHaveAttribute("aria-checked", "true");
   });
 });
