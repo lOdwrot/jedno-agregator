@@ -1,28 +1,37 @@
 import { useState } from "react";
-import { Button, ChipGroup, Sheet } from "@/ui";
+import { Button, ChipGroup, Icon, IconButton, Sheet } from "@/ui";
 import { getCard } from "../data/cards";
 import { cardNumberLabel } from "../data/numbers";
 import { FINISH_LABEL, type Finish } from "../data/types";
 import type { AlbumEntry } from "../collection/album";
-import { TiltCard } from "./TiltCard";
+import { sfx } from "../audio/sfx";
+import { CardSwap, type SwapDir } from "./CardSwap";
 
 const FINISH_MARK: Record<Finish, string> = { plain: "", gilded: "✦ ", stained: "❖ " };
 
 /**
  * An album card up close, full screen (slides up from the bottom): turn it in your hand,
- * switch between the owned prints. The card is scaled to the screen so its picture — and the
- * figures stepping out of it — are never cut off.
+ * switch between the owned prints and — with the arrows by "Wróć do albumu" — between the
+ * owned cards (`entries`, wrapping around). The card is scaled to the screen so its picture —
+ * and the figures stepping out of it — are never cut off.
  */
 export function AlbumCardDialog({
-  entry,
+  entries,
+  cardId,
+  onSelect,
   sleeve,
   onClose,
 }: {
-  entry: AlbumEntry | null;
+  /** The owned cards one can flip through, in album order. */
+  entries: readonly AlbumEntry[];
+  /** The card shown, null = closed. */
+  cardId: string | null;
+  onSelect: (cardId: string) => void;
   /** The player's sleeve, shown on the card's back. */
   sleeve?: string;
   onClose: () => void;
 }) {
+  const entry = entries.find((e) => e.cardId === cardId) ?? null;
   return (
     <Sheet
       open={!!entry}
@@ -31,40 +40,62 @@ export function AlbumCardDialog({
       title={entry ? getCard(entry.cardId).name : "Karta"}
       description={entry ? `Nr ${cardNumberLabel(entry.cardId)}` : undefined}
     >
-      {entry && <Body key={entry.cardId} entry={entry} sleeve={sleeve} onClose={onClose} />}
+      {entry && (
+        <Body
+          entries={entries}
+          entry={entry}
+          onSelect={onSelect}
+          sleeve={sleeve}
+          onClose={onClose}
+        />
+      )}
     </Sheet>
   );
 }
 
 function Body({
+  entries,
   entry,
+  onSelect,
   sleeve,
   onClose,
 }: {
+  entries: readonly AlbumEntry[];
   entry: AlbumEntry;
+  onSelect: (cardId: string) => void;
   sleeve?: string;
   onClose: () => void;
 }) {
-  const [finish, setFinish] = useState<Finish>(entry.best ?? "plain");
+  const [picked, setPicked] = useState<Record<string, Finish>>({});
+  const [dir, setDir] = useState<SwapDir>(1);
+  const finish = picked[entry.cardId] ?? entry.best ?? "plain";
+  const at = entries.indexOf(entry);
+  const many = entries.length > 1;
+  const neighbour = (d: SwapDir) => entries[(at + d + entries.length) % entries.length] ?? entry;
+  const go = (d: SwapDir) => {
+    setDir(d);
+    sfx.draw();
+    onSelect(neighbour(d).cardId);
+  };
+  const near = (d: SwapDir) => getCard(neighbour(d).cardId);
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col gap-2">
       {entry.finishes.length > 1 && (
         <ChipGroup
           label="Wersja karty"
           value={finish}
-          onChange={(v) => v && setFinish(v as Finish)}
+          onChange={(v) => v && setPicked((p) => ({ ...p, [entry.cardId]: v as Finish }))}
           options={entry.finishes.map((f) => ({
             value: f,
             label: `${FINISH_MARK[f]}${FINISH_LABEL[f]} ×${entry.copies[f]}`,
           }))}
         />
       )}
-      <TiltCard
-        key={finish}
+      <CardSwap
         cardId={entry.cardId}
         finish={finish}
         sleeve={sleeve}
-        fit
+        dir={dir}
         className="-mx-4 flex-1 sm:mx-0"
       />
       <p className="text-center text-xs text-ink-muted">
@@ -73,9 +104,32 @@ function Body({
       <p className="text-center text-sm font-bold text-navy">
         Masz: {entry.finishes.map((f) => `${entry.copies[f]}× ${FINISH_LABEL[f]}`).join(", ")}
       </p>
-      <Button variant="navy" fullWidth onClick={onClose} className="shrink-0">
-        Wróć do albumu
-      </Button>
+      <p className="sr-only" aria-live="polite">
+        {many && `Karta ${at + 1} z ${entries.length}: ${getCard(entry.cardId).name}`}
+      </p>
+      <div className="flex shrink-0 items-center gap-2">
+        {many && (
+          <IconButton
+            variant="soft"
+            label={`Poprzednia karta: ${near(-1).name}`}
+            onClick={() => go(-1)}
+          >
+            <Icon name="chevronLeft" />
+          </IconButton>
+        )}
+        <Button variant="navy" fullWidth onClick={onClose} className="min-w-0 flex-1">
+          Wróć do albumu
+        </Button>
+        {many && (
+          <IconButton
+            variant="soft"
+            label={`Następna karta: ${near(1).name}`}
+            onClick={() => go(1)}
+          >
+            <Icon name="chevronRight" />
+          </IconButton>
+        )}
+      </div>
     </div>
   );
 }

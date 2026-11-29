@@ -31,4 +31,19 @@ describe("Album", () => {
     expect(within(prints).getByRole("radio", { name: /witrażowa ×1/ })).toBeChecked();
     expect(within(dialog).getByText(/Masz: 1× witrażowa, 3× zwykła/)).toBeInTheDocument();
   });
+
+  it("flips to the next and previous owned card with the arrows", async () => {
+    const user = userEvent.setup();
+    render(<Album profile={profile} />);
+    await user.click(screen.getByRole("button", { name: new RegExp(`^Nr ${lektor}:`) }));
+    const dialog = await screen.findByRole("dialog");
+    const next = within(dialog).getByRole("button", { name: /^Następna karta: / });
+    const name = next.getAttribute("aria-label")!.replace("Następna karta: ", "");
+    await user.click(next);
+    expect(await within(dialog).findByRole("heading", { level: 2, name })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Poprzednia karta: Lektor" }));
+    expect(
+      await within(dialog).findByRole("heading", { level: 2, name: "Lektor" }),
+    ).toBeInTheDocument();
+  });
 });

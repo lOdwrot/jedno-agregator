@@ -114,7 +114,8 @@ number (shown as `007/85` on `CardFace`, `007` on `CardMini`; demons/energy have
 the end (`numbers.test.ts`). The hub's "Album" tab (`soul/album/Album.tsx`, data in `collection/album.ts`) is a binder grid:
 missing cards are numbered empty slots, owned ones show the rarest print on top with the other prints peeking out
 underneath. Tapping a card opens `AlbumCardDialog` (a full-screen `Sheet side="bottom"`; `TiltCard fit` scales the card to the
-screen so nothing is cut off) → `TiltCard` (also the booster zoom and the deck builder preview; pope cards get their
+screen so nothing is cut off; ‹ › arrows beside "Wróć do albumu" flip through the owned cards of the current filter,
+wrapping around — `CardSwap`: the old card is flung away spinning, the new one dealt in with a spring + light sweep, ring and sparks) → `TiltCard` (also the booster zoom and the deck builder preview; pope cards get their
 "Historia" button under the card there): turn it with a finger/mouse/arrows (spin on Y with the back — one turn at most
 360° from its starting face: drag clamped, throw capped, landing face fixed on release —, tilt on X, glare, spring back — `spring.ts`); gilded prints shed gold dust and stained prints fling glass shards and
 sparkles into 3D world space, more the faster it turns (`glassParticles.ts` pure math + `drawParticles.ts` canvas; none

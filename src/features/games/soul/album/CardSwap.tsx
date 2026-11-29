@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
+import { usePrefersReducedMotion } from "@/ui";
+import { cn } from "@/lib/cn";
+import type { Finish } from "../data/types";
+import { TiltCard } from "./TiltCard";
+
+/** 1 = to the next card (the old one is flung left), -1 = to the previous one. */
+export type SwapDir = 1 | -1;
+
+/**
+ * The old card is flung away like a tossed card — spinning, turning edge-on and shrinking
+ * into the distance — while the new one is dealt in from the other side: it swoops up from
+ * below, turns to face you and lands with a springy overshoot, a ring of light and sparks.
+ * Only transform/opacity; under reduced motion it is a plain cross-fade.
+ */
+const card: Variants = {
+  enter: (d: SwapDir) => ({
+    x: `${d * 95}%`,
+    y: "22%",
+    rotate: d * 32,
+    rotateY: d * -70,
+    scale: 0.45,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    y: 0,
+    rotate: 0,
+    rotateY: 0,
+    scale: 1,
+    opacity: 1,
+    transition: {
+      type: "spring",
+      stiffness: 210,
+      damping: 17,
+      mass: 0.9,
+      delay: 0.08,
+      opacity: { duration: 0.2, delay: 0.08 },
+    },
+  },
+  exit: (d: SwapDir) => ({
+    x: `${d * -120}%`,
+    y: "-14%",
+    rotate: d * -38,
+    rotateY: d * 75,
+    scale: 0.55,
+    opacity: 0,
+    transition: { duration: 0.42, ease: [0.55, 0, 0.8, 0.3] },
+  }),
+};
+
+const SPARKS = 10;
+
+export function CardSwap({
+  cardId,
+  finish,
+  sleeve,
+  dir,
+  className,
+}: {
+  cardId: string;
+  finish: Finish;
+  sleeve?: string;
+  dir: SwapDir;
+  className?: string;
+}) {
+  const reduced = usePrefersReducedMotion();
+  // no fireworks for the card the dialog opened with, only for the ones flipped to
+  const [first] = useState(cardId);
+  return (
+    <div className={cn("relative min-h-0", className)}>
+      <AnimatePresence initial={false} custom={dir}>
+        <motion.div
+          key={cardId}
+          custom={dir}
+          variants={card}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          style={{ transformPerspective: 1100 }}
+          className="absolute inset-0 flex flex-col"
+        >
+          <TiltCard key={finish} cardId={cardId} finish={finish} sleeve={sleeve} fit />
+        </motion.div>
+      </AnimatePresence>
+      {!reduced && cardId !== first && <Arrival key={cardId} dir={dir} />}
+    </div>
+  );
+}
+
+/** Light that sweeps across with the swap, then a ring and sparks where the new card lands. */
+function Arrival({ dir }: { dir: SwapDir }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <motion.span
+        className="absolute inset-y-0 left-1/2 w-1/3 -translate-x-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent"
+        initial={{ x: `${dir * 220}%`, opacity: 0 }}
+        animate={{ x: `${dir * -220}%`, opacity: [0, 1, 0] }}
+        transition={{ duration: 0.55, ease: "easeInOut" }}
+      />
+      <span className="absolute top-1/2 left-1/2 size-0">
+        <motion.span
+          className="absolute -top-32 -left-32 size-64 rounded-full border-4 border-accent/60"
+          initial={{ scale: 0.3, opacity: 0 }}
+          animate={{ scale: [0.3, 1.5], opacity: [0, 0.9, 0] }}
+          transition={{ duration: 0.6, delay: 0.32, ease: "easeOut" }}
+        />
+        {Array.from({ length: SPARKS }, (_, i) => {
+          const a = (i / SPARKS) * Math.PI * 2 + dir * 0.3;
+          const r = 140 + (i % 3) * 40;
+          return (
+            <motion.span
+              key={i}
+              className={cn(
+                "absolute -top-1.5 -left-1.5 size-3 rounded-full",
+                i % 2 ? "bg-logo-yellow" : "bg-white shadow-card",
+              )}
+              initial={{ x: 0, y: 0, scale: 0, opacity: 0 }}
+              animate={{
+                x: Math.cos(a) * r,
+                y: Math.sin(a) * r,
+                scale: [0, 1.2, 0],
+                opacity: [0, 1, 0],
+              }}
+              transition={{ duration: 0.7, delay: 0.34 + (i % 4) * 0.03, ease: "easeOut" }}
+            />
+          );
+        })}
+      </span>
+    </div>
+  );
+}

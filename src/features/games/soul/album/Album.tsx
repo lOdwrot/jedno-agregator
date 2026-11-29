@@ -88,8 +88,9 @@ export function Album({ profile }: { profile: Profile }) {
   const entries = useMemo(() => albumEntries(profile), [profile]);
   const t = albumTally(entries);
   const [filter, setFilter] = useState<Filter>("all");
-  const [open, setOpen] = useState<AlbumEntry | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
   const shown = entries.filter(keep[filter]);
+  const owned = shown.filter((e) => e.best);
   const pct = Math.round((t.owned / t.total) * 100);
   return (
     <div className="flex flex-col gap-5">
@@ -137,14 +138,20 @@ export function Album({ profile }: { profile: Profile }) {
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
           {shown.map((e) => (
             <li key={e.cardId}>
-              <Slot entry={e} onOpen={() => setOpen(e)} />
+              <Slot entry={e} onOpen={() => setOpen(e.cardId)} />
             </li>
           ))}
         </ul>
       ) : (
         <p className="text-ink-muted">Nie ma tu jeszcze żadnej karty.</p>
       )}
-      <AlbumCardDialog entry={open} sleeve={activeSleeve(profile)} onClose={() => setOpen(null)} />
+      <AlbumCardDialog
+        entries={owned}
+        cardId={open}
+        onSelect={setOpen}
+        sleeve={activeSleeve(profile)}
+        onClose={() => setOpen(null)}
+      />
     </div>
   );
 }
