@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, ChipGroup, Icon, IconButton, Sheet } from "@/ui";
-import { preloadArt } from "../data/art";
 import { getCard } from "../data/cards";
 import { cardNumberLabel } from "../data/numbers";
 import { FINISH_LABEL, type Finish } from "../data/types";
 import type { AlbumEntry } from "../collection/album";
 import { sfx } from "../audio/sfx";
-import { CardSwap, type SwapDir } from "./CardSwap";
+import { CardSwap } from "./CardSwap";
+import { around, useSwap, type SwapDir } from "./swapNav";
 
 const FINISH_MARK: Record<Finish, string> = { plain: "", gilded: "✦ ", stained: "❖ " };
 const FINISHES: readonly Finish[] = ["plain", "gilded", "stained"];
@@ -70,25 +70,18 @@ function Body({
   onClose: () => void;
 }) {
   const [picked, setPicked] = useState<Record<string, Finish>>({});
-  const [dir, setDir] = useState<SwapDir>(1);
+  const [swap, turn] = useSwap();
   const chosen = picked[entry.cardId];
   const finish = chosen && entry.copies[chosen] > 0 ? chosen : (entry.best ?? "plain");
   const at = entries.indexOf(entry);
   const many = entries.length > 1;
   const neighbour = (d: SwapDir) => entries[(at + d + entries.length) % entries.length] ?? entry;
   const go = (d: SwapDir) => {
-    setDir(d);
+    turn(d);
     sfx.draw();
     onSelect(neighbour(d).cardId);
   };
   const near = (d: SwapDir) => getCard(neighbour(d).cardId);
-  const prevId = neighbour(-1).cardId;
-  const nextId = neighbour(1).cardId;
-  // the neighbours' pictures are ready before they are flipped to (no blank frame on swap)
-  useEffect(() => {
-    preloadArt(prevId);
-    preloadArt(nextId);
-  }, [prevId, nextId]);
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col gap-2">
       {/* always all three prints (0 = locked), so the layout never jumps between cards */}
@@ -108,7 +101,8 @@ function Body({
         cardId={entry.cardId}
         finish={finish}
         sleeve={sleeve}
-        dir={dir}
+        swap={swap}
+        preload={around(entries, at).map((e) => e.cardId)}
         className="-mx-4 flex-1 sm:mx-0"
       />
       <p className="text-center text-xs text-ink-muted">
