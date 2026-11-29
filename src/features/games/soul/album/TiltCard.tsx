@@ -239,11 +239,13 @@ export function TiltCard({
   const name = getCard(cardId).name;
   return (
     // overflow-x-clip: a turned card (its near edge in perspective, figures stepping out) must
-    // not widen the scroll container — that flashed a scrollbar and made the dialog's UI blink
+    // not widen the scroll container — that flashed a scrollbar and made the dialog's UI blink.
+    // `fit` clips vertically too: while the turned card's bounds kept crossing the buttons below,
+    // Chrome promoted / demoted them to their own layer every few frames and they blinked (Android)
     <div
       className={cn(
         "flex flex-col items-center gap-3 overflow-x-clip",
-        fit && "h-full min-h-0",
+        fit && "h-full min-h-0 overflow-y-clip",
         className,
       )}
     >
