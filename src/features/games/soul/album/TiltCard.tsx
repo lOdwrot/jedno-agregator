@@ -238,7 +238,15 @@ export function TiltCard({
 
   const name = getCard(cardId).name;
   return (
-    <div className={cn("flex flex-col items-center gap-3", fit && "h-full min-h-0", className)}>
+    // overflow-x-clip: a turned card (its near edge in perspective, figures stepping out) must
+    // not widen the scroll container — that flashed a scrollbar and made the dialog's UI blink
+    <div
+      className={cn(
+        "flex flex-col items-center gap-3 overflow-x-clip",
+        fit && "h-full min-h-0",
+        className,
+      )}
+    >
       <div
         ref={stageRef}
         role="slider"
@@ -255,7 +263,7 @@ export function TiltCard({
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
         className={cn(
-          "relative grid w-full cursor-grab touch-none place-items-center rounded-card select-none active:cursor-grabbing",
+          "relative isolate grid w-full cursor-grab touch-none place-items-center rounded-card select-none active:cursor-grabbing",
           fit ? "min-h-0 flex-1" : "px-1 py-8 sm:px-4",
         )}
         style={{ perspective: `${PERSPECTIVE * scale}px` }}
