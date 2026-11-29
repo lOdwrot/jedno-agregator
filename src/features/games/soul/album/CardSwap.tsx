@@ -1,12 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { usePrefersReducedMotion } from "@/ui";
 import { cn } from "@/lib/cn";
+import { preloadArt } from "../data/art";
+import type { Swap, SwapDir } from "./swapNav";
 import type { Finish } from "../data/types";
 import { TiltCard } from "./TiltCard";
-
-/** 1 = to the next card (the old one is flung left), -1 = to the previous one. */
-export type SwapDir = 1 | -1;
 
 /**
  * The old card is flung away like a tossed card — spinning, turning edge-on and shrinking
@@ -15,14 +14,17 @@ export type SwapDir = 1 | -1;
  * Only transform/opacity; under reduced motion it is a plain cross-fade.
  */
 const card: Variants = {
-  enter: (d: SwapDir) => ({
-    x: `${d * 95}%`,
-    y: "22%",
-    rotate: d * 32,
-    rotateY: d * -70,
-    scale: 0.45,
-    opacity: 0,
-  }),
+  enter: ({ dir: d, quick }: Swap) =>
+    quick
+      ? { x: `${d * 30}%`, y: 0, rotate: 0, rotateY: 0, scale: 0.92, opacity: 0 }
+      : {
+          x: `${d * 95}%`,
+          y: "22%",
+          rotate: d * 32,
+          rotateY: d * -70,
+          scale: 0.45,
+          opacity: 0,
+        },
   center: {
     x: 0,
     y: 0,
@@ -39,15 +41,18 @@ const card: Variants = {
       opacity: { duration: 0.2, delay: 0.08 },
     },
   },
-  exit: (d: SwapDir) => ({
-    x: `${d * -120}%`,
-    y: "-14%",
-    rotate: d * -38,
-    rotateY: d * 75,
-    scale: 0.55,
-    opacity: 0,
-    transition: { duration: 0.42, ease: [0.55, 0, 0.8, 0.3] },
-  }),
+  exit: ({ dir: d, quick }: Swap) =>
+    quick
+      ? { opacity: 0, transition: { duration: 0 } }
+      : {
+          x: `${d * -120}%`,
+          y: "-14%",
+          rotate: d * -38,
+          rotateY: d * 75,
+          scale: 0.55,
+          opacity: 0,
+          transition: { duration: 0.42, ease: [0.55, 0, 0.8, 0.3] },
+        },
 };
 
 const SPARKS = 10;
@@ -56,29 +61,36 @@ export function CardSwap({
   cardId,
   finish,
   sleeve,
-  dir,
+  swap,
   showLesson,
+  preload = [],
   className,
 }: {
   cardId: string;
   finish: Finish;
   sleeve?: string;
-  dir: SwapDir;
+  swap: Swap;
   /** Demon cards: the "how it tempts / how to resist" lesson on the face. */
   showLesson?: boolean;
+  /** Cards one may flip to next (nearest first): their pictures are loaded ahead. */
+  preload?: readonly string[];
   className?: string;
 }) {
   const reduced = usePrefersReducedMotion();
   // no fireworks for the card the dialog opened with, only for the ones flipped to
   const [first] = useState(cardId);
+  const key = preload.join(" ");
+  useEffect(() => {
+    for (const id of key.split(" ")) if (id) preloadArt(id);
+  }, [key]);
   return (
     // overflow-y-clip: the card flying in from below (spinning in perspective) must not grow the
     // sheet's scroll area — a scrollbar flashed for a few frames and the header above blinked
     <div className={cn("relative min-h-0 overflow-y-clip", className)}>
-      <AnimatePresence initial={false} custom={dir}>
+      <AnimatePresence initial={false} custom={swap}>
         <motion.div
           key={cardId}
-          custom={dir}
+          custom={swap}
           variants={card}
           initial="enter"
           animate="center"
@@ -88,16 +100,10 @@ export function CardSwap({
         >
           {/* no key on the print: switching it keeps the same card (and its decoded pictures) —
               remounting it blanked the pictures for a frame and the screen flashed (Android Chrome) */}
-          <TiltCard
-            cardId={cardId}
-            finish={finish}
-            sleeve={sleeve}
-            showLesson={showLesson}
-            fit
-          />
+          <TiltCard cardId={cardId} finish={finish} sleeve={sleeve} showLesson={showLesson} fit />
         </motion.div>
       </AnimatePresence>
-      {!reduced && cardId !== first && <Arrival key={cardId} dir={dir} />}
+      {!reduced && !swap.quick && cardId !== first && <Arrival key={cardId} dir={swap.dir} />}
     </div>
   );
 }

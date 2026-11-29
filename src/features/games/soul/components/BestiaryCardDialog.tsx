@@ -1,9 +1,9 @@
-import { useState } from "react";
 import { Button, Icon, IconButton, Sheet } from "@/ui";
 import { BESTIARY_SIZE, formatBestiaryNumber } from "../data/bestiaryNumbers";
 import type { BestiaryEntry } from "../collection/bestiary";
 import { sfx } from "../audio/sfx";
-import { CardSwap, type SwapDir } from "../album/CardSwap";
+import { CardSwap } from "../album/CardSwap";
+import { around, useSwap, type SwapDir } from "../album/swapNav";
 
 /**
  * A recognized demon card up close, full screen (slides up from the bottom), like the album:
@@ -48,12 +48,12 @@ function Body({
   onSelect: (cardId: string) => void;
   onClose: () => void;
 }) {
-  const [dir, setDir] = useState<SwapDir>(1);
+  const [swap, turn] = useSwap();
   const at = entries.indexOf(entry);
   const many = entries.length > 1;
   const neighbour = (d: SwapDir) => entries[(at + d + entries.length) % entries.length] ?? entry;
   const go = (d: SwapDir) => {
-    setDir(d);
+    turn(d);
     sfx.draw();
     onSelect(neighbour(d).card.id);
   };
@@ -62,7 +62,8 @@ function Body({
       <CardSwap
         cardId={entry.card.id}
         finish="plain"
-        dir={dir}
+        swap={swap}
+        preload={around(entries, at).map((e) => e.card.id)}
         showLesson
         className="-mx-4 flex-1 sm:mx-0"
       />
