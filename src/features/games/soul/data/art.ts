@@ -278,3 +278,23 @@ export function artLayers(key: string): { bg: string; fg: string; fx: string } |
 export function artFocus(key: string, fallback = 0.3): number {
   return ART[key]?.focus ?? (DRAWN_ART.has(key) ? 0.5 : fallback);
 }
+
+const preloaded = new Map<string, HTMLImageElement>();
+/**
+ * Fetch and decode a card's picture (all depth layers) ahead of time, e.g. the album's
+ * neighbours: a card swapped in then paints with its art at once instead of blank first,
+ * which flashed on Android Chrome.
+ */
+export function preloadArt(key: string): void {
+  if (typeof Image === "undefined") return;
+  const layers = artLayers(key);
+  const urls = layers ? [layers.bg, layers.fg, layers.fx] : [artSrc(key)];
+  for (const url of urls) {
+    if (!url || preloaded.has(url)) continue;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+    img.decode?.().catch(() => {});
+    preloaded.set(url, img);
+  }
+}
