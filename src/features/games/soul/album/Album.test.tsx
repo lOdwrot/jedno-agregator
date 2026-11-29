@@ -21,15 +21,17 @@ describe("Album", () => {
     expect(screen.getByText(`Nr ${bern} — tej karty jeszcze nie masz`)).toBeInTheDocument();
   });
 
-  it("opens a card in hand with its owned prints, the rarest first", async () => {
+  it("opens a card in hand with all prints (unowned ones locked), the rarest owned first", async () => {
     const user = userEvent.setup();
     render(<Album profile={profile} />);
     await user.click(screen.getByRole("button", { name: new RegExp(`^Nr ${lektor}:`) }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("slider", { name: "Obróć kartę: Lektor" })).toBeInTheDocument();
     const prints = within(dialog).getByRole("radiogroup", { name: "Wersja karty" });
-    expect(within(prints).getByRole("radio", { name: /witrażowa ×1/ })).toBeChecked();
-    expect(within(dialog).getByText(/Masz: 1× witrażowa, 3× zwykła/)).toBeInTheDocument();
+    expect(within(prints).getByRole("radio", { name: /Witrażowa ×1/ })).toBeChecked();
+    expect(within(prints).getByRole("radio", { name: /Zwykła ×3/ })).toBeEnabled();
+    // a print you don't own is still listed, as ×0, and locked
+    expect(within(prints).getByRole("radio", { name: /Złocona ×0/ })).toBeDisabled();
   });
 
   it("flips to the next and previous owned card with the arrows", async () => {

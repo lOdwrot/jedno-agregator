@@ -8,10 +8,12 @@ import { sfx } from "../audio/sfx";
 import { CardSwap, type SwapDir } from "./CardSwap";
 
 const FINISH_MARK: Record<Finish, string> = { plain: "", gilded: "✦ ", stained: "❖ " };
+const FINISHES: readonly Finish[] = ["plain", "gilded", "stained"];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * An album card up close, full screen (slides up from the bottom): turn it in your hand,
- * switch between the owned prints and — with the arrows by "Wróć do albumu" — between the
+ * switch between the prints (one chip each, a print you don't own shows ×0 and is locked) and — with the arrows by "Wróć do albumu" — between the
  * owned cards (`entries`, wrapping around). The card is scaled to the screen so its picture —
  * and the figures stepping out of it — are never cut off.
  */
@@ -68,7 +70,8 @@ function Body({
 }) {
   const [picked, setPicked] = useState<Record<string, Finish>>({});
   const [dir, setDir] = useState<SwapDir>(1);
-  const finish = picked[entry.cardId] ?? entry.best ?? "plain";
+  const chosen = picked[entry.cardId];
+  const finish = chosen && entry.copies[chosen] > 0 ? chosen : (entry.best ?? "plain");
   const at = entries.indexOf(entry);
   const many = entries.length > 1;
   const neighbour = (d: SwapDir) => entries[(at + d + entries.length) % entries.length] ?? entry;
@@ -80,17 +83,19 @@ function Body({
   const near = (d: SwapDir) => getCard(neighbour(d).cardId);
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col gap-2">
-      {entry.finishes.length > 1 && (
-        <ChipGroup
-          label="Wersja karty"
-          value={finish}
-          onChange={(v) => v && setPicked((p) => ({ ...p, [entry.cardId]: v as Finish }))}
-          options={entry.finishes.map((f) => ({
-            value: f,
-            label: `${FINISH_MARK[f]}${FINISH_LABEL[f]} ×${entry.copies[f]}`,
-          }))}
-        />
-      )}
+      {/* always all three prints (0 = locked), so the layout never jumps between cards */}
+      <ChipGroup
+        label="Wersja karty"
+        value={finish}
+        onChange={(v) => v && setPicked((p) => ({ ...p, [entry.cardId]: v as Finish }))}
+        size="sm"
+        className="shrink-0 justify-center gap-1.5"
+        options={FINISHES.map((f) => ({
+          value: f,
+          label: `${FINISH_MARK[f]}${cap(FINISH_LABEL[f])} ×${entry.copies[f]}`,
+          disabled: entry.copies[f] === 0,
+        }))}
+      />
       <CardSwap
         cardId={entry.cardId}
         finish={finish}
@@ -100,9 +105,6 @@ function Body({
       />
       <p className="text-center text-xs text-ink-muted">
         <span aria-hidden="true">↔ </span>Obracaj palcem lub strzałkami
-      </p>
-      <p className="text-center text-sm font-bold text-navy">
-        Masz: {entry.finishes.map((f) => `${entry.copies[f]}× ${FINISH_LABEL[f]}`).join(", ")}
       </p>
       <p className="sr-only" aria-live="polite">
         {many && `Karta ${at + 1} z ${entries.length}: ${getCard(entry.cardId).name}`}

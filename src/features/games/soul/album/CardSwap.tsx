@@ -72,7 +72,9 @@ export function CardSwap({
   // no fireworks for the card the dialog opened with, only for the ones flipped to
   const [first] = useState(cardId);
   return (
-    <div className={cn("relative min-h-0", className)}>
+    // overflow-y-clip: the card flying in from below (spinning in perspective) must not grow the
+    // sheet's scroll area — a scrollbar flashed for a few frames and the header above blinked
+    <div className={cn("relative min-h-0 overflow-y-clip", className)}>
       <AnimatePresence initial={false} custom={dir}>
         <motion.div
           key={cardId}
