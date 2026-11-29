@@ -86,8 +86,9 @@ export function CardSwap({
           style={{ transformPerspective: 1100 }}
           className="absolute inset-0 flex flex-col"
         >
+          {/* no key on the print: switching it keeps the same card (and its decoded pictures) —
+              remounting it blanked the pictures for a frame and the screen flashed (Android Chrome) */}
           <TiltCard
-            key={finish}
             cardId={cardId}
             finish={finish}
             sleeve={sleeve}

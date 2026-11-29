@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, ChipGroup, Icon, IconButton, Sheet } from "@/ui";
+import { preloadArt } from "../data/art";
 import { getCard } from "../data/cards";
 import { cardNumberLabel } from "../data/numbers";
 import { FINISH_LABEL, type Finish } from "../data/types";
@@ -81,6 +82,13 @@ function Body({
     onSelect(neighbour(d).cardId);
   };
   const near = (d: SwapDir) => getCard(neighbour(d).cardId);
+  const prevId = neighbour(-1).cardId;
+  const nextId = neighbour(1).cardId;
+  // the neighbours' pictures are ready before they are flipped to (no blank frame on swap)
+  useEffect(() => {
+    preloadArt(prevId);
+    preloadArt(nextId);
+  }, [prevId, nextId]);
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col gap-2">
       {/* always all three prints (0 = locked), so the layout never jumps between cards */}

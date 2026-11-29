@@ -27,9 +27,11 @@ const face = (ay: number) => (((Math.round(ay / 180) % 2) + 2) % 2 === 0 ? "fron
 
 /** Width of the card's own layout (max-w-sm); `fit` scales it up from there. */
 const CARD_W = 384;
-/** Share of the stage a fitted card may fill: more room above / below, where figures step out. */
+/** Share of the stage a fitted card may fill (the rest is room where figures step out). */
 const FIT_W = 0.98;
-const FIT_H = 0.88;
+const FIT_H = 0.94;
+/** A fitted card sits at the top of its stage (right under the controls above), this far down (px). */
+const FIT_TOP = 8;
 const MAX_FIT = 2.4;
 /**
  * `fit`: every card gets the same height (the tallest face of its kind, measured at CARD_W),
@@ -75,6 +77,8 @@ export function TiltCard({
     fit && typeof ResizeObserver !== "undefined" ? null : 1,
   );
   const scaleRef = useRef(1);
+  /** `fit`: the card's unscaled height, so its scaled box takes exactly the space it shows in. */
+  const [fitH, setFitH] = useState(fixedH);
   const drag = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const wake = useRef<() => void>(() => {});
   const [side, setSide] = useState<"front" | "back">("front");
@@ -185,9 +189,10 @@ export function TiltCard({
         setScale((v) => v ?? 1);
         return;
       }
-      const k = Math.max(0.6, Math.min(MAX_FIT, (w * FIT_W) / CARD_W, (h * FIT_H) / ch));
+      const k = Math.max(0.5, Math.min(MAX_FIT, (w * FIT_W) / CARD_W, (h * FIT_H - FIT_TOP) / ch));
       scaleRef.current = k;
       setScale(k);
+      setFitH(ch);
     };
     const ro = new ResizeObserver(measure);
     ro.observe(stage);
@@ -260,6 +265,8 @@ export function TiltCard({
   };
 
   const name = getCard(cardId).name;
+  const k = scale ?? 1;
+  const cardMid = FIT_TOP + (fitH * k) / 2;
   return (
     // overflow-x-clip: a turned card (its near edge in perspective, figures stepping out) must
     // not widen the scroll container — that flashed a scrollbar and made the dialog's UI blink.
@@ -289,60 +296,74 @@ export function TiltCard({
         onKeyDown={onKeyDown}
         className={cn(
           "relative isolate grid w-full cursor-grab touch-none place-items-center rounded-card select-none active:cursor-grabbing",
-          fit ? "min-h-0 flex-1" : "px-1 py-8 sm:px-4",
+          // fit: the card hangs at the top (a centred grid item taller than the stage is pushed
+          // down before scaling, which cut off the card's bottom on phones)
+          fit ? "min-h-0 flex-1 content-start" : "px-1 py-8 sm:px-4",
         )}
-        style={{ perspective: `${PERSPECTIVE * (scale ?? 1)}px` }}
+        style={{
+          perspective: `${PERSPECTIVE * k}px`,
+          // look at the card's middle, wherever it hangs in the stage
+          perspectiveOrigin: fit ? `50% ${cardMid}px` : undefined,
+          paddingTop: fit ? FIT_TOP : undefined,
+        }}
       >
+        {/* fit: a box of the card's scaled size, so the layout matches what is seen */}
         <div
-          className={cn("w-full max-w-sm transform-3d", fit && "w-sm shrink-0")}
+          className={cn("w-full max-w-sm transform-3d", fit && "max-w-none shrink-0")}
           style={
             fit
               ? {
-                  transform: `scale(${scale ?? 1})`,
+                  width: CARD_W * k,
+                  height: fitH * k,
                   visibility: scale === null ? "hidden" : undefined,
                 }
               : undefined
           }
         >
-          <div ref={cardRef} className="relative w-full transform-3d">
-            <div className="relative rounded-card backface-hidden">
-              <CardFace
-                cardId={cardId}
-                finish={finish}
-                active
-                stories={false}
-                showLesson={showLesson}
-                depth
-                className={cn(
-                  fit && "flex flex-col *:flex-1",
-                  fit && (showLesson ? "min-h-[730px]" : "min-h-[634px]"),
-                )}
-              />
-              {/* the glare stays on the card; figures stepping out of it are not clipped */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 overflow-hidden rounded-card"
-              >
-                <span
-                  ref={glareRef}
+          <div
+            className={cn("w-full transform-3d", fit && "w-sm origin-top-left")}
+            style={fit ? { transform: `scale(${k})` } : undefined}
+          >
+            <div ref={cardRef} className="relative w-full transform-3d">
+              <div className="relative rounded-card backface-hidden">
+                <CardFace
+                  cardId={cardId}
+                  finish={finish}
+                  active
+                  stories={false}
+                  showLesson={showLesson}
+                  depth
                   className={cn(
-                    "absolute -inset-1/2 bg-radial from-white/70 via-white/10 to-transparent to-60% opacity-25 mix-blend-soft-light",
-                    finish !== "plain" && "mix-blend-overlay",
+                    fit && "flex flex-col *:flex-1",
+                    fit && (showLesson ? "min-h-[730px]" : "min-h-[634px]"),
                   )}
                 />
-              </span>
+                {/* the glare stays on the card; figures stepping out of it are not clipped */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-card"
+                >
+                  <span
+                    ref={glareRef}
+                    className={cn(
+                      "absolute -inset-1/2 bg-radial from-white/70 via-white/10 to-transparent to-60% opacity-25 mix-blend-soft-light",
+                      finish !== "plain" && "mix-blend-overlay",
+                    )}
+                  />
+                </span>
+              </div>
+              {sleeve ? (
+                <SleeveBack
+                  sleeve={sleeve}
+                  className="absolute inset-0 rotate-y-180 backface-hidden"
+                />
+              ) : (
+                <CardBack
+                  foil="from-logo-blue via-navy-600 to-logo-blue"
+                  className="absolute inset-0 rotate-y-180 backface-hidden"
+                />
+              )}
             </div>
-            {sleeve ? (
-              <SleeveBack
-                sleeve={sleeve}
-                className="absolute inset-0 rotate-y-180 backface-hidden"
-              />
-            ) : (
-              <CardBack
-                foil="from-logo-blue via-navy-600 to-logo-blue"
-                className="absolute inset-0 rotate-y-180 backface-hidden"
-              />
-            )}
           </div>
         </div>
         {sparkly && (
@@ -351,8 +372,10 @@ export function TiltCard({
             aria-hidden="true"
             className={cn(
               "pointer-events-none absolute left-0 w-full",
-              fit ? "top-0 h-full" : "-top-10 h-[calc(100%+5rem)]",
+              fit ? "h-full" : "-top-10 h-[calc(100%+5rem)]",
             )}
+            // fit: the particles are projected around the canvas centre = the card's middle
+            style={fit ? { top: `calc(${cardMid}px - 50%)` } : undefined}
           />
         )}
       </div>

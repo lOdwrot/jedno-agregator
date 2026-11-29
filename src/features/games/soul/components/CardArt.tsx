@@ -30,6 +30,8 @@ export function CardArt({
           <img
             src={layers.bg}
             alt=""
+            // painted together with the card (no blank frame when a card is swapped in)
+            decoding="sync"
             className={cn("soul-depth-bg absolute inset-0 size-full object-cover", className)}
             style={pos}
           />
@@ -39,6 +41,7 @@ export function CardArt({
           <img
             src={layers.fg}
             alt=""
+            decoding="sync"
             className={cn(
               // the WHOLE picture (4:3, not cropped to the frame), centred on the frame
               "soul-depth-fg absolute top-1/2 left-0 -mt-[37.5%] aspect-[4/3] w-full",
@@ -50,6 +53,7 @@ export function CardArt({
           <img
             src={layers.fx}
             alt=""
+            decoding="sync"
             className={cn(
               // the WHOLE picture (4:3, not cropped to the frame), centred on the frame
               "soul-depth-fx absolute top-1/2 left-0 -mt-[37.5%] aspect-[4/3] w-full",

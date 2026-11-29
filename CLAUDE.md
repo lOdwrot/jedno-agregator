@@ -124,7 +124,8 @@ underneath. Tapping a card opens `AlbumCardDialog` (a full-screen `Sheet side="b
 zwykła/złocona/witrażowa with their counts — an unowned print shows ×0 and is `disabled`; `TiltCard fit` gives every card the same
 height (`FIT_CARD_H`, `FIT_LESSON_H` with the demons' lesson) and one scale, measured before paint, so cards never change size or
 flash when flipped; `CardSwap` clips vertically so the flying card never makes the sheet scroll; `TiltCard fit` scales the card to the
-screen so nothing is cut off; ‹ › arrows beside "Wróć do albumu" flip through the owned cards of the current filter,
+screen so nothing is cut off and hangs it at the top of the stage, right under the prints chips (a box of the scaled size, never a centred
+oversized grid item); a print switch keeps the same `TiltCard` (no remount) and the neighbours' art is preloaded (`preloadArt`) so the screen never flashes; ‹ › arrows beside "Wróć do albumu" flip through the owned cards of the current filter,
 wrapping around — `CardSwap`: the old card is flung away spinning, the new one dealt in with a spring + light sweep, ring and sparks) → `TiltCard` (also the booster zoom and the deck builder preview; pope cards get their
 "Historia" button under the card there): turn it with a finger/mouse/arrows (spin on Y with the back — one turn at most
 360° from its starting face: drag clamped, throw capped, landing face fixed on release —, tilt on X, glare, spring back — `spring.ts`); gilded prints shed gold dust and stained prints fling glass shards and
