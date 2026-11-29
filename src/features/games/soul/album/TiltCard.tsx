@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import { usePrefersReducedMotion } from "@/ui";
 import { cn } from "@/lib/cn";
 import { getCard } from "../data/cards";
@@ -22,8 +29,15 @@ const face = (ay: number) => (((Math.round(ay / 180) % 2) + 2) % 2 === 0 ? "fron
 const CARD_W = 384;
 /** Share of the stage a fitted card may fill: more room above / below, where figures step out. */
 const FIT_W = 0.98;
-const FIT_H = 0.8;
+const FIT_H = 0.88;
 const MAX_FIT = 2.4;
+/**
+ * `fit`: every card gets the same height (the tallest face of its kind, measured at CARD_W),
+ * so flipping through the album keeps one card size and one scale. Faces with the demons'
+ * lesson are longer. Keep in sync with the `min-h-[…]` classes below (Tailwind needs literals).
+ */
+const FIT_CARD_H = 634;
+const FIT_LESSON_H = 730;
 
 /**
  * A card you turn with a finger (or the mouse / arrow keys), like holding it in your hand:
@@ -55,7 +69,11 @@ export function TiltCard({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const spin = useRef<Spin>(rest());
-  const [scale, setScale] = useState(1);
+  const fixedH = showLesson ? FIT_LESSON_H : FIT_CARD_H;
+  const [scale, setScale] = useState<number | null>(() =>
+    // hidden until measured (no ResizeObserver, e.g. jsdom: shown as is)
+    fit && typeof ResizeObserver !== "undefined" ? null : 1,
+  );
   const scaleRef = useRef(1);
   const drag = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const wake = useRef<() => void>(() => {});
@@ -152,16 +170,21 @@ export function TiltCard({
     };
   }, [finish, reduced, sparkly]);
 
-  // `fit`: as big as the stage allows, keeping room for figures stepping out of the card
-  useEffect(() => {
+  // `fit`: as big as the stage allows, keeping room for figures stepping out of the card.
+  // Measured before the first paint (layout effect, card hidden until then), so a card
+  // swapped in never flashes at the wrong size.
+  useLayoutEffect(() => {
     const stage = stageRef.current;
     const card = cardRef.current;
     if (!fit || !stage || !card || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const w = stage.clientWidth;
       const h = stage.clientHeight;
-      const ch = card.offsetHeight || CARD_W * 1.4;
-      if (!w || !h) return;
+      const ch = Math.max(fixedH, card.offsetHeight);
+      if (!w || !h) {
+        setScale((v) => v ?? 1);
+        return;
+      }
       const k = Math.max(0.6, Math.min(MAX_FIT, (w * FIT_W) / CARD_W, (h * FIT_H) / ch));
       scaleRef.current = k;
       setScale(k);
@@ -171,7 +194,7 @@ export function TiltCard({
     ro.observe(card);
     measure();
     return () => ro.disconnect();
-  }, [fit]);
+  }, [fit, fixedH]);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -268,11 +291,18 @@ export function TiltCard({
           "relative isolate grid w-full cursor-grab touch-none place-items-center rounded-card select-none active:cursor-grabbing",
           fit ? "min-h-0 flex-1" : "px-1 py-8 sm:px-4",
         )}
-        style={{ perspective: `${PERSPECTIVE * scale}px` }}
+        style={{ perspective: `${PERSPECTIVE * (scale ?? 1)}px` }}
       >
         <div
           className={cn("w-full max-w-sm transform-3d", fit && "w-sm shrink-0")}
-          style={fit ? { transform: `scale(${scale})` } : undefined}
+          style={
+            fit
+              ? {
+                  transform: `scale(${scale ?? 1})`,
+                  visibility: scale === null ? "hidden" : undefined,
+                }
+              : undefined
+          }
         >
           <div ref={cardRef} className="relative w-full transform-3d">
             <div className="relative rounded-card backface-hidden">
@@ -283,6 +313,10 @@ export function TiltCard({
                 stories={false}
                 showLesson={showLesson}
                 depth
+                className={cn(
+                  fit && "flex flex-col *:flex-1",
+                  fit && (showLesson ? "min-h-[730px]" : "min-h-[634px]"),
+                )}
               />
               {/* the glare stays on the card; figures stepping out of it are not clipped */}
               <span

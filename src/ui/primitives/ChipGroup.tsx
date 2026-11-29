@@ -9,6 +9,8 @@ export interface ChipOption {
   label: ReactNode;
   /** Optional accessible name if `label` is not plain text. */
   ariaLabel?: string;
+  /** Shown but not selectable (greyed out, skipped by the arrow keys). */
+  disabled?: boolean;
   /**
    * A small extra button joined to the chip's right end (a split pill), e.g. "i" for details.
    * It is a separate tab stop and never changes the selection.
@@ -33,6 +35,8 @@ export interface ChipGroupProps {
   allowClear?: boolean;
   /** Accessible name of the group (required). */
   label: string;
+  /** `sm`: tighter chips (still 44px tall), e.g. to keep a row of three on one line on a phone. */
+  size?: "md" | "sm";
   className?: string;
 }
 
@@ -44,36 +48,47 @@ export function ChipGroup({
   onChange,
   allowClear,
   label,
+  size = "md",
   className,
 }: ChipGroupProps) {
   const [current, setCurrent] = useControllable<string | null>(value, defaultValue, onChange);
   const uid = useId();
   const reduce = usePrefersReducedMotion();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const activeIdx = options.findIndex((o) => o.value === current);
-  const tabbable = activeIdx >= 0 ? activeIdx : 0;
+  const activeIdx = options.findIndex((o) => o.value === current && !o.disabled);
+  const firstEnabled = Math.max(
+    0,
+    options.findIndex((o) => !o.disabled),
+  );
+  const tabbable = activeIdx >= 0 ? activeIdx : firstEnabled;
 
-  const move = (to: number) => {
-    const i = (to + options.length) % options.length;
-    const opt = options[i];
-    if (!opt) return;
-    setCurrent(opt.value);
-    refs.current[i]?.focus();
+  /** Moves from `from` by `step` (±1) to the next enabled chip, wrapping around. */
+  const move = (from: number, step: 1 | -1) => {
+    const n = options.length;
+    for (let k = 1; k <= n; k++) {
+      const i = (((from + step * k) % n) + n) % n;
+      const opt = options[i];
+      if (opt && !opt.disabled) {
+        setCurrent(opt.value);
+        refs.current[i]?.focus();
+        return;
+      }
+    }
   };
 
   const onKeyDown = (e: KeyboardEvent, i: number) => {
-    const map: Record<string, number | undefined> = {
-      ArrowRight: i + 1,
-      ArrowDown: i + 1,
-      ArrowLeft: i - 1,
-      ArrowUp: i - 1,
-      Home: 0,
-      End: options.length - 1,
+    const map: Record<string, [number, 1 | -1] | undefined> = {
+      ArrowRight: [i, 1],
+      ArrowDown: [i, 1],
+      ArrowLeft: [i, -1],
+      ArrowUp: [i, -1],
+      Home: [-1, 1],
+      End: [options.length, -1],
     };
     const next = map[e.key];
     if (next === undefined) return;
     e.preventDefault();
-    move(next);
+    move(...next);
   };
 
   return (
@@ -91,14 +106,18 @@ export function ChipGroup({
             aria-checked={active}
             aria-label={o.ariaLabel}
             tabIndex={i === tabbable ? 0 : -1}
+            disabled={o.disabled}
             onClick={() => setCurrent(active && allowClear ? null : o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              "relative inline-flex min-h-11 items-center rounded-pill px-4 py-1.5 text-sm font-semibold transition-colors",
+              "relative inline-flex min-h-11 items-center rounded-pill py-1.5 text-sm font-semibold transition-colors",
+              size === "sm" ? "px-3" : "px-4",
               o.action && "rounded-r-none pr-3",
               active
                 ? "font-bold text-white"
-                : "bg-pill text-ink-muted hover:bg-pill/70 hover:text-navy",
+                : o.disabled
+                  ? "cursor-not-allowed bg-pill/50 text-ink-muted/70"
+                  : "bg-pill text-ink-muted hover:bg-pill/70 hover:text-navy",
             )}
           >
             {active && (

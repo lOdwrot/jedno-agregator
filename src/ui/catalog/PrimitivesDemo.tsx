@@ -121,6 +121,16 @@ export function PrimitivesDemo() {
           ]}
         />
         <ChipGroup
+          label="Wersja karty (niedostępna zablokowana)"
+          defaultValue="plain"
+          size="sm"
+          options={[
+            { value: "plain", label: "Zwykła ×2" },
+            { value: "gilded", label: "✦ Złocona ×0", disabled: true },
+            { value: "stained", label: "❖ Witrażowa ×1" },
+          ]}
+        />
+        <ChipGroup
           label="Talia"
           value={deck}
           onChange={(v) => v && setDeck(v)}

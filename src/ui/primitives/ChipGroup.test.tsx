@@ -33,6 +33,27 @@ describe("ChipGroup", () => {
     expect(screen.getByRole("radio", { name: "Alfa" })).toHaveAttribute("aria-checked", "true");
   });
 
+  it("skips disabled chips with the keys and ignores clicks on them", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ChipGroup
+        label="Wersja"
+        defaultValue="a"
+        onChange={onChange}
+        options={[options[0]!, { ...options[1]!, disabled: true }, options[2]!]}
+      />,
+    );
+    const beta = screen.getByRole("radio", { name: "Beta" });
+    expect(beta).toBeDisabled();
+    await user.click(beta);
+    expect(onChange).not.toHaveBeenCalled();
+    screen.getByRole("radio", { name: "Alfa" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "Gamma" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Gamma" })).toHaveFocus();
+  });
+
   it("clicking the active chip clears when allowClear", async () => {
     const user = userEvent.setup();
     render(<Harness allowClear />);
