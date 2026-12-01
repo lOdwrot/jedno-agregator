@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Badge, Button, Icon, useMediaQuery, usePrefersReducedMotion } from "@/ui";
-import { ALL_OPPONENTS, OPPONENTS, type Opponent } from "../data/opponents";
+import { ALL_OPPONENTS, difficultyLabel, OPPONENTS, type Opponent } from "../data/opponents";
 import { IdealInfo } from "../ideal/IdealInfo";
+import { tr } from "../i18n/lang";
 
 interface Props {
   beaten: string[];
@@ -40,7 +41,7 @@ export function OpponentPicker({ beaten, talents, problems, onFight, onTrain, on
   };
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_1fr]">
-      <ul className="flex flex-col gap-3" aria-label="Przeciwnicy">
+      <ul className="flex flex-col gap-3" aria-label={tr("Przeciwnicy", "Opponents")}>
         {ALL_OPPONENTS.map((o) => (
           <li key={o.id}>
             <button
@@ -81,20 +82,35 @@ export function OpponentPicker({ beaten, talents, problems, onFight, onTrain, on
                               : "dangerSolid"
                     }
                   >
-                    {o.adaptive ? `🧪 ${o.difficulty}` : o.difficulty}
+                    {o.adaptive
+                      ? `🧪 ${difficultyLabel(o.difficulty)}`
+                      : difficultyLabel(o.difficulty)}
                   </Badge>
-                  <Badge>wygrana: {o.reward.win} talentów</Badge>
-                  {o.fee ? <Badge tone="accentSolid">🪙 wpisowe {o.fee}</Badge> : null}
+                  <Badge>
+                    {tr(`wygrana: ${o.reward.win} talentów`, `win: ${o.reward.win} talents`)}
+                  </Badge>
+                  {o.fee ? (
+                    <Badge tone="accentSolid">{tr(`🪙 wpisowe ${o.fee}`, `🪙 fee ${o.fee}`)}</Badge>
+                  ) : null}
                   {o.prize && (
                     <Badge tone="accent">
-                      {o.adaptive ? "🎁 + losowy booster" : "🎁 + booster"}
+                      {o.adaptive
+                        ? tr("🎁 + losowy booster", "🎁 + random booster")
+                        : "🎁 + booster"}
                     </Badge>
                   )}
-                  {o.adaptive && <Badge>bez wpisowego</Badge>}
+                  {o.adaptive && <Badge>{tr("bez wpisowego", "no fee")}</Badge>}
                   {o.extraDraw ? (
-                    <Badge tone="danger">🃏 dobiera {1 + o.extraDraw} karty na turę</Badge>
+                    <Badge tone="danger">
+                      {tr(
+                        `🃏 dobiera ${1 + o.extraDraw} karty na turę`,
+                        `🃏 draws ${1 + o.extraDraw} cards a turn`,
+                      )}
+                    </Badge>
                   ) : null}
-                  {beaten.includes(o.id) && <Badge tone="navy">pokonani ✓</Badge>}
+                  {beaten.includes(o.id) && (
+                    <Badge tone="navy">{tr("pokonani ✓", "beaten ✓")}</Badge>
+                  )}
                 </span>
               </span>
             </button>
@@ -107,7 +123,7 @@ export function OpponentPicker({ beaten, talents, problems, onFight, onTrain, on
         className="rounded-card bg-surface-muted p-5 shadow-card sm:p-6"
       >
         <p className="text-xs font-bold tracking-wide text-ink-muted uppercase">
-          Przechwycony list z dołu
+          {tr("Przechwycony list z dołu", "A letter intercepted from below")}
         </p>
         <h3 id="soul-letter" className="mt-1 font-serif text-2xl text-navy italic">
           {pick.letter.greeting}
@@ -122,8 +138,10 @@ export function OpponentPicker({ beaten, talents, problems, onFight, onTrain, on
         </p>
         {pick.adaptive && <IdealInfo />}
         <p className="mt-4 text-sm text-ink-muted">
-          Przegrana też coś daje: {pick.reward.loss} talentów + 10 za każdą ocaloną duszę. Po każdym
-          pojedynku możesz otworzyć jeden booster.
+          {tr(
+            `Przegrana też coś daje: ${pick.reward.loss} talentów + 10 za każdą ocaloną duszę. Po każdym pojedynku możesz otworzyć jeden booster.`,
+            `A defeat pays too: ${pick.reward.loss} talents + 10 for every soul saved. After every duel you can open one booster.`,
+          )}
         </p>
         {pick.fee ? (
           <div className="mt-4 flex items-center gap-3 rounded-card border-2 border-accent bg-accent-soft p-3 text-ink">
@@ -132,11 +150,12 @@ export function OpponentPicker({ beaten, talents, problems, onFight, onTrain, on
             </span>
             <p className="text-sm">
               <strong className="block font-display text-lg text-navy">
-                Wpisowe: {pick.fee} talentów
+                {tr(`Wpisowe: ${pick.fee} talentów`, `Entry fee: ${pick.fee} talents`)}
               </strong>
-              Płatne przy wyzwaniu, nie wraca po porażce. Masz {talents} → po opłacie{" "}
-              {Math.max(0, talents - pick.fee)}. Za zwycięstwo — oprócz talentów — darmowy booster
-              (szanse w sekcji „Boostery za zwycięstwo” poniżej).
+              {tr(
+                `Płatne przy wyzwaniu, nie wraca po porażce. Masz ${talents} → po opłacie ${Math.max(0, talents - pick.fee)}. Za zwycięstwo — oprócz talentów — darmowy booster (szanse w sekcji „Boostery za zwycięstwo” poniżej).`,
+                `Paid when you challenge, not returned after a defeat. You have ${talents} → after paying ${Math.max(0, talents - pick.fee)}. A victory brings — besides talents — a free booster (odds in the “Boosters for a victory” section below).`,
+              )}
             </p>
           </div>
         ) : null}
@@ -147,15 +166,17 @@ export function OpponentPicker({ beaten, talents, problems, onFight, onTrain, on
                 <p key={p}>{p}</p>
               ))}
               <Button variant="link" className="mt-1" onClick={onEditDeck}>
-                Popraw talię
+                {tr("Popraw talię", "Fix the deck")}
               </Button>
             </div>
           ) : (
             <>
               {talents < (pick.fee ?? 0) ? (
                 <p className="mt-4 rounded-card bg-danger/12 p-3 text-sm text-danger">
-                  Brakuje {(pick.fee ?? 0) - talents} talentów na wpisowe. Pokonaj łatwiejszych
-                  przeciwników, żeby je zebrać — albo najpierw potrenuj.
+                  {tr(
+                    `Brakuje ${(pick.fee ?? 0) - talents} talentów na wpisowe. Pokonaj łatwiejszych przeciwników, żeby je zebrać — albo najpierw potrenuj.`,
+                    `You need ${(pick.fee ?? 0) - talents} more talents for the fee. Beat easier opponents to collect them — or practise first.`,
+                  )}
                 </p>
               ) : null}
               <div className="mt-4 flex flex-wrap gap-3">
@@ -166,22 +187,24 @@ export function OpponentPicker({ beaten, talents, problems, onFight, onTrain, on
                     leftIcon={<Icon name="play" size={18} />}
                   >
                     {pick.fee
-                      ? `Stań do walki (−${pick.fee} talentów)`
+                      ? tr(`Stań do walki (−${pick.fee} talentów)`, `Fight (−${pick.fee} talents)`)
                       : pick.adaptive
-                        ? "Złóż talię i walcz"
-                        : "Stań do walki"}
+                        ? tr("Złóż talię i walcz", "Build the deck and fight")
+                        : tr("Stań do walki", "Fight")}
                   </Button>
                 )}
                 {pick.fee ? (
                   <Button size="lg" variant="outline" onClick={() => onTrain(pick)}>
-                    🎯 Trenuj (za darmo)
+                    {tr("🎯 Trenuj (za darmo)", "🎯 Practise (free)")}
                   </Button>
                 ) : null}
               </div>
               {pick.fee ? (
                 <p className="mt-2 text-sm text-ink-muted">
-                  Trening: bez wpisowego, ale też bez talentów, boostera i wpisu do statystyk —
-                  tylko nauka gry przeciw tej talii.
+                  {tr(
+                    "Trening: bez wpisowego, ale też bez talentów, boostera i wpisu do statystyk — tylko nauka gry przeciw tej talii.",
+                    "Practice: no fee, but also no talents, booster or record — just learning to play against this deck.",
+                  )}
                 </p>
               ) : null}
             </>

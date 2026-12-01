@@ -21,6 +21,7 @@ import { DeckRow } from "./DeckRow";
 import { DeckSlotTools } from "./DeckSlotTools";
 import { DeckSwitcher } from "./DeckSwitcher";
 import { isNextStage, STAGE_PAD, stageOf } from "./deckStages";
+import { tr } from "../i18n/lang";
 
 /** Edit the active 50-card deck (one of several slots) from the owned collection (max 3 copies of a card). */
 export function DeckBuilder({
@@ -49,12 +50,18 @@ export function DeckBuilder({
           {activeDeckName(profile)}: {deckSize(profile)} / {DECK_SIZE}
         </p>
         <p className="text-sm text-ink-muted sm:ml-auto">
-          Kolekcja: {distinct} / {COLLECTIBLE.length} różnych kart
+          {tr(
+            `Kolekcja: ${distinct} / ${COLLECTIBLE.length} różnych kart`,
+            `Collection: ${distinct} / ${COLLECTIBLE.length} different cards`,
+          )}
         </p>
       </div>
       {deckSize(profile) >= DECK_SIZE && (
         <p className="text-sm text-ink-muted">
-          Talia jest pełna — żeby dodać nową kartę, najpierw usuń inną albo jedną Łaskę (−1).
+          {tr(
+            "Talia jest pełna — żeby dodać nową kartę, najpierw usuń inną albo jedną Łaskę (−1).",
+            "The deck is full — to add a new card, first remove another one or one Grace (−1).",
+          )}
         </p>
       )}
       {problems.length > 0 && (
@@ -67,32 +74,32 @@ export function DeckBuilder({
 
       <section aria-labelledby="deck-group-energy" className="flex flex-col gap-2">
         <h3 id="deck-group-energy" className="font-display text-lg font-extrabold text-navy">
-          Łaska
+          {tr("Łaska", "Grace")}
         </h3>
         <div className="flex items-center gap-3 self-start rounded-card bg-surface p-2 shadow-card">
           <div
             className="flex items-center gap-1"
             role="group"
-            aria-label="Liczba kart Łaski w talii"
+            aria-label={tr("Liczba kart Łaski w talii", "Number of Grace cards in the deck")}
           >
             <Button
               size="sm"
               variant="ghost"
               onClick={() => update((p) => setEnergy(p, p.energy - 1))}
               disabled={profile.energy === 0}
-              aria-label="Usuń 1 Łaskę"
+              aria-label={tr("Usuń 1 Łaskę", "Remove 1 Grace")}
             >
               −1
             </Button>
             <span className="min-w-24 text-center font-bold text-navy">
-              ✨ Łaska × {profile.energy}
+              ✨ {tr("Łaska", "Grace")} × {profile.energy}
             </span>
             <Button
               size="sm"
               variant="soft"
               onClick={() => update((p) => setEnergy(p, p.energy + 1))}
               disabled={deckSize(profile) >= DECK_SIZE}
-              aria-label="Dodaj 1 Łaskę"
+              aria-label={tr("Dodaj 1 Łaskę", "Add 1 Grace")}
             >
               +1
             </Button>
@@ -119,7 +126,9 @@ export function DeckBuilder({
                     onPreview={setPreview}
                   />
                 ) : (
-                  <ol aria-label={`Linia ewolucji: ${getCard(parseKey(stack[0]!).cardId).name}`}>
+                  <ol
+                    aria-label={`${tr("Linia ewolucji", "Evolution line")}: ${getCard(parseKey(stack[0]!).cardId).name}`}
+                  >
                     {stack.map((k, i) => (
                       <li key={k} className={i > 0 ? "border-t border-line" : undefined}>
                         {i > 0 && isNextStage(stack, i) && (
@@ -130,7 +139,7 @@ export function DeckBuilder({
                               STAGE_PAD[stageOf(stack, i)],
                             )}
                           >
-                            ↓ ewoluuje
+                            ↓ {tr("ewoluuje", "evolves")}
                           </span>
                         )}
                         <DeckRow
@@ -150,8 +159,10 @@ export function DeckBuilder({
         </section>
       ))}
       <p className="text-sm text-ink-muted">
-        W talii możesz mieć najwyżej {MAX_COPIES} egzemplarze tej samej karty (dowolnej wersji).
-        Łaska jest bez limitu.
+        {tr(
+          `W talii możesz mieć najwyżej ${MAX_COPIES} egzemplarze tej samej karty (dowolnej wersji). Łaska jest bez limitu.`,
+          `A deck can hold at most ${MAX_COPIES} copies of the same card (any print). Grace has no limit.`,
+        )}
       </p>
       {extra.length > 0 && (
         <Button
@@ -160,17 +171,24 @@ export function DeckBuilder({
           onClick={() => {
             const { profile: next, gained } = donateSpares(profile);
             update(() => next);
-            toast(`Bóg zapłać! +${gained} talentów za ofiarę.`, { tone: "success" });
+            toast(
+              tr(
+                `Bóg zapłać! +${gained} talentów za ofiarę.`,
+                `God bless you! +${gained} talents for the offering.`,
+              ),
+              { tone: "success" },
+            );
           }}
         >
-          Oddaj nadmiarowe karty na tacę ({extra.reduce((s, x) => s + x.extra, 0)})
+          {tr("Oddaj nadmiarowe karty na tacę", "Give spare cards to the collection plate")} (
+          {extra.reduce((s, x) => s + x.extra, 0)})
         </Button>
       )}
 
       <Dialog
         open={!!preview}
         onClose={() => setPreview(null)}
-        title="Podgląd karty"
+        title={tr("Podgląd karty", "Card preview")}
         hideTitle
         size="sm"
       >

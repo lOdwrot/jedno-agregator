@@ -5,6 +5,7 @@ import { guestHandshake, hostHandshake } from "./handshake";
 import type { Link } from "./link";
 import { hostGame, isCode, joinGame, type Hosting } from "./peerLink";
 import { loadName, saveName, type Session } from "./session";
+import { tr } from "../i18n/lang";
 
 interface Props {
   deck: DeckList;
@@ -49,7 +50,10 @@ export function PvpLobby({ deck, sleeve, problems, onEditDeck, onStart }: Props)
     pending.current?.close();
     pending.current = null;
     setPhase({ k: "idle" });
-    setError({ where, text: e instanceof Error ? e.message : "Coś poszło nie tak." });
+    setError({
+      where,
+      text: e instanceof Error ? e.message : tr("Coś poszło nie tak.", "Something went wrong."),
+    });
   };
   const start = (s: Session) => {
     pending.current = null;
@@ -84,7 +88,7 @@ export function PvpLobby({ deck, sleeve, problems, onEditDeck, onStart }: Props)
   };
   const join = async () => {
     if (!isCode(code)) {
-      setError({ where: "join", text: "Kod gry to 4 cyfry." });
+      setError({ where: "join", text: tr("Kod gry to 4 cyfry.", "The game code is 4 digits.") });
       return;
     }
     remember();
@@ -102,14 +106,16 @@ export function PvpLobby({ deck, sleeve, problems, onEditDeck, onStart }: Props)
   if (problems.length)
     return (
       <div className={card}>
-        <h2 className="font-display text-xl font-extrabold text-navy">Najpierw przygotuj talię</h2>
+        <h2 className="font-display text-xl font-extrabold text-navy">
+          {tr("Najpierw przygotuj talię", "Prepare your deck first")}
+        </h2>
         <ul className="list-disc pl-5 text-ink">
           {problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
         <Button className="self-start" onClick={onEditDeck}>
-          Popraw talię
+          {tr("Popraw talię", "Fix the deck")}
         </Button>
       </div>
     );
@@ -119,57 +125,74 @@ export function PvpLobby({ deck, sleeve, problems, onEditDeck, onStart }: Props)
     <div className="flex flex-col gap-5">
       <div className="rounded-card bg-navy p-5 text-white shadow-card">
         <h2 className="font-display text-xl font-extrabold text-logo-yellow">
-          <span aria-hidden="true">🤝 </span>Pojedynek z przyjacielem
+          <span aria-hidden="true">🤝 </span>
+          {tr("Pojedynek z przyjacielem", "Duel with a friend")}
         </h2>
         <p className="mt-2 max-w-prose text-sm">
-          Zagraj na dwóch urządzeniach przez internet. Każdy walczy swoją talią. Jedna osoba zakłada
-          grę i podaje 4-cyfrowy kod, druga wpisuje go i dołącza. Pojedynki z przyjacielem nie dają
-          talentów — liczy się dobra zabawa.
+          {tr(
+            "Zagraj na dwóch urządzeniach przez internet. Każdy walczy swoją talią. Jedna osoba zakłada grę i podaje 4-cyfrowy kod, druga wpisuje go i dołącza. Pojedynki z przyjacielem nie dają talentów — liczy się dobra zabawa.",
+            "Play on two devices over the internet. Each of you fights with your own deck. One person creates a game and shares a 4-digit code, the other types it in and joins. Duels with a friend give no talents — it's all about having fun.",
+          )}
         </p>
       </div>
       <TextField
-        label="Twoje imię (zobaczy je rywal)"
+        label={tr("Twoje imię (zobaczy je rywal)", "Your name (the rival will see it)")}
         value={name}
         onChange={setName}
         maxLength={20}
         autoComplete="nickname"
-        placeholder="np. Ania"
+        placeholder={tr("np. Ania", "e.g. Anna")}
         className="max-w-sm"
       />
       <div className="grid gap-5 md:grid-cols-2">
         <section className={card} aria-labelledby="pvp-host">
           <h3 id="pvp-host" className="font-display text-lg font-extrabold text-navy">
-            Załóż grę
+            {tr("Załóż grę", "Create a game")}
           </h3>
           {phase.k === "hosting" || phase.k === "dealing" ? (
             <>
-              <p className="text-ink">Podaj ten kod osobie, z którą chcesz zagrać:</p>
+              <p className="text-ink">
+                {tr(
+                  "Podaj ten kod osobie, z którą chcesz zagrać:",
+                  "Give this code to the person you want to play with:",
+                )}
+              </p>
               <p
                 className="font-display text-5xl font-extrabold tracking-[0.3em] text-navy"
-                aria-label={`Kod gry: ${phase.k === "hosting" ? phase.code.split("").join(" ") : ""}`}
+                aria-label={`${tr("Kod gry", "Game code")}: ${phase.k === "hosting" ? phase.code.split("").join(" ") : ""}`}
               >
                 {phase.k === "hosting" ? phase.code : "····"}
               </p>
               <p role="status" className="flex items-center gap-2 text-sm text-ink-muted">
                 <Spinner />
-                {phase.k === "dealing" ? "Rywal dołącza — tasujemy talie…" : "Czekam na rywala…"}
+                {phase.k === "dealing"
+                  ? tr(
+                      "Rywal dołącza — tasujemy talie…",
+                      "The rival is joining — shuffling the decks…",
+                    )
+                  : tr("Czekam na rywala…", "Waiting for the rival…")}
               </p>
               {phase.k === "hosting" && (
                 <Button variant="outline" className="self-start" onClick={cancel}>
-                  Anuluj
+                  {tr("Anuluj", "Cancel")}
                 </Button>
               )}
             </>
           ) : (
             <>
-              <p className="text-ink">Dostaniesz kod do przekazania rywalowi.</p>
+              <p className="text-ink">
+                {tr(
+                  "Dostaniesz kod do przekazania rywalowi.",
+                  "You'll get a code to give to the rival.",
+                )}
+              </p>
               <Button className="self-start" disabled={busy} onClick={() => void open()}>
                 {phase.k === "opening" ? (
                   <>
-                    <Spinner /> Zakładam grę…
+                    <Spinner /> {tr("Zakładam grę…", "Creating the game…")}
                   </>
                 ) : (
-                  "Załóż grę"
+                  tr("Załóż grę", "Create a game")
                 )}
               </Button>
             </>
@@ -182,7 +205,7 @@ export function PvpLobby({ deck, sleeve, problems, onEditDeck, onStart }: Props)
         </section>
         <section className={card} aria-labelledby="pvp-join">
           <h3 id="pvp-join" className="font-display text-lg font-extrabold text-navy">
-            Dołącz do gry
+            {tr("Dołącz do gry", "Join a game")}
           </h3>
           <form
             className="flex flex-col gap-3"
@@ -192,8 +215,11 @@ export function PvpLobby({ deck, sleeve, problems, onEditDeck, onStart }: Props)
             }}
           >
             <TextField
-              label="Kod gry"
-              hint="4 cyfry od osoby, która założyła grę"
+              label={tr("Kod gry", "Game code")}
+              hint={tr(
+                "4 cyfry od osoby, która założyła grę",
+                "4 digits from the person who created the game",
+              )}
               value={code}
               onChange={(v) => setCode(v.replace(/\D/g, "").slice(0, 4))}
               inputMode="numeric"
@@ -206,10 +232,10 @@ export function PvpLobby({ deck, sleeve, problems, onEditDeck, onStart }: Props)
             <Button type="submit" className="self-start" disabled={busy}>
               {phase.k === "joining" ? (
                 <>
-                  <Spinner /> Łączę…
+                  <Spinner /> {tr("Łączę…", "Connecting…")}
                 </>
               ) : (
-                "Dołącz"
+                tr("Dołącz", "Join")
               )}
             </Button>
           </form>

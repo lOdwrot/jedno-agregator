@@ -1,5 +1,7 @@
 import type { PackId } from "../collection/packs";
 import type { Finish } from "./types";
+import { getLang } from "../i18n/lang";
+import { DIFFICULTY_EN, OPPONENTS_EN } from "../i18n/opponentsEn";
 
 /** One booster edition a victory can bring, with its chance (the chances of a table sum to 1). */
 export interface PrizeChance {
@@ -352,5 +354,22 @@ export const IDEAL_OPPONENT: Opponent = {
 
 /** Everyone the player can challenge: the ladder, then the experimental opponent at the very end. */
 export const ALL_OPPONENTS: readonly Opponent[] = [...OPPONENTS, IDEAL_OPPONENT];
+
+// name, letter and moral follow the language (getters over the Polish originals + `OPPONENTS_EN`)
+for (const o of ALL_OPPONENTS) {
+  const en = OPPONENTS_EN[o.id];
+  if (!en) continue;
+  const pl = { name: o.name, letter: o.letter, moral: o.moral };
+  for (const k of ["name", "letter", "moral"] as const)
+    Object.defineProperty(o, k, {
+      get: () => (getLang() === "en" ? en[k] : pl[k]),
+      enumerable: true,
+      configurable: true,
+    });
+}
+
+/** The difficulty as the player reads it (`difficulty` itself is a fixed Polish key). */
+export const difficultyLabel = (d: Opponent["difficulty"]): string =>
+  getLang() === "en" ? (DIFFICULTY_EN[d] ?? d) : d;
 
 export const findOpponent = (id: string) => ALL_OPPONENTS.find((o) => o.id === id);

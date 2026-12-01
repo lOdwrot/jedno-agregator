@@ -12,6 +12,7 @@ import type { BoardTheme } from "./inferno";
 import { dropsFor, isPlayable, type Drop } from "./dnd";
 import { dropChoices } from "./dropChoices";
 import { benchZone, computeSlots, inside, PLACE_KEY, slotRect, type Slot } from "./layout";
+import { bi, tr, useLang } from "../i18n/lang";
 
 interface Props {
   view: Game;
@@ -31,28 +32,49 @@ interface Props {
   sleeves?: Partial<Record<PlayerId, string>>;
 }
 
-const ZONE_LABEL = {
-  hand: "w ręce",
-  active: "aktywna",
-  bench: "na ławce",
-  discard: "na stosie odrzuconych",
-  place: "miejsce w grze",
-};
+const ZONE_LABEL = bi(
+  {},
+  {
+    hand: ["w ręce", "in hand"],
+    active: ["aktywna", "active"],
+    bench: ["na ławce", "on the bench"],
+    discard: ["na stosie odrzuconych", "in the discard pile"],
+    place: ["miejsce w grze", "place in play"],
+  },
+);
 
 function label(g: Game, s: Slot): string {
-  if (s.key === PLACE_KEY) return `Miejsce: ${g.place ? getCard(g.place.cardId).name : ""}`;
+  if (s.key === PLACE_KEY)
+    return `${tr("Miejsce", "Place")}: ${g.place ? getCard(g.place.cardId).name : ""}`;
   const p = g.players[s.pid];
   if (s.zone === "discard") {
     const top = p.discard.at(-1);
-    const whose = s.pid === "me" ? "Twój stos" : g.pvp ? "Stos rywala" : "Stos pomiotów";
-    return `${whose} odrzuconych: ${p.discard.length}, na wierzchu ${top ? getCard(top.cardId).name : "nic"} — pokaż wszystkie`;
+    const topName = top ? getCard(top.cardId).name : tr("nic", "nothing");
+    const whose =
+      s.pid === "me"
+        ? tr("Twój stos", "Your")
+        : g.pvp
+          ? tr("Stos rywala", "The rival's")
+          : tr("Stos pomiotów", "The fiends'");
+    return tr(
+      `${whose} odrzuconych: ${p.discard.length}, na wierzchu ${topName} — pokaż wszystkie`,
+      `${whose} discard pile: ${p.discard.length}, on top ${topName} — show all`,
+    );
   }
   const play = [p.active, ...p.bench].find((c) => c?.uid === s.key);
   const c = play ?? [...p.hand, ...p.discard].find((x) => x.uid === s.key);
-  if (!c) return "Karta";
-  const who = s.pid === "me" ? "Twoja karta" : g.pvp ? "Karta rywala" : "Pomiot";
+  if (!c) return tr("Karta", "Card");
+  const who =
+    s.pid === "me"
+      ? tr("Twoja karta", "Your card")
+      : g.pvp
+        ? tr("Karta rywala", "Rival's card")
+        : tr("Pomiot", "Fiend");
   const hp = play
-    ? `, wytrwałość ${hpLeft(g, play)} z ${maxHp(g, play)}, energia ${play.energy}`
+    ? tr(
+        `, wytrwałość ${hpLeft(g, play)} z ${maxHp(g, play)}, energia ${play.energy}`,
+        `, endurance ${hpLeft(g, play)} of ${maxHp(g, play)}, energy ${play.energy}`,
+      )
     : "";
   return `${getCard(c.cardId).name} — ${who} ${ZONE_LABEL[s.zone]}${hp}`;
 }
@@ -110,6 +132,15 @@ export function BoardView({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // the language changed mid-duel: redraw the card faces and table captions
+  const lang = useLang();
+  const drawnLang = useRef(lang);
+  useEffect(() => {
+    if (drawnLang.current === lang) return;
+    drawnLang.current = lang;
+    renderer.current?.relabel();
+  }, [lang, renderer]);
 
   useEffect(() => {
     const el = host.current;
@@ -200,7 +231,10 @@ export function BoardView({
       className="relative isolate size-full touch-none overflow-hidden select-none"
     >
       {failed && <BoardFailure kind={failed} />}
-      <ul className="absolute inset-0" aria-label="Karty na stole i w Twojej ręce">
+      <ul
+        className="absolute inset-0"
+        aria-label={tr("Karty na stole i w Twojej ręce", "Cards on the table and in your hand")}
+      >
         {slots.map((s) => {
           const r = slotRect(s);
           return (

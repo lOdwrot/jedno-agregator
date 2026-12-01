@@ -10,6 +10,7 @@ import { TiltCard } from "../album/TiltCard";
 import { CardArt } from "./CardArt";
 import { CardTypeIcon } from "./CardTypeIcon";
 import { isNextStage, STAGE_PAD, stageOf } from "./deckStages";
+import { tr } from "../i18n/lang";
 
 /**
  * A read-only, good-looking list of one deck slot (opened by the "i" next to a deck chip):
@@ -33,8 +34,8 @@ export function DeckListDialog({
       open={!!slot}
       onClose={onClose}
       side="bottom"
-      title={slot ? shownName(slot, index) : "Talia"}
-      description={slot ? `${slotSize(slot)} / ${DECK_SIZE} kart` : undefined}
+      title={slot ? shownName(slot, index) : tr("Talia", "Deck")}
+      description={slot ? `${slotSize(slot)} / ${DECK_SIZE} ${tr("kart", "cards")}` : undefined}
     >
       {slot && <Body slot={slot} sleeve={sleeve} onClose={onClose} />}
     </Sheet>
@@ -51,10 +52,11 @@ function Body({ slot, sleeve, onClose }: { slot: DeckSlot; sleeve?: string; onCl
           <TiltCard cardId={cardId} finish={finish} sleeve={sleeve} fit />
         </div>
         <p className="text-center text-xs text-ink-muted">
-          <span aria-hidden="true">↔ </span>Obracaj palcem lub strzałkami
+          <span aria-hidden="true">↔ </span>
+          {tr("Obracaj palcem lub strzałkami", "Turn it with a finger or the arrow keys")}
         </p>
         <Button variant="navy" fullWidth onClick={() => setPreview(null)} className="shrink-0">
-          Wróć do listy
+          {tr("Wróć do listy", "Back to the list")}
         </Button>
       </div>
     );
@@ -66,16 +68,22 @@ function Body({ slot, sleeve, onClose }: { slot: DeckSlot; sleeve?: string; onCl
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4 pb-2">
       <ul className="grid grid-cols-3 gap-2 text-center sm:grid-cols-4">
-        <Stat label="Kart w talii" value={`${size}/${DECK_SIZE}`} warn={size !== DECK_SIZE} />
-        <Stat label="Podstawowe" value={String(basics)} warn={basics < MIN_BASICS} />
-        <Stat label="Łaska" value={`✨ ${slot.energy}`} warn={slot.energy < 4} />
         <Stat
-          label="Różnych kart"
+          label={tr("Kart w talii", "Cards in deck")}
+          value={`${size}/${DECK_SIZE}`}
+          warn={size !== DECK_SIZE}
+        />
+        <Stat label={tr("Podstawowe", "Basic")} value={String(basics)} warn={basics < MIN_BASICS} />
+        <Stat label={tr("Łaska", "Grace")} value={`✨ ${slot.energy}`} warn={slot.energy < 4} />
+        <Stat
+          label={tr("Różnych kart", "Different cards")}
           value={String(new Set(slot.deck.map((k) => parseKey(k).cardId)).size)}
           className="hidden sm:block"
         />
       </ul>
-      {size === 0 && <p className="text-ink-muted">Ta talia jest pusta.</p>}
+      {size === 0 && (
+        <p className="text-ink-muted">{tr("Ta talia jest pusta.", "This deck is empty.")}</p>
+      )}
       {groups.map((g) => (
         <section key={g.id} aria-labelledby={`decklist-${g.id}`} className="flex flex-col gap-2">
           <h3 id={`decklist-${g.id}`} className="font-display text-lg font-extrabold text-navy">
@@ -101,7 +109,7 @@ function Body({ slot, sleeve, onClose }: { slot: DeckSlot; sleeve?: string; onCl
                             STAGE_PAD[stageOf(stack, i)],
                           )}
                         >
-                          ↓ ewoluuje
+                          ↓ {tr("ewoluuje", "evolves")}
                         </span>
                       )}
                       <Row
@@ -127,13 +135,13 @@ function Body({ slot, sleeve, onClose }: { slot: DeckSlot; sleeve?: string; onCl
             <span aria-hidden="true" className="text-2xl">
               ✨
             </span>
-            Łaska
+            {tr("Łaska", "Grace")}
             <Count n={slot.energy} />
           </p>
         </section>
       )}
       <Button variant="navy" onClick={onClose} className="self-center">
-        Zamknij
+        {tr("Zamknij", "Close")}
       </Button>
     </div>
   );
@@ -187,7 +195,7 @@ function Row({
     <button
       type="button"
       onClick={onPreview}
-      aria-label={`${c.name}${finish !== "plain" ? `, ${FINISH_LABEL[finish]}` : ""} × ${count} — podgląd karty`}
+      aria-label={`${c.name}${finish !== "plain" ? `, ${FINISH_LABEL[finish]}` : ""} × ${count} — ${tr("podgląd karty", "card preview")}`}
       className={cn(
         "flex min-h-14 w-full items-center gap-3 p-2 pr-3 text-left transition-colors hover:bg-surface-muted",
         className,

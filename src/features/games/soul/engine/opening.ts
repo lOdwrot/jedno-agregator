@@ -17,6 +17,7 @@ import {
   type Game,
   type PlayerId,
 } from "./state";
+import { tr } from "../i18n/lang";
 
 /** The one redraw of the opening hand. */
 export function redraw(g: Game, pid: PlayerId): boolean {
@@ -34,9 +35,13 @@ export function redraw(g: Game, pid: PlayerId): boolean {
   say(
     g,
     pid,
-    "Przetasowujesz talię i dobierasz nową rękę.",
+    tr("Przetasowujesz talię i dobierasz nową rękę.", "You shuffle your deck and draw a new hand."),
     "",
-    (n) => `${n} przetasowuje talię i dobiera nową rękę.`,
+    (n) =>
+      tr(
+        `${n} przetasowuje talię i dobiera nową rękę.`,
+        `${n} shuffles their deck and draws a new hand.`,
+      ),
   );
   return true;
 }
@@ -54,13 +59,29 @@ export function ready(g: Game, pid: PlayerId): boolean {
   say(
     g,
     g.first,
-    `Rzut monetą: ${heads ? "orzeł" : "reszka"} — idziesz pierwszy!`,
-    "Rzut monetą: reszka — pomioty idą pierwsze, Ty idziesz drugi.",
-    (n) => `Rzut monetą: ${heads ? "orzeł" : "reszka"} — pierwszy idzie ${n}, Ty idziesz drugi.`,
+    tr(
+      `Rzut monetą: ${heads ? "orzeł" : "reszka"} — idziesz pierwszy!`,
+      `Coin toss: ${heads ? "heads" : "tails"} — you go first!`,
+    ),
+    tr(
+      "Rzut monetą: reszka — pomioty idą pierwsze, Ty idziesz drugi.",
+      "Coin toss: tails — the fiends go first, you go second.",
+    ),
+    (n) =>
+      tr(
+        `Rzut monetą: ${heads ? "orzeł" : "reszka"} — pierwszy idzie ${n}, Ty idziesz drugi.`,
+        `Coin toss: ${heads ? "heads" : "tails"} — ${n} goes first, you go second.`,
+      ),
   );
   emit(g, { t: "opening", pid: g.first, heads });
   if (!g.pvp && g.first === "ai") aiSetup(g);
-  log(g, "Wybierz postać, która stanie do walki jako pierwsza.");
+  log(
+    g,
+    tr(
+      "Wybierz postać, która stanie do walki jako pierwsza.",
+      "Choose the character that will fight first.",
+    ),
+  );
   return true;
 }
 

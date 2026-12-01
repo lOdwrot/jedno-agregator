@@ -6,6 +6,7 @@ import { getCard } from "../data/cards";
 import { BestiaryTeaser } from "./BestiaryTeaser";
 import { CardThumb } from "./CardArt";
 import { CardFace } from "./CardFace";
+import { tr } from "../i18n/lang";
 
 const detailsId = (id: string) => `duel-discovery-${id}`;
 
@@ -72,7 +73,7 @@ function Badges({
                 <CardThumb cardId={id} />
                 {c.name}
                 <span className="flex items-center gap-0.5 text-xs font-extrabold uppercase opacity-90">
-                  {recognized ? "Czytaj" : "Podejrzyj"}
+                  {recognized ? tr("Czytaj", "Read") : tr("Podejrzyj", "Peek")}
                   <Icon
                     name="chevronDown"
                     size={14}
@@ -110,17 +111,21 @@ export function DuelDiscoveries({ found }: { found: Discoveries }) {
   const props = { open, read, seen: found.seen, onToggle: toggle };
   return (
     <section
-      aria-label="Bestiariusz — nowe odkrycia"
+      aria-label={tr("Bestiariusz — nowe odkrycia", "Bestiary — new discoveries")}
       className="flex flex-col gap-3 rounded-card bg-navy p-3 text-left text-white"
     >
       {found.recognized.length > 0 && (
         <div>
           <p className="font-display font-extrabold">
-            📖 Rozpoznane pokusy: {found.recognized.length}
+            📖 {tr("Rozpoznane pokusy", "Temptations recognized")}: {found.recognized.length}
           </p>
           <p className="text-sm text-white/85">
-            Odkryłeś ich sekret! <strong>Stuknij kartę</strong> i przeczytaj, jak kusi i jak się
-            przed nią bronić — to najcenniejsza nagroda tej walki.
+            {tr("Odkryłeś ich sekret!", "You've uncovered their secret!")}{" "}
+            <strong>{tr("Stuknij kartę", "Tap a card")}</strong>{" "}
+            {tr(
+              "i przeczytaj, jak kusi i jak się przed nią bronić — to najcenniejsza nagroda tej walki.",
+              "and read how it tempts and how to resist it — the most valuable reward of this battle.",
+            )}
           </p>
           <Badges ids={found.recognized} recognized {...props} />
         </div>
@@ -128,10 +133,13 @@ export function DuelDiscoveries({ found }: { found: Discoveries }) {
       {found.met.length > 0 && (
         <div>
           <p className="font-display font-extrabold">
-            👁️ Spotkane po raz pierwszy: {found.met.length}
+            👁️ {tr("Spotkane po raz pierwszy", "Met for the first time")}: {found.met.length}
           </p>
           <p className="text-sm text-white/85">
-            Stuknij, by podejrzeć. Szczegóły odsłonią się, gdy spotkasz kartę 4 razy.
+            {tr(
+              "Stuknij, by podejrzeć. Szczegóły odsłonią się, gdy spotkasz kartę 4 razy.",
+              "Tap to peek. The details are revealed once you've met the card 4 times.",
+            )}
           </p>
           <Badges ids={found.met} recognized={false} {...props} />
         </div>

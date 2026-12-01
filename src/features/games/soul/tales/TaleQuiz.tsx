@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Button } from "@/ui";
 import { cn } from "@/lib/cn";
 import type { QuizQuestion } from "./stories";
+import { tr } from "../i18n/lang";
 
 /** One single-choice question; the answer is only checked at the end of the quiz. */
 export function TaleQuiz({
@@ -28,7 +29,7 @@ export function TaleQuiz({
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3">
           <span className="block font-serif text-lg text-sepia-muted italic">
-            Pytanie {index + 1} z {total}
+            {tr(`Pytanie ${index + 1} z ${total}`, `Question ${index + 1} of ${total}`)}
           </span>
           <span className="mt-1 block font-serif text-3xl text-sepia">{question.q}</span>
         </legend>
@@ -55,7 +56,7 @@ export function TaleQuiz({
         ))}
       </fieldset>
       <Button type="submit" size="lg" disabled={pick === null} className="self-end">
-        {index + 1 < total ? "Dalej" : "Sprawdź odpowiedzi"}
+        {index + 1 < total ? tr("Dalej", "Next") : tr("Sprawdź odpowiedzi", "Check the answers")}
       </Button>
     </form>
   );

@@ -4,6 +4,7 @@ import type { BestiaryEntry } from "../collection/bestiary";
 import { sfx } from "../audio/sfx";
 import { CardSwap } from "../album/CardSwap";
 import { around, useSwap, type SwapDir } from "../album/swapNav";
+import { tr } from "../i18n/lang";
 
 /**
  * A recognized demon card up close, full screen (slides up from the bottom), like the album:
@@ -29,8 +30,12 @@ export function BestiaryCardDialog({
       open={!!entry}
       onClose={onClose}
       side="bottom"
-      title={entry ? entry.card.name : "Karta"}
-      description={entry ? `Nr ${formatBestiaryNumber(entry.number)}/${BESTIARY_SIZE}` : undefined}
+      title={entry ? entry.card.name : tr("Karta", "Card")}
+      description={
+        entry
+          ? `${tr("Nr", "No.")} ${formatBestiaryNumber(entry.number)}/${BESTIARY_SIZE}`
+          : undefined
+      }
     >
       {entry && <Body entries={entries} entry={entry} onSelect={onSelect} onClose={onClose} />}
     </Sheet>
@@ -72,25 +77,35 @@ function Body({
       </p>
       <p className="text-center text-sm font-bold text-navy">Spotkana w walce: {entry.seen}×</p>
       <p className="sr-only" aria-live="polite">
-        {many && `Karta ${at + 1} z ${entries.length}: ${entry.card.name}`}
+        {many &&
+          tr(
+            `Karta ${at + 1} z ${entries.length}: ${entry.card.name}`,
+            `Card ${at + 1} of ${entries.length}: ${entry.card.name}`,
+          )}
       </p>
       <div className="flex shrink-0 items-center gap-2">
         {many && (
           <IconButton
             variant="soft"
-            label={`Poprzednia karta: ${neighbour(-1).card.name}`}
+            label={tr(
+              `Poprzednia karta: ${neighbour(-1).card.name}`,
+              `Previous card: ${neighbour(-1).card.name}`,
+            )}
             onClick={() => go(-1)}
           >
             <Icon name="chevronLeft" />
           </IconButton>
         )}
         <Button variant="navy" fullWidth onClick={onClose} className="min-w-0 flex-1">
-          Wróć do bestiariusza
+          {tr("Wróć do bestiariusza", "Back to the bestiary")}
         </Button>
         {many && (
           <IconButton
             variant="soft"
-            label={`Następna karta: ${neighbour(1).card.name}`}
+            label={tr(
+              `Następna karta: ${neighbour(1).card.name}`,
+              `Next card: ${neighbour(1).card.name}`,
+            )}
             onClick={() => go(1)}
           >
             <Icon name="chevronRight" />

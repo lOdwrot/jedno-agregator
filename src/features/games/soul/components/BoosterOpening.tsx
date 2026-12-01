@@ -17,6 +17,7 @@ import { TiltCard } from "../album/TiltCard";
 import { CardMini } from "./CardMini";
 import { TearZone } from "./TearZone";
 import type { Cut } from "./tearGesture";
+import { tr } from "../i18n/lang";
 
 type Phase = "charge" | "tear" | "burst" | "reveal";
 
@@ -103,7 +104,7 @@ export function BoosterOpening({ pack, cards, fresh, onClose, onAgain, onMenu }:
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label={`Otwieranie boostera: ${pack.name}`}
+      aria-label={tr(`Otwieranie boostera: ${pack.name}`, `Opening booster: ${pack.name}`)}
       className="fixed inset-0 z-50 flex h-dvh flex-col items-center justify-center overflow-hidden bg-navy p-4 text-white outline-none"
     >
       {party && <Confetti count={70} />}
@@ -154,7 +155,7 @@ export function BoosterOpening({ pack, cards, fresh, onClose, onAgain, onMenu }:
             className="absolute right-4 bottom-4 z-30 text-white/80"
             onClick={() => setPhase("reveal")}
           >
-            Pomiń
+            {tr("Pomiń", "Skip")}
           </Button>
         </>
       )}
@@ -165,7 +166,7 @@ export function BoosterOpening({ pack, cards, fresh, onClose, onAgain, onMenu }:
           <ul
             ref={board}
             className="grid w-full grid-cols-3 justify-center gap-3 sm:grid-cols-5"
-            aria-label="Karty z boostera"
+            aria-label={tr("Karty z boostera", "Booster cards")}
           >
             {cards.map((k, i) => {
               const { cardId, finish } = parseKey(k);
@@ -207,8 +208,8 @@ export function BoosterOpening({ pack, cards, fresh, onClose, onAgain, onMenu }:
                         <CardBack foil={pack.foil} className="size-full" />
                         {!up && (
                           <span className="sr-only">
-                            Zakryta karta {i + 1}
-                            {i === shown ? " — odkryj" : ""}
+                            {tr(`Zakryta karta ${i + 1}`, `Face-down card ${i + 1}`)}
+                            {i === shown ? tr(" — odkryj", " — reveal") : ""}
                           </span>
                         )}
                       </span>
@@ -217,8 +218,8 @@ export function BoosterOpening({ pack, cards, fresh, onClose, onAgain, onMenu }:
                           <>
                             <CardMini cardId={cardId} finish={finish} fresh={fresh[i]} />
                             <span className="sr-only">
-                              {c.name}, {RARITY_LABEL[c.rarity]}, {FINISH_LABEL[finish]}. Pokaż
-                              kartę
+                              {c.name}, {RARITY_LABEL[c.rarity]}, {FINISH_LABEL[finish]}.{" "}
+                              {tr("Pokaż kartę", "Show the card")}
                             </span>
                           </>
                         )}
@@ -238,23 +239,25 @@ export function BoosterOpening({ pack, cards, fresh, onClose, onAgain, onMenu }:
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             {!done ? (
-              <Button onClick={revealAll}>Odkryj wszystkie</Button>
+              <Button onClick={revealAll}>{tr("Odkryj wszystkie", "Reveal all")}</Button>
             ) : (
               <>
-                <Button onClick={() => setZoom(best)}>Pokaż najlepszą</Button>
+                <Button onClick={() => setZoom(best)}>
+                  {tr("Pokaż najlepszą", "Show the best")}
+                </Button>
                 {onAgain && (
                   <Button variant="soft" onClick={onAgain}>
-                    Otwórz kolejny
+                    {tr("Otwórz kolejny", "Open another")}
                   </Button>
                 )}
                 <Button variant="outline" className="border-white/40 text-white" onClick={onClose}>
-                  Gotowe
+                  {tr("Gotowe", "Done")}
                 </Button>
               </>
             )}
             {onMenu && (
               <Button variant="outline" className="border-white/40 text-white" onClick={onMenu}>
-                Wróć do menu
+                {tr("Wróć do menu", "Back to the menu")}
               </Button>
             )}
           </div>
@@ -285,7 +288,7 @@ export function BoosterOpening({ pack, cards, fresh, onClose, onAgain, onMenu }:
                 variant="soft"
                 onClick={() => setZoom(null)}
               >
-                Zamknij
+                {tr("Zamknij", "Close")}
               </Button>
             </motion.div>
           </motion.div>

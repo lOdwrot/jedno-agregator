@@ -5,6 +5,7 @@ import type { Action } from "../engine/actions";
 import { readyAbilities } from "../engine/abilities";
 import { charDef, type Game } from "../engine/state";
 import { computeSlots, slotRect } from "./layout";
+import { tr } from "../i18n/lang";
 
 interface Props {
   /** State the canvas currently shows (positions). */
@@ -39,7 +40,7 @@ export function AbilityButtons({ view, live, busy, w, h, onAction }: Props) {
             size="sm"
             variant="navy"
             title={`${ability.name}: ${ability.text}`}
-            aria-label={`Użyj mocy: ${ability.name} (${getCard(c.cardId).name})`}
+            aria-label={`${tr("Użyj mocy", "Use power")}: ${ability.name} (${getCard(c.cardId).name})`}
             onClick={() => onAction({ type: "ability", target: c.uid })}
             className={cn(
               "absolute -translate-x-1/2 -translate-y-1/2 gap-1 px-3 ring-2 ring-logo-yellow",
@@ -47,7 +48,7 @@ export function AbilityButtons({ view, live, busy, w, h, onAction }: Props) {
             )}
             style={{ left: r.x + r.w / 2, top: r.y + r.h * 0.42, zIndex: 900 }}
           >
-            <span aria-hidden="true">✦</span> Moc
+            <span aria-hidden="true">✦</span> {tr("Moc", "Power")}
           </Button>
         );
       })}

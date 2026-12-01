@@ -1,6 +1,6 @@
 /** The reducer of a duel: every player (and computer) move goes through `dispatch`. */
-import { BENCH_SIZE, ENERGY_ID, getCard, isBasic } from "../data/cards";
-import type { AttackDef, CardDef } from "../data/types";
+import { baseCard, BENCH_SIZE, ENERGY_ID, getCard, isBasic } from "../data/cards";
+import type { AttackDef, CardDef, CharacterDef } from "../data/types";
 import {
   abilities,
   addStatus,
@@ -44,6 +44,7 @@ import {
   type InPlay,
   type PlayerId,
 } from "./state";
+import { tr } from "../i18n/lang";
 
 export type Action =
   /** Opening: shuffle the hand back and draw a new one (once). `pid` defaults to "me". */
@@ -104,25 +105,37 @@ export const canAttach = (g: Game, pid: PlayerId, c: CardInst) =>
 
 export function attackBlock(g: Game, pid: PlayerId, atk: AttackDef): string | null {
   const a = g.players[pid].active;
-  if (g.phase !== "main" || g.turn !== pid || !a) return "To nie Twoja tura.";
-  if (choicePending(g)) return "Najpierw dokończ wybór kart.";
-  if (g.turnNo === 1) return "W pierwszej turze gry nie można atakować.";
-  if (a.statuses.includes("asleep")) return "Postać śpi.";
-  if (a.statuses.includes("paralyzed")) return "Postać jest zatrzymana.";
+  if (g.phase !== "main" || g.turn !== pid || !a)
+    return tr("To nie Twoja tura.", "It's not your turn.");
+  if (choicePending(g)) return tr("Najpierw dokończ wybór kart.", "Finish choosing cards first.");
+  if (g.turnNo === 1)
+    return tr(
+      "W pierwszej turze gry nie można atakować.",
+      "You can't attack on the first turn of the game.",
+    );
+  if (a.statuses.includes("asleep")) return tr("Postać śpi.", "The character is asleep.");
+  if (a.statuses.includes("paralyzed"))
+    return tr("Postać jest zatrzymana.", "The character is stopped.");
   const cost = attackCost(g, pid, atk);
-  if (a.energy < cost) return `Potrzeba ${cost} — dołączono ${a.energy}.`;
+  if (a.energy < cost)
+    return tr(`Potrzeba ${cost} — dołączono ${a.energy}.`, `Needs ${cost} — ${a.energy} attached.`);
   return null;
 }
 
 export function retreatBlock(g: Game, pid: PlayerId): string | null {
   const p = g.players[pid];
-  if (g.phase !== "main" || g.turn !== pid || !p.active) return "To nie Twoja tura.";
-  if (choicePending(g)) return "Najpierw dokończ wybór kart.";
-  if (!p.bench.length) return "Ławka jest pusta.";
-  if (g.flags.retreated) return "Wycofać można raz na turę.";
-  if (!canAct(p.active)) return "Uśpiona lub zatrzymana postać nie może się wycofać.";
+  if (g.phase !== "main" || g.turn !== pid || !p.active)
+    return tr("To nie Twoja tura.", "It's not your turn.");
+  if (choicePending(g)) return tr("Najpierw dokończ wybór kart.", "Finish choosing cards first.");
+  if (!p.bench.length) return tr("Ławka jest pusta.", "The bench is empty.");
+  if (g.flags.retreated) return tr("Wycofać można raz na turę.", "You can retreat once per turn.");
+  if (!canAct(p.active))
+    return tr(
+      "Uśpiona lub zatrzymana postać nie może się wycofać.",
+      "An asleep or stopped character can't retreat.",
+    );
   if (p.active.energy < retreatCost(g, pid, p.active))
-    return "Za mało dołączonych kart do wycofania.";
+    return tr("Za mało dołączonych kart do wycofania.", "Not enough attached cards to retreat.");
   return null;
 }
 
@@ -147,21 +160,29 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
   if (target !== undefined && !me.bench.some((b) => b.uid === target)) return false;
   const foe = g.players[other(pid)];
   const d = foe.active!;
-  log(g, `${nameOf(a)} używa: „${atk.name}”.`);
-  emit(g, { t: "attack", pid, uid: a.uid, target: d.uid, name: atk.name });
+  log(g, tr(`${nameOf(a)} używa: „${atk.name}”.`, `${nameOf(a)} uses “${atk.name}”.`));
+  // `name` stays in the original wording: it keys the signature animations (board/signatures.ts)
+  const key = (baseCard(a.cardId) as CharacterDef).attacks[index]?.name ?? atk.name;
+  emit(g, { t: "attack", pid, uid: a.uid, target: d.uid, name: key, index });
   let raw = atk.damage > 0 ? atk.damage + bonusDamage(g, pid, a) : 0;
   if (fuel > 0) {
     const burn = handEnergy(g, pid).slice(0, fuel);
     me.hand = me.hand.filter((c) => !burn.includes(c));
     me.discard.push(...burn);
-    log(g, `${nameOf(a)} odrzuca z ręki ${fuel} ${fuel === 1 ? "kartę" : "karty"} energii.`);
+    log(
+      g,
+      tr(
+        `${nameOf(a)} odrzuca z ręki ${fuel} ${fuel === 1 ? "kartę" : "karty"} energii.`,
+        `${nameOf(a)} discards ${fuel} energy ${fuel === 1 ? "card" : "cards"} from the hand.`,
+      ),
+    );
     emit(g, { t: "discardEnergy", uid: a.uid, n: fuel });
   }
   for (const e of atk.effects ?? []) {
     if (e.k === "fuel") raw += Math.min(fuel, e.max) * e.n;
     if (e.k === "coin") {
       const h = coin(g);
-      log(g, h ? `Orzeł! +${e.n}.` : "Reszka.");
+      log(g, h ? tr(`Orzeł! +${e.n}.`, `Heads! +${e.n}.`) : tr("Reszka.", "Tails."));
       emit(g, { t: "coin", heads: h });
       if (h) raw += e.n;
     }
@@ -170,9 +191,17 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
   const full = defendedDamage(g, other(pid), a, d, raw);
   const guarded = placeGuards(g, d, full);
   const dmg = guarded ? 0 : full;
-  if (guarded) log(g, `Seminarium w Paradyżu: ${nameOf(d)} nie ulega ciosowi za ${full}.`);
+  if (guarded)
+    log(
+      g,
+      tr(
+        `Seminarium w Paradyżu: ${nameOf(d)} nie ulega ciosowi za ${full}.`,
+        `Paradyż Seminary: ${nameOf(d)} withstands a ${full} blow.`,
+      ),
+    );
   hurt(g, d, dmg, dmg > 0 && isWeak(g, a, d));
-  if (atk.damage > 0) log(g, `${nameOf(d)} otrzymuje ${dmg} obrażeń.`);
+  if (atk.damage > 0)
+    log(g, tr(`${nameOf(d)} otrzymuje ${dmg} obrażeń.`, `${nameOf(d)} takes ${dmg} damage.`));
   for (const e of atk.effects ?? []) {
     switch (e.k) {
       case "heal":
@@ -183,7 +212,7 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
           const h = coin(g);
           emit(g, { t: "coin", heads: h });
           if (h) addStatus(g, d, e.s);
-          else log(g, "Reszka — bez efektu.");
+          else log(g, tr("Reszka — bez efektu.", "Tails — no effect."));
         } else addStatus(g, d, e.s);
         break;
       case "bench":
@@ -191,9 +220,9 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
           say(
             g,
             pid,
-            "Klauzura chroni ławkę rywala.",
-            "Klauzura chroni Twoją ławkę.",
-            () => "Klauzura chroni Twoją ławkę.",
+            tr("Klauzura chroni ławkę rywala.", "Enclosure protects the rival's bench."),
+            tr("Klauzura chroni Twoją ławkę.", "Enclosure protects your bench."),
+            () => tr("Klauzura chroni Twoją ławkę.", "Enclosure protects your bench."),
           );
           break;
         }
@@ -202,9 +231,9 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
           say(
             g,
             pid,
-            `Ławka rywala obrywa po ${e.n}.`,
-            `Twoja ławka obrywa po ${e.n}.`,
-            () => `Twoja ławka obrywa po ${e.n}.`,
+            tr(`Ławka rywala obrywa po ${e.n}.`, `The rival's bench takes ${e.n} each.`),
+            tr(`Twoja ławka obrywa po ${e.n}.`, `Your bench takes ${e.n} each.`),
+            () => tr(`Twoja ławka obrywa po ${e.n}.`, `Your bench takes ${e.n} each.`),
           );
           emit(g, { t: "benchDamage", uids: foe.bench.map((b) => b.uid), amount: e.n });
         }
@@ -227,7 +256,13 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
         if (t && i >= 0) {
           me.deck.splice(i, 1);
           t.energy++;
-          log(g, `${nameOf(t)} dostaje 1 kartę energii z talii.`);
+          log(
+            g,
+            tr(
+              `${nameOf(t)} dostaje 1 kartę energii z talii.`,
+              `${nameOf(t)} gets 1 energy card from the deck.`,
+            ),
+          );
           emit(g, { t: "attach", pid, uid: t.uid, n: 1 });
         }
         break;
@@ -236,7 +271,14 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
         discardEnergy(g, other(pid), d, 1);
         break;
       case "selfDiscard":
-        if (a.energy) log(g, `${nameOf(a)} traci ${Math.min(e.n, a.energy)} kart energii.`);
+        if (a.energy)
+          log(
+            g,
+            tr(
+              `${nameOf(a)} traci ${Math.min(e.n, a.energy)} kart energii.`,
+              `${nameOf(a)} loses ${Math.min(e.n, a.energy)} energy cards.`,
+            ),
+          );
         discardEnergy(g, pid, a, e.n);
         break;
       case "popeBane": {
@@ -245,9 +287,19 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
         say(
           g,
           pid,
-          `„${atk.name}”: papież ${nameOf(d)} od razu schodzi z pola!`,
-          `„${atk.name}”: Twój papież ${nameOf(d)} od razu schodzi z pola!`,
-          () => `„${atk.name}”: Twój papież ${nameOf(d)} od razu schodzi z pola!`,
+          tr(
+            `„${atk.name}”: papież ${nameOf(d)} od razu schodzi z pola!`,
+            `“${atk.name}”: Pope ${nameOf(d)} leaves the field at once!`,
+          ),
+          tr(
+            `„${atk.name}”: Twój papież ${nameOf(d)} od razu schodzi z pola!`,
+            `“${atk.name}”: your pope ${nameOf(d)} leaves the field at once!`,
+          ),
+          () =>
+            tr(
+              `„${atk.name}”: Twój papież ${nameOf(d)} od razu schodzi z pola!`,
+              `“${atk.name}”: your pope ${nameOf(d)} leaves the field at once!`,
+            ),
         );
         hurt(g, d, left);
         break;
@@ -300,12 +352,8 @@ function applyMove(g: Game, a: Action): boolean {
       if (setupTurn(g) !== who || !who || !me || !c || !isBasic(def(c))) return false;
       me.hand = me.hand.filter((x) => x !== c);
       me.active = toInPlay(c, 0);
-      say(
-        g,
-        who,
-        `Do walki staje: ${nameOf(c)}.`,
-        "",
-        (n) => `${n} wystawia do walki: ${nameOf(c)}.`,
+      say(g, who, tr(`Do walki staje: ${nameOf(c)}.`, `${nameOf(c)} steps up to fight.`), "", (n) =>
+        tr(`${n} wystawia do walki: ${nameOf(c)}.`, `${n} sends ${nameOf(c)} to fight.`),
       );
       emit(g, { t: "toActive", pid: who, uid: c.uid });
       if (!g.pvp) aiSetup(g);
@@ -320,9 +368,10 @@ function applyMove(g: Game, a: Action): boolean {
       say(
         g,
         pid,
-        `Na ławkę siada: ${nameOf(c)}.`,
-        `Na ławkę pomiotów wchodzi: ${nameOf(c)}.`,
-        (n) => `Na ławkę gracza ${n} wchodzi: ${nameOf(c)}.`,
+        tr(`Na ławkę siada: ${nameOf(c)}.`, `${nameOf(c)} sits on the bench.`),
+        tr(`Na ławkę pomiotów wchodzi: ${nameOf(c)}.`, `${nameOf(c)} joins the fiends' bench.`),
+        (n) =>
+          tr(`Na ławkę gracza ${n} wchodzi: ${nameOf(c)}.`, `${nameOf(c)} joins ${n}'s bench.`),
       );
       emit(g, { t: "bench", pid, uid: c.uid });
       return true;
@@ -332,7 +381,10 @@ function applyMove(g: Game, a: Action): boolean {
       const t = c && evolveTargets(g, pid, c).find((x) => x.uid === a.target);
       if (!c || !t) return false;
       p.hand = p.hand.filter((x) => x !== c);
-      log(g, `${nameOf(t)} rozwija się w: ${nameOf(c)}!`);
+      log(
+        g,
+        tr(`${nameOf(t)} rozwija się w: ${nameOf(c)}!`, `${nameOf(t)} evolves into ${nameOf(c)}!`),
+      );
       t.under.push({ uid: c.uid, cardId: t.cardId, finish: t.finish });
       t.cardId = c.cardId;
       t.finish = c.finish;
@@ -348,7 +400,13 @@ function applyMove(g: Game, a: Action): boolean {
       p.hand = p.hand.filter((x) => x !== c);
       t.energy++;
       g.flags.energy = true;
-      log(g, `${nameOf(t)} otrzymuje: ${def(c).emoji} ${def(c).name}.`);
+      log(
+        g,
+        tr(
+          `${nameOf(t)} otrzymuje: ${def(c).emoji} ${def(c).name}.`,
+          `${nameOf(t)} gets ${def(c).emoji} ${def(c).name}.`,
+        ),
+      );
       emit(g, { t: "attach", pid, uid: t.uid, n: 1 });
       return true;
     }
@@ -365,7 +423,13 @@ function applyMove(g: Game, a: Action): boolean {
       p.bench = p.bench.map((b) => (b === t ? old : b));
       p.active = t;
       g.flags.retreated = true;
-      log(g, `${nameOf(old)} wycofuje się. Do walki staje: ${nameOf(t)}.`);
+      log(
+        g,
+        tr(
+          `${nameOf(old)} wycofuje się. Do walki staje: ${nameOf(t)}.`,
+          `${nameOf(old)} retreats. ${nameOf(t)} steps up to fight.`,
+        ),
+      );
       emit(g, { t: "swap", pid });
       return true;
     }

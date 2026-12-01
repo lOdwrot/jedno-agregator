@@ -47,6 +47,8 @@ import { TutorialDuel } from "./tutorial/TutorialDuel";
 import { DeckForge } from "./ideal/DeckForge";
 import { toDeckList } from "./ideal/pool";
 import type { DeckList } from "./engine/state";
+import { tr, useLang } from "./i18n/lang";
+import { LangSwitch } from "./i18n/LangSwitch";
 
 /** Statistics props shared by every solo-duel event (see `@/lib/analytics`). */
 const duelStats = (opponent: Opponent, training: boolean, xp: number) => ({
@@ -72,6 +74,8 @@ type ScrollTarget = "rank" | "tabs";
 
 /** "Walka o duszę" — card duel vs the computer or a friend (WebRTC): hub (deck, boosters, bestiary) + the duel. */
 export function SoulGame() {
+  // every text of the game follows the language: re-render the whole game when it changes
+  const lang = useLang();
   const { profile, update } = useProfile();
   const [tab, setTab] = useState<Tab>("walka");
   const [duel, setDuel] = useState<{
@@ -231,26 +235,31 @@ export function SoulGame() {
     );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" lang={lang}>
+      <LangSwitch className="self-end" />
       <div ref={rankRef} className="scroll-mt-24">
         <RankMeter xp={xp} onPatron={() => setPatron(rankIndex(xp))} />
       </div>
       <p className="flex flex-wrap gap-x-5 gap-y-1 rounded-card bg-navy px-4 py-3 text-sm font-bold text-white">
-        <span>🪙 Talenty: {profile.talents}</span>
-        <span>🎁 Boostery do otwarcia: {profile.packs}</span>
         <span>
-          🕊️ Wygrane: {profile.wins} · Przegrane: {profile.losses}
+          🪙 {tr("Talenty", "Talents")}: {profile.talents}
+        </span>
+        <span>
+          🎁 {tr("Boostery do otwarcia", "Boosters to open")}: {profile.packs}
+        </span>
+        <span>
+          🕊️ {tr("Wygrane", "Wins")}: {profile.wins} · {tr("Przegrane", "Losses")}: {profile.losses}
         </span>
       </p>
       <div ref={tabsRef} className="scroll-mt-24">
         <Tabs
-          label="Walka o duszę — menu"
+          label={tr("Walka o duszę — menu", "Battle for the Soul — menu")}
           value={tab}
           onChange={(v) => setTab(v as Tab)}
           items={[
             {
               value: "walka",
-              label: "Pojedynek",
+              label: tr("Pojedynek", "Duel"),
               content: (
                 <div className="flex flex-col gap-6">
                   {waiting && (
@@ -280,7 +289,7 @@ export function SoulGame() {
               ? [
                   {
                     value: "opowiesci",
-                    label: "Opowieści",
+                    label: tr("Opowieści", "Tales"),
                     content: (
                       <TaleShelf
                         saints={saints}
@@ -312,23 +321,27 @@ export function SoulGame() {
             },
             {
               value: "talia",
-              label: "Talia",
+              label: tr("Talia", "Deck"),
               content: <DeckBuilder profile={profile} update={update} />,
             },
             { value: "album", label: "Album", content: <Album profile={profile} /> },
             {
               value: "boostery",
-              label: `Boostery${profile.packs ? ` (${profile.packs})` : ""}`,
+              label: `${tr("Boostery", "Boosters")}${profile.packs ? ` (${profile.packs})` : ""}`,
               content: <BoosterShop profile={profile} update={update} />,
             },
             {
               value: "koszulki",
-              label: "Koszulki",
+              label: tr("Koszulki", "Sleeves"),
               content: <SleeveShop profile={profile} update={update} />,
             },
-            { value: "bestiariusz", label: "Bestiariusz", content: <Bestiary profile={profile} /> },
-            { value: "zasady", label: "Zasady", content: <Rules /> },
-            { value: "ustawienia", label: "Ustawienia", content: <Settings /> },
+            {
+              value: "bestiariusz",
+              label: tr("Bestiariusz", "Bestiary"),
+              content: <Bestiary profile={profile} />,
+            },
+            { value: "zasady", label: tr("Zasady", "Rules"), content: <Rules /> },
+            { value: "ustawienia", label: tr("Ustawienia", "Settings"), content: <Settings /> },
           ]}
         />
       </div>

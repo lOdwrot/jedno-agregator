@@ -11,6 +11,7 @@ import {
 } from "../collection/profile";
 import { BoosterOpening } from "./BoosterOpening";
 import { BoosterPack } from "./BoosterPack";
+import { tr } from "../i18n/lang";
 
 interface Opening {
   pack: PackType;
@@ -41,26 +42,28 @@ export function BoosterShop({
 
   const why = (pack: PackType) =>
     profile.packs <= 0
-      ? "Rozegraj pojedynek, żeby zdobyć kolejny booster."
+      ? tr(
+          "Rozegraj pojedynek, żeby zdobyć kolejny booster.",
+          "Play a duel to earn another booster.",
+        )
       : profile.talents < pack.price
-        ? `Brakuje ${pack.price - profile.talents} talentów.`
+        ? tr(
+            `Brakuje ${pack.price - profile.talents} talentów.`,
+            `You need ${pack.price - profile.talents} more talents.`,
+          )
         : null;
 
   return (
     <div className="flex flex-col gap-5">
       <div className="rounded-card bg-surface p-4 shadow-card">
         <Heading level={3} size="sm">
-          Wybierz paczkę
+          {tr("Wybierz paczkę", "Choose a pack")}
         </Heading>
         <p className="mt-1 text-sm text-ink-muted">
-          Każda paczka ma 5 kart: 3 pospolite, 1 niepospolitą i 1 rzadką lub legendarną. Karty mogą
-          trafić się w wersji złoconej ✦ (+10 ♥) albo witrażowej ❖ (+20 ♥, +10 obrażeń). Po każdym
-          pojedynku możesz otworzyć jedną paczkę. Papieże wieków zawsze mają Kandydata na papieża —
-          często złoconego albo witrażowego. Zakrystia i sanktuaria ma same przedmioty i miejsca.
-          Witraże Katedry za 600 talentów gwarantują co najmniej 2 karty witrażowe ❖. Skarbiec
-          Katedry za 1000 talentów gwarantuje kartę rzadką i legendarną oraz daje dużo większą
-          szansę na złocenia i witraże. Rozeta Pelplińska za 6000 talentów ma wyłącznie karty
-          witrażowe ❖ i zawsze co najmniej jedną legendarną.
+          {tr(
+            "Każda paczka ma 5 kart: 3 pospolite, 1 niepospolitą i 1 rzadką lub legendarną. Karty mogą trafić się w wersji złoconej ✦ (+10 ♥) albo witrażowej ❖ (+20 ♥, +10 obrażeń). Po każdym pojedynku możesz otworzyć jedną paczkę. Papieże wieków zawsze mają Kandydata na papieża — często złoconego albo witrażowego. Zakrystia i sanktuaria ma same przedmioty i miejsca. Witraże Katedry za 600 talentów gwarantują co najmniej 2 karty witrażowe ❖. Skarbiec Katedry za 1000 talentów gwarantuje kartę rzadką i legendarną oraz daje dużo większą szansę na złocenia i witraże. Rozeta Pelplińska za 6000 talentów ma wyłącznie karty witrażowe ❖ i zawsze co najmniej jedną legendarną.",
+            "Every pack has 5 cards: 3 common, 1 uncommon and 1 rare or legendary. Cards can come in a gilded ✦ (+10 ♥) or stained-glass ❖ (+20 ♥, +10 damage) print. After every duel you can open one pack. Popes of the Ages always contain a Papal Candidate — often gilded or stained-glass. Sacristy and Shrines has only items and places. Cathedral Windows for 600 talents guarantee at least 2 stained-glass cards ❖. The Cathedral Treasury for 1000 talents guarantees a rare and a legendary card and gives a much bigger chance of gilded and stained-glass prints. The Pelplin Rose Window for 6000 talents has only stained-glass cards ❖ and always at least one legendary.",
+          )}
         </p>
       </div>
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -83,16 +86,19 @@ export function BoosterShop({
               </button>
               <p className="text-center text-sm text-white/85">{pack.subtitle}</p>
               <Badge tone="navy" className="bg-surface/15">
-                {pack.price} talentów
+                {tr(`${pack.price} talentów`, `${pack.price} talents`)}
               </Badge>
               <Button
                 size="sm"
                 onClick={() => open(pack)}
                 disabled={!!reason}
                 leftIcon={<Icon name="sparkle" size={16} />}
-                aria-label={`Otwórz paczkę ${pack.name} za ${pack.price} talentów`}
+                aria-label={tr(
+                  `Otwórz paczkę ${pack.name} za ${pack.price} talentów`,
+                  `Open the ${pack.name} pack for ${pack.price} talents`,
+                )}
               >
-                Otwórz
+                {tr("Otwórz", "Open")}
               </Button>
               {reason && <p className="text-center text-xs text-white/80">{reason}</p>}
             </li>

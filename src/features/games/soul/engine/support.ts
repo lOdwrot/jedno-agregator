@@ -24,6 +24,7 @@ import {
   type PlayerId,
   type PlayerState,
 } from "./state";
+import { tr } from "../i18n/lang";
 
 export type TargetKind = "own" | "ownBench" | "oppBench" | "oppAny" | null;
 
@@ -211,9 +212,9 @@ export function playSupport(
   say(
     g,
     pid,
-    `Zagrywasz: ${def.emoji} ${def.name}.`,
-    `Pomioty zagrywają: ${def.emoji} ${def.name}.`,
-    (n) => `${n} zagrywa: ${def.emoji} ${def.name}.`,
+    tr(`Zagrywasz: ${def.emoji} ${def.name}.`, `You play ${def.emoji} ${def.name}.`),
+    tr(`Pomioty zagrywają: ${def.emoji} ${def.name}.`, `The fiends play ${def.emoji} ${def.name}.`),
+    (n) => tr(`${n} zagrywa: ${def.emoji} ${def.name}.`, `${n} plays ${def.emoji} ${def.name}.`),
   );
   if (def.kind !== "place") {
     me.discard.push(card);
@@ -244,9 +245,9 @@ export function playSupport(
       say(
         g,
         pid,
-        `Do ręki trafia: ${nameOf(pick)}.`,
-        "Pomioty biorą postać z talii.",
-        (n) => `${n} bierze postać z talii.`,
+        tr(`Do ręki trafia: ${nameOf(pick)}.`, `${nameOf(pick)} goes into your hand.`),
+        tr("Pomioty biorą postać z talii.", "The fiends take a character from their deck."),
+        (n) => tr(`${n} bierze postać z talii.`, `${n} takes a character from their deck.`),
       );
       break;
     }
@@ -259,7 +260,7 @@ export function playSupport(
       me.deck = me.deck.filter((c) => c !== pick);
       me.bench.push(toInPlay(pick, g.turnNo));
       shuffle(g, me.deck);
-      log(g, `Na ławkę wchodzi: ${nameOf(pick)}.`);
+      log(g, tr(`Na ławkę wchodzi: ${nameOf(pick)}.`, `${nameOf(pick)} joins the bench.`));
       emit(g, { t: "bench", pid, uid: pick.uid });
       break;
     }
@@ -290,7 +291,13 @@ export function playSupport(
         emit(g, { t: "shuffle", pid: who });
         draw(g, who, Math.max(1, pl.prizes.length));
       }
-      log(g, "Obaj gracze oddają rękę pod spód talii i dobierają karty.");
+      log(
+        g,
+        tr(
+          "Obaj gracze oddają rękę pod spód talii i dobierają karty.",
+          "Both players put their hand on the bottom of the deck and draw cards.",
+        ),
+      );
       break;
     case "cleanse":
       a!.statuses = [];
@@ -311,7 +318,7 @@ export function playSupport(
       old.statuses = [];
       me.bench = me.bench.map((b) => (b === target ? old : b));
       me.active = target!;
-      log(g, `Do walki staje: ${nameOf(target!)}.`);
+      log(g, tr(`Do walki staje: ${nameOf(target!)}.`, `${nameOf(target!)} steps up to fight.`));
       emit(g, { t: "swap", pid });
       break;
     }
@@ -320,7 +327,13 @@ export function playSupport(
       const old = foe.active!;
       foe.bench = foe.bench.map((b) => (b === target ? old : b));
       foe.active = target!;
-      log(g, `Na pierwszą linię wychodzi: ${nameOf(target!)}.`);
+      log(
+        g,
+        tr(
+          `Na pierwszą linię wychodzi: ${nameOf(target!)}.`,
+          `${nameOf(target!)} is dragged to the front line.`,
+        ),
+      );
       emit(g, { t: "swap", pid: other(pid) });
       break;
     }
@@ -333,13 +346,16 @@ export function playSupport(
           log(
             g,
             hurt
-              ? `Reszka — ${nameOf(hurt)} odzyskuje ${e.tailsHeal}.`
-              : "Reszka — nikt nie jest ranny.",
+              ? tr(
+                  `Reszka — ${nameOf(hurt)} odzyskuje ${e.tailsHeal}.`,
+                  `Tails — ${nameOf(hurt)} recovers ${e.tailsHeal}.`,
+                )
+              : tr("Reszka — nikt nie jest ranny.", "Tails — nobody is injured."),
           );
           if (hurt) healAll(g, [hurt], e.tailsHeal);
           break;
         }
-        log(g, "Orzeł!");
+        log(g, tr("Orzeł!", "Heads!"));
       } else if (e.coin && !flip(g)) break;
       if (!(e.any ? target : foe.active)?.energy) break;
       discardEnergy(g, other(pid), e.any ? target! : foe.active!, 1);
@@ -350,8 +366,14 @@ export function playSupport(
       log(
         g,
         pid === "me"
-          ? `Odkrywasz wierzchnią kartę: ${nameOf(top)}. Weź ją albo odrzuć i dobierz następną.`
-          : "Pomioty podglądają wierzchnią kartę swojej talii.",
+          ? tr(
+              `Odkrywasz wierzchnią kartę: ${nameOf(top)}. Weź ją albo odrzuć i dobierz następną.`,
+              `You reveal the top card: ${nameOf(top)}. Take it, or discard it and draw the next one.`,
+            )
+          : tr(
+              "Pomioty podglądają wierzchnią kartę swojej talii.",
+              "The fiends peek at the top card of their deck.",
+            ),
       );
       emit(g, { t: "peek", pid, uid: top.uid, kept: null });
       break;
@@ -361,7 +383,13 @@ export function playSupport(
       me.discard = me.discard.filter((c) => c !== pick);
       me.hand.push(pick);
       emit(g, { t: "draw", pid, n: 1 });
-      log(g, `Z odrzuconych wraca do ręki: ${nameOf(pick)}.`);
+      log(
+        g,
+        tr(
+          `Z odrzuconych wraca do ręki: ${nameOf(pick)}.`,
+          `${nameOf(pick)} returns from the discard pile to the hand.`,
+        ),
+      );
       break;
     }
     case "recycle": {
@@ -377,13 +405,26 @@ export function playSupport(
       me.deck.push(...back);
       shuffle(g, me.deck);
       emit(g, { t: "shuffle", pid });
-      const cards = `${back.length} ${back.length === 1 ? "kartę" : back.length < 5 ? "karty" : "kart"}`;
+      const cards = tr(
+        `${back.length} ${back.length === 1 ? "kartę" : back.length < 5 ? "karty" : "kart"}`,
+        `${back.length} ${back.length === 1 ? "card" : "cards"}`,
+      );
       say(
         g,
         pid,
-        `Wtasowujesz do talii ${cards} z odrzuconych.`,
-        `Pomioty wtasowują do talii ${cards} z odrzuconych.`,
-        (n) => `${n} wtasowuje do talii ${cards} z odrzuconych.`,
+        tr(
+          `Wtasowujesz do talii ${cards} z odrzuconych.`,
+          `You shuffle ${cards} from the discard pile into your deck.`,
+        ),
+        tr(
+          `Pomioty wtasowują do talii ${cards} z odrzuconych.`,
+          `The fiends shuffle ${cards} from the discard pile into their deck.`,
+        ),
+        (n) =>
+          tr(
+            `${n} wtasowuje do talii ${cards} z odrzuconych.`,
+            `${n} shuffles ${cards} from the discard pile into their deck.`,
+          ),
       );
       break;
     }
@@ -392,9 +433,12 @@ export function playSupport(
       say(
         g,
         pid,
-        `Odrzuć ${e.discard} karty z ręki i wybierz dowolną postać z talii.`,
-        "Pomioty przeszukują swoją talię.",
-        (n) => `${n} przeszukuje swoją talię.`,
+        tr(
+          `Odrzuć ${e.discard} karty z ręki i wybierz dowolną postać z talii.`,
+          `Discard ${e.discard} cards from your hand and choose any character from your deck.`,
+        ),
+        tr("Pomioty przeszukują swoją talię.", "The fiends search their deck."),
+        (n) => tr(`${n} przeszukuje swoją talię.`, `${n} searches their deck.`),
       );
       break;
     case "oppStatus":
@@ -411,9 +455,19 @@ export function playSupport(
       say(
         g,
         pid,
-        `Rywal wtasowuje rękę i dobiera ${e.opp}, Ty dobierasz ${e.self}.`,
-        `Wtasowujesz rękę do talii i dobierasz ${e.opp} karty. Pomioty dobierają ${e.self}.`,
-        (n) => `Wtasowujesz rękę do talii i dobierasz ${e.opp} karty. ${n} dobiera ${e.self}.`,
+        tr(
+          `Rywal wtasowuje rękę i dobiera ${e.opp}, Ty dobierasz ${e.self}.`,
+          `The rival shuffles their hand in and draws ${e.opp}, you draw ${e.self}.`,
+        ),
+        tr(
+          `Wtasowujesz rękę do talii i dobierasz ${e.opp} karty. Pomioty dobierają ${e.self}.`,
+          `You shuffle your hand into your deck and draw ${e.opp} cards. The fiends draw ${e.self}.`,
+        ),
+        (n) =>
+          tr(
+            `Wtasowujesz rękę do talii i dobierasz ${e.opp} karty. ${n} dobiera ${e.self}.`,
+            `You shuffle your hand into your deck and draw ${e.opp} cards. ${n} draws ${e.self}.`,
+          ),
       );
       break;
     }
@@ -435,20 +489,39 @@ export function playSupport(
       const k = takeDiscardEnergy(g, pid, e.n).length;
       target!.energy += k;
       emit(g, { t: "attach", pid, uid: target!.uid, n: k });
-      log(g, `${nameOf(target!)} dostaje energię z odrzuconych.`);
+      log(
+        g,
+        tr(
+          `${nameOf(target!)} dostaje energię z odrzuconych.`,
+          `${nameOf(target!)} gets energy from the discard pile.`,
+        ),
+      );
       break;
     }
     case "energyFromDiscard": {
       const taken = takeDiscardEnergy(g, pid, e.n);
       me.hand.push(...taken);
       emit(g, { t: "draw", pid, n: taken.length });
-      const cards = taken.length === 1 ? "1 kartę" : `${taken.length} karty`;
+      const cards =
+        taken.length === 1
+          ? tr("1 kartę", "1 card")
+          : tr(`${taken.length} karty`, `${taken.length} cards`);
       say(
         g,
         pid,
-        `Z odrzuconych bierzesz do ręki ${cards} energii.`,
-        `Pomioty biorą z odrzuconych do ręki ${cards} Pokusy.`,
-        (n) => `${n} bierze z odrzuconych do ręki ${cards} energii.`,
+        tr(
+          `Z odrzuconych bierzesz do ręki ${cards} energii.`,
+          `You take ${cards} of energy from the discard pile into your hand.`,
+        ),
+        tr(
+          `Pomioty biorą z odrzuconych do ręki ${cards} Pokusy.`,
+          `The fiends take ${cards} of Temptation from the discard pile into their hand.`,
+        ),
+        (n) =>
+          tr(
+            `${n} bierze z odrzuconych do ręki ${cards} energii.`,
+            `${n} takes ${cards} of energy from the discard pile into their hand.`,
+          ),
       );
       break;
     }
@@ -460,9 +533,19 @@ export function playSupport(
       say(
         g,
         pid,
-        `Odrzucasz Łaskę — na ławkę prosto z ręki wchodzi: ${nameOf(pope!)}.`,
-        `Pomioty odrzucają energię i sadzają na ławce: ${nameOf(pope!)}.`,
-        (n) => `${n} odrzuca Łaskę — na ławkę prosto z ręki wchodzi: ${nameOf(pope!)}.`,
+        tr(
+          `Odrzucasz Łaskę — na ławkę prosto z ręki wchodzi: ${nameOf(pope!)}.`,
+          `You discard a Grace — ${nameOf(pope!)} goes onto the bench straight from your hand.`,
+        ),
+        tr(
+          `Pomioty odrzucają energię i sadzają na ławce: ${nameOf(pope!)}.`,
+          `The fiends discard energy and seat ${nameOf(pope!)} on their bench.`,
+        ),
+        (n) =>
+          tr(
+            `${n} odrzuca Łaskę — na ławkę prosto z ręki wchodzi: ${nameOf(pope!)}.`,
+            `${n} discards a Grace — ${nameOf(pope!)} goes onto the bench straight from the hand.`,
+          ),
       );
       emit(g, { t: "bench", pid, uid: pope!.uid });
       break;
@@ -473,9 +556,19 @@ export function playSupport(
       say(
         g,
         pid,
-        `${nameOf(t)} od razu rozwija się w: ${nameOf(evo)}!`,
-        `Pomioty: ${nameOf(t)} od razu rozwija się w: ${nameOf(evo)}!`,
-        (n) => `${n}: ${nameOf(t)} od razu rozwija się w: ${nameOf(evo)}!`,
+        tr(
+          `${nameOf(t)} od razu rozwija się w: ${nameOf(evo)}!`,
+          `${nameOf(t)} evolves straight into ${nameOf(evo)}!`,
+        ),
+        tr(
+          `Pomioty: ${nameOf(t)} od razu rozwija się w: ${nameOf(evo)}!`,
+          `Fiends: ${nameOf(t)} evolves straight into ${nameOf(evo)}!`,
+        ),
+        (n) =>
+          tr(
+            `${n}: ${nameOf(t)} od razu rozwija się w: ${nameOf(evo)}!`,
+            `${n}: ${nameOf(t)} evolves straight into ${nameOf(evo)}!`,
+          ),
       );
       t.under.push({ uid: evo.uid, cardId: t.cardId, finish: t.finish });
       t.cardId = evo.cardId;
@@ -513,6 +606,11 @@ function mostHurt(p: PlayerState): InPlay | undefined {
 function flip(g: Game): boolean {
   const h = coin(g);
   emit(g, { t: "coin", heads: h });
-  log(g, h ? "Orzeł!" : "Reszka — karta nie działa.");
+  log(
+    g,
+    h
+      ? tr("Orzeł!", "Heads!")
+      : tr("Reszka — karta nie działa.", "Tails — the card has no effect."),
+  );
   return h;
 }

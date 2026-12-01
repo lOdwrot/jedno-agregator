@@ -4,13 +4,14 @@ import { getCard } from "../data/cards";
 import type { CardInst } from "../engine/state";
 import { DUEL_CARD_PANEL, DuelCardDetail } from "./DuelCardDetail";
 import { CardMini } from "./CardMini";
+import { tr } from "../i18n/lang";
 
 /** Small "i" badge on a card tile: opens the card details without choosing the card. */
 export function CardInfoButton({ c, onInfo }: { c: CardInst; onInfo: (c: CardInst) => void }) {
   return (
     <IconButton
       variant="glass"
-      label={`Szczegóły karty: ${getCard(c.cardId).name}`}
+      label={`${tr("Szczegóły karty", "Card details")}: ${getCard(c.cardId).name}`}
       onClick={() => onInfo(c)}
       className="absolute -top-2 -right-2 z-10"
     >
@@ -31,7 +32,7 @@ export function CardDetailDialog({
     <Dialog
       open={!!card}
       onClose={onClose}
-      title={card ? getCard(card.cardId).name : "Karta"}
+      title={card ? getCard(card.cardId).name : tr("Karta", "Card")}
       hideTitle
       size="lg"
       panelClassName={DUEL_CARD_PANEL}
@@ -39,7 +40,7 @@ export function CardDetailDialog({
       {card && (
         <DuelCardDetail cardId={card.cardId} finish={card.finish}>
           <Button variant="navy" fullWidth onClick={onClose}>
-            Wróć do wyboru
+            {tr("Wróć do wyboru", "Back to the choice")}
           </Button>
         </DuelCardDetail>
       )}
@@ -66,16 +67,20 @@ export function HandDialog({
     <Dialog
       open={open}
       onClose={close}
-      title={detail ? getCard(detail.cardId).name : "Twoja ręka"}
+      title={detail ? getCard(detail.cardId).name : tr("Twoja ręka", "Your hand")}
       hideTitle={!!detail}
-      description={detail ? undefined : "Dotknij karty, aby zobaczyć jej szczegóły."}
+      description={
+        detail
+          ? undefined
+          : tr("Dotknij karty, aby zobaczyć jej szczegóły.", "Tap a card to see its details.")
+      }
       size={detail ? "lg" : "md"}
       panelClassName={detail ? DUEL_CARD_PANEL : undefined}
     >
       {detail ? (
         <DuelCardDetail cardId={detail.cardId} finish={detail.finish}>
           <Button variant="navy" fullWidth onClick={() => setDetail(null)}>
-            Wróć do ręki
+            {tr("Wróć do ręki", "Back to the hand")}
           </Button>
         </DuelCardDetail>
       ) : (
@@ -86,7 +91,7 @@ export function HandDialog({
                 <li key={c.uid}>
                   <button
                     type="button"
-                    aria-label={`Szczegóły karty: ${getCard(c.cardId).name}`}
+                    aria-label={`${tr("Szczegóły karty", "Card details")}: ${getCard(c.cardId).name}`}
                     onClick={() => setDetail(c)}
                     className="block aspect-[5/7] w-full rounded-card transition-transform hover:scale-[1.02]"
                   >
@@ -96,10 +101,10 @@ export function HandDialog({
               ))}
             </ul>
           ) : (
-            <p>Nie masz kart na ręce.</p>
+            <p>{tr("Nie masz kart na ręce.", "You have no cards in your hand.")}</p>
           )}
           <Button fullWidth onClick={close}>
-            Wróć do wyboru
+            {tr("Wróć do wyboru", "Back to the choice")}
           </Button>
         </div>
       )}

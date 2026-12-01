@@ -24,6 +24,7 @@ import { CoachPanel } from "../tutorial/CoachPanel";
 import { useCoach, type TutorialScript } from "../tutorial/useCoach";
 import type { Action } from "../engine/actions";
 import { useDuelPlayer } from "./useDuelPlayer";
+import { tr } from "../i18n/lang";
 
 interface Props {
   initial: Game;
@@ -189,7 +190,7 @@ export function DuelView({
     <section
       ref={root}
       tabIndex={-1}
-      aria-label={`Pojedynek z: ${opponent.name}`}
+      aria-label={tr(`Pojedynek z: ${opponent.name}`, `Duel with: ${opponent.name}`)}
       className={cn(
         "fixed inset-0 z-50 flex h-dvh flex-col text-white outline-none",
         infernal ? "bg-hell-950" : "bg-navy",
@@ -224,15 +225,15 @@ export function DuelView({
           <div className="absolute top-1 left-1 z-10 max-w-[15rem] rounded-card bg-surface/95 px-3 py-2 text-ink shadow-lift sm:max-w-xs">
             <p className="text-sm font-extrabold text-navy">
               <CardThumb cardId={lessonCard.id} className="mr-1 size-6 align-middle" />
-              Rozpoznaj pokusę: {lessonCard.name}
+              {tr("Rozpoznaj pokusę", "Recognize the temptation")}: {lessonCard.name}
             </p>
             <p className="mt-0.5 line-clamp-2 text-xs">{lessonCard.lesson.tempts}</p>
             <div className="flex gap-3">
               <Button size="sm" variant="link" onClick={() => setShowLog(true)}>
-                Jak się bronić?
+                {tr("Jak się bronić?", "How to resist?")}
               </Button>
               <Button size="sm" variant="link" onClick={() => setLesson(null)}>
-                Zamknij
+                {tr("Zamknij", "Close")}
               </Button>
             </div>
           </div>
@@ -249,7 +250,7 @@ export function DuelView({
       <Dialog
         open={!!selCard}
         onClose={() => setSel(null)}
-        title={selCard ? getCard(selCard.cardId).name : "Karta"}
+        title={selCard ? getCard(selCard.cardId).name : tr("Karta", "Card")}
         hideTitle
         size="lg"
         panelClassName={DUEL_CARD_PANEL}
@@ -275,21 +276,24 @@ export function DuelView({
       <Dialog
         open={!!peeked && !busy && !handOpen}
         onClose={() => act({ type: "peek", keep: true })}
-        title="Wierzchnia karta talii"
-        description="Weź ją do ręki albo odrzuć i dobierz w ciemno kolejną kartę."
+        title={tr("Wierzchnia karta talii", "Top card of the deck")}
+        description={tr(
+          "Weź ją do ręki albo odrzuć i dobierz w ciemno kolejną kartę.",
+          "Take it into your hand, or discard it and draw the next card blind.",
+        )}
         size="sm"
       >
         {peeked && (
           <div className="flex flex-col gap-3">
             <CardFace cardId={peeked.cardId} finish={peeked.finish} />
             <Button fullWidth onClick={() => act({ type: "peek", keep: true })}>
-              Weź do ręki
+              {tr("Weź do ręki", "Take into hand")}
             </Button>
             <Button variant="navy" fullWidth onClick={() => act({ type: "peek", keep: false })}>
-              Odrzuć i dobierz następną
+              {tr("Odrzuć i dobierz następną", "Discard and draw the next")}
             </Button>
             <Button variant="link" onClick={() => setHandOpen(true)}>
-              Spójrz na rękę ({me.hand.length})
+              {tr("Spójrz na rękę", "Look at your hand")} ({me.hand.length})
             </Button>
           </div>
         )}
@@ -304,10 +308,10 @@ export function DuelView({
         pile={pile ? live.players[pile].discard : []}
         title={
           pile === "me"
-            ? "Twoje odrzucone karty"
+            ? tr("Twoje odrzucone karty", "Your discard pile")
             : live.pvp
-              ? "Odrzucone karty rywala"
-              : "Odrzucone karty pomiotów"
+              ? tr("Odrzucone karty rywala", "The rival's discard pile")
+              : tr("Odrzucone karty pomiotów", "The fiends' discard pile")
         }
         lessons={pile === "ai" && !live.pvp}
         onClose={() => setPile(null)}
@@ -320,7 +324,12 @@ export function DuelView({
         onClose={() => setChoosing(null)}
       />
       <SearchDialog g={live} open={live.search?.pid === "me" && !busy} onAction={act} />
-      <Dialog open={showLog} onClose={() => setShowLog(false)} title="Przebieg walki" size="sm">
+      <Dialog
+        open={showLog}
+        onClose={() => setShowLog(false)}
+        title={tr("Przebieg walki", "Battle log")}
+        size="sm"
+      >
         <DuelSidebar g={live} lesson={lesson ?? lastLesson} />
       </Dialog>
       {live.phase === "over" && !busy && result}

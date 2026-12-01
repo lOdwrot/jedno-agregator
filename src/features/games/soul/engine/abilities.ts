@@ -17,6 +17,7 @@ import {
   type InPlay,
   type PlayerId,
 } from "./state";
+import { tr } from "../i18n/lang";
 
 const energyInDeck = (g: Game, pid: PlayerId) =>
   g.players[pid].deck.findIndex((c) => c.cardId === ENERGY_ID[g.players[pid].side]);
@@ -84,17 +85,26 @@ export function canUseAbility(g: Game, pid: PlayerId, c: InPlay): boolean {
 export function activateAbility(g: Game, pid: PlayerId, c: InPlay) {
   const e = charDef(c).ability!.effect;
   const p = g.players[pid];
-  const name = `${nameOf(c)}: „${charDef(c).ability!.name}”`;
+  const name = tr(
+    `${nameOf(c)}: „${charDef(c).ability!.name}”`,
+    `${nameOf(c)}: “${charDef(c).ability!.name}”`,
+  );
   c.abilityTurn = g.turnNo;
   emit(g, { t: "ability", pid, uid: c.uid });
   switch (e.k) {
     case "drawOnce":
       draw(g, pid, 1);
-      log(g, `${name} — dobranie karty.`);
+      log(g, tr(`${name} — dobranie karty.`, `${name} — draws a card.`));
       break;
     case "drawUntil": {
       const n = draw(g, pid, e.n - p.hand.length);
-      log(g, `${name} — dobrano ${n} ${n === 1 ? "kartę" : "karty"}.`);
+      log(
+        g,
+        tr(
+          `${name} — dobrano ${n} ${n === 1 ? "kartę" : "karty"}.`,
+          `${name} — drew ${n} ${n === 1 ? "card" : "cards"}.`,
+        ),
+      );
       break;
     }
     case "healOnce": {
@@ -104,10 +114,15 @@ export function activateAbility(g: Game, pid: PlayerId, c: InPlay) {
         const heads = coin(g);
         emit(g, { t: "coin", heads });
         if (heads) n += e.coin;
-        log(g, heads ? `Orzeł! +${e.coin} leczenia.` : "Reszka — bez dodatkowego leczenia.");
+        log(
+          g,
+          heads
+            ? tr(`Orzeł! +${e.coin} leczenia.`, `Heads! +${e.coin} healing.`)
+            : tr("Reszka — bez dodatkowego leczenia.", "Tails — no extra healing."),
+        );
       }
       healAll(g, [t], n);
-      log(g, `${name} — ${nameOf(t)} odzyskuje ${n}.`);
+      log(g, tr(`${name} — ${nameOf(t)} odzyskuje ${n}.`, `${name} — ${nameOf(t)} recovers ${n}.`));
       break;
     }
     case "energyOnce": {
@@ -115,7 +130,13 @@ export function activateAbility(g: Game, pid: PlayerId, c: InPlay) {
       const t = energyTarget(g, pid, c);
       t.energy++;
       emit(g, { t: "attach", pid, uid: t.uid, n: 1 });
-      log(g, `${name} — ${nameOf(t)} dostaje energię z talii.`);
+      log(
+        g,
+        tr(
+          `${name} — ${nameOf(t)} dostaje energię z talii.`,
+          `${name} — ${nameOf(t)} gets energy from the deck.`,
+        ),
+      );
       break;
     }
     case "handEnergyOnce": {
@@ -123,7 +144,13 @@ export function activateAbility(g: Game, pid: PlayerId, c: InPlay) {
       const t = energyTarget(g, pid, c);
       t.energy++;
       emit(g, { t: "attach", pid, uid: t.uid, n: 1 });
-      log(g, `${name} — ${nameOf(t)} dostaje energię z ręki.`);
+      log(
+        g,
+        tr(
+          `${name} — ${nameOf(t)} dostaje energię z ręki.`,
+          `${name} — ${nameOf(t)} gets energy from the hand.`,
+        ),
+      );
       break;
     }
     case "recoverOnce": {
@@ -135,7 +162,13 @@ export function activateAbility(g: Game, pid: PlayerId, c: InPlay) {
       p.discard = p.discard.filter((x) => x !== pick);
       p.hand.push(pick);
       emit(g, { t: "draw", pid, n: 1 });
-      log(g, `${name} — z odrzuconych wraca do ręki: ${nameOf(pick)}.`);
+      log(
+        g,
+        tr(
+          `${name} — z odrzuconych wraca do ręki: ${nameOf(pick)}.`,
+          `${name} — ${nameOf(pick)} returns from the discard pile to the hand.`,
+        ),
+      );
       break;
     }
     case "salvageOnce": {
@@ -143,7 +176,13 @@ export function activateAbility(g: Game, pid: PlayerId, c: InPlay) {
       p.discard = p.discard.filter((x) => x !== pick);
       p.hand.push(pick);
       emit(g, { t: "draw", pid, n: 1 });
-      log(g, `${name} — z odrzuconych wraca do ręki: ${nameOf(pick)}.`);
+      log(
+        g,
+        tr(
+          `${name} — z odrzuconych wraca do ręki: ${nameOf(pick)}.`,
+          `${name} — ${nameOf(pick)} returns from the discard pile to the hand.`,
+        ),
+      );
       break;
     }
     case "kindleOnce": {
@@ -151,7 +190,13 @@ export function activateAbility(g: Game, pid: PlayerId, c: InPlay) {
       const t = energyTarget(g, pid, c);
       t.energy++;
       emit(g, { t: "attach", pid, uid: t.uid, n: 1 });
-      log(g, `${name} — ${nameOf(t)} dostaje energię z odrzuconych.`);
+      log(
+        g,
+        tr(
+          `${name} — ${nameOf(t)} dostaje energię z odrzuconych.`,
+          `${name} — ${nameOf(t)} gets energy from the discard pile.`,
+        ),
+      );
       break;
     }
   }

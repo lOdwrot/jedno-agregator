@@ -8,16 +8,17 @@ import { getCard } from "../data/cards";
 import { DEMON_CARDS } from "../data/demons";
 import type { CardDef } from "../data/types";
 import type { Profile } from "./profile";
+import { bi } from "../i18n/lang";
 
 export const RECOGNIZE_AT = 4;
 
 export type BestiaryKind = Exclude<CardDef["kind"], "energy">;
 
 export const BESTIARY_GROUPS: { kind: BestiaryKind; label: string }[] = [
-  { kind: "character", label: "Pomioty i demony" },
-  { kind: "item", label: "Przedmioty" },
-  { kind: "supporter", label: "Pomocnicy" },
-  { kind: "place", label: "Miejsca" },
+  bi({ kind: "character" as const }, { label: ["Pomioty i demony", "Fiends and demons"] }),
+  bi({ kind: "item" as const }, { label: ["Przedmioty", "Items"] }),
+  bi({ kind: "supporter" as const }, { label: ["Pomocnicy", "Supporters"] }),
+  bi({ kind: "place" as const }, { label: ["Miejsca", "Places"] }),
 ];
 
 /** Every card that can ever be in the bestiary (demon side, no energy). */
@@ -50,7 +51,7 @@ export function bestiaryGroups(p: Profile): BestiaryGroup[] {
   return BESTIARY_GROUPS.map(({ kind, label }) => {
     const all = BESTIARY_CARDS.filter((c) => c.kind === kind);
     const cards = all
-      .map((card) => ({ card, seen: sightings(p, card.id) }))
+      .map((c) => ({ card: getCard(c.id), seen: sightings(p, c.id) }))
       .filter((x) => x.seen > 0)
       .map((x) => ({ ...x, recognized: x.seen >= RECOGNIZE_AT }));
     return {

@@ -7,6 +7,7 @@ import { PapalKeys } from "./PapalKeys";
 import { PopeTimeline } from "./PopeTimeline";
 import { markRead, useReadStories } from "./readStories";
 import { POPE_STORIES, popeStory } from "./stories";
+import { tr } from "../i18n/lang";
 
 const Stat = ({ label, value, wide }: { label: string; value: string; wide?: boolean }) => (
   <div className={cn("rounded-xl bg-surface-muted px-3 py-2", wide && "col-span-2 sm:col-span-1")}>
@@ -35,7 +36,7 @@ function Story({ id, onSelect }: { id: string; onSelect: (id: string) => void })
         <PapalKeys className="absolute top-3 left-3 drop-shadow-lg" />
         <div className="relative p-5 text-white sm:p-6">
           <p className="text-xs font-bold tracking-widest text-logo-yellow uppercase">
-            {subtitle ?? "papież"}
+            {subtitle ?? tr("papież", "pope")}
           </p>
           <p className="font-display text-3xl leading-tight font-extrabold">{card.name}</p>
           <p className="mt-1 font-serif text-lg leading-snug italic">{s.hook}</p>
@@ -43,14 +44,17 @@ function Story({ id, onSelect }: { id: string; onSelect: (id: string) => void })
       </div>
 
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Stat label="Pontyfikat" value={s.reign} />
-        <Stat label="W kolejce od Piotra" value={`${s.number}. papież`} />
-        <Stat label="Urodzony" value={s.born} wide />
+        <Stat label={tr("Pontyfikat", "Pontificate")} value={s.reign} />
+        <Stat
+          label={tr("W kolejce od Piotra", "In line from Peter")}
+          value={tr(`${s.number}. papież`, `pope no. ${s.number}`)}
+        />
+        <Stat label={tr("Urodzony", "Born")} value={s.born} wide />
       </dl>
 
       <section aria-labelledby="pope-facts">
         <h3 id="pope-facts" className="font-display text-xl font-extrabold text-navy">
-          Czy wiesz, że…
+          {tr("Czy wiesz, że…", "Did you know…")}
         </h3>
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {s.facts.map((f) => (
@@ -92,18 +96,22 @@ function Story({ id, onSelect }: { id: string; onSelect: (id: string) => void })
           👣
         </span>
         <div>
-          <p className="font-display font-extrabold text-logo-yellow">Twój krok na dziś</p>
+          <p className="font-display font-extrabold text-logo-yellow">
+            {tr("Twój krok na dziś", "Your step for today")}
+          </p>
           <p>{s.today}</p>
         </div>
       </div>
 
       <section aria-labelledby="pope-line">
         <h3 id="pope-line" className="font-display text-xl font-extrabold text-navy">
-          2000 lat na jednym sznurze
+          {tr("2000 lat na jednym sznurze", "2000 years on one string")}
         </h3>
         <p className="text-sm text-ink-muted">
-          📖 Poznane historie: {read.length} / {POPE_STORIES.length}. Stuknij portret, by przeczytać
-          kolejną.
+          {tr(
+            `📖 Poznane historie: ${read.length} / ${POPE_STORIES.length}. Stuknij portret, by przeczytać kolejną.`,
+            `📖 Stories read: ${read.length} / ${POPE_STORIES.length}. Tap a portrait to read the next one.`,
+          )}
         </p>
         <PopeTimeline current={id} read={read} onSelect={onSelect} />
       </section>
@@ -133,7 +141,11 @@ export function PopeStoryDialog({
       <Dialog
         open={!!id}
         onClose={onClose}
-        title={id ? `Historia: ${getCard(id).name}` : "Historia papieża"}
+        title={
+          id
+            ? `${tr("Historia", "Story")}: ${getCard(id).name}`
+            : tr("Historia papieża", "The pope's story")
+        }
         hideTitle
         size="lg"
       >
@@ -141,7 +153,7 @@ export function PopeStoryDialog({
           <div className="flex flex-col gap-5">
             <Story id={id} onSelect={onSelect} />
             <Button variant="navy" fullWidth onClick={onClose}>
-              Wracam do gry
+              {tr("Wracam do gry", "Back to the game")}
             </Button>
           </div>
         )}

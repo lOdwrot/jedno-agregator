@@ -18,6 +18,7 @@ import { Meadow } from "./meadow";
 import { anchors, CARD_H, CARD_W, type Anchors } from "./layout";
 import { FONT_DISPLAY, palette } from "./palette";
 import { getSleeve, sleeveSrc } from "../sleeves/catalog";
+import { tr } from "../i18n/lang";
 
 export class Table {
   readonly layer = new Container();
@@ -42,7 +43,7 @@ export class Table {
 
   constructor() {
     const p = palette();
-    this.thinking = text("pomioty kombinują…", {
+    this.thinking = text(tr("pomioty kombinują…", "the fiends are scheming…"), {
       fontFamily: FONT_DISPLAY,
       fontSize: 15,
       fontWeight: "800",
@@ -70,13 +71,21 @@ export class Table {
     this.layer.addChildAt(this.meadow.layer, 2);
   }
 
+  /** The language changed: the "thinking" caption in it. */
+  relabel() {
+    this.thinking.text =
+      this.theme === "infernal"
+        ? tr("Tron Bestii patrzy…", "The Throne of the Beast is watching…")
+        : tr("pomioty kombinują…", "the fiends are scheming…");
+  }
+
   /** The infernal look: red-black felt, lava cracks and rising embers (static under reduced motion). */
   setTheme(theme: BoardTheme, ticker: Ticker, reduced: boolean) {
     this.theme = theme;
     if (theme !== "infernal" || this.inferno) return;
     this.inferno = new Inferno(ticker, reduced);
     this.layer.addChildAt(this.inferno.layer, 1);
-    this.thinking.text = "Tron Bestii patrzy…";
+    this.thinking.text = tr("Tron Bestii patrzy…", "The Throne of the Beast is watching…");
   }
 
   resize(w: number, h: number) {
@@ -167,14 +176,14 @@ export class Table {
       }
       this.deckTop(pid, n, s);
       this.label(`${pl.deck.length}`, d.x, d.y, 22, p["logo-yellow"]);
-      this.label("talia", d.x, d.y + (CARD_H * s) / 2 + 9, 11, p.line);
+      this.label(tr("talia", "deck"), d.x, d.y + (CARD_H * s) / 2 + 9, 11, p.line);
       const dc = this.a.discard[pid];
-      if (!pl.discard.length) this.label("odrzucone", dc.x, dc.y, 11, p.line);
+      if (!pl.discard.length) this.label(tr("odrzucone", "discard"), dc.x, dc.y, 11, p.line);
       this.souls(pid, pl.souls, !!g.pvp);
     }
     void this.meadow?.set(g.players.me.souls);
     void this.blaze?.set(fireSouls(g));
-    if (!g.place) this.label("miejsce", this.a.place.x, this.a.place.y, 11, p.line);
+    if (!g.place) this.label(tr("miejsce", "place"), this.a.place.x, this.a.place.y, 11, p.line);
   }
 
   /** The picture of a premium sleeve on top of the deck stack. */
@@ -218,7 +227,7 @@ export class Table {
       this.labels.addChild(t);
     }
     this.label(
-      `${pid === "me" || pvp ? "ocalone" : "przejęte"}: ${n}/${SOULS_TO_WIN}`,
+      `${pid === "me" || pvp ? tr("ocalone", "saved") : tr("przejęte", "taken")}: ${n}/${SOULS_TO_WIN}`,
       c.x,
       c.y + gap * 0.85,
       11,

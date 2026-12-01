@@ -2,6 +2,7 @@ import { Button } from "@/ui";
 import { TALE_CARDS } from "../data/tales";
 import { CardFace } from "../components/CardFace";
 import { taleOf } from "./stories";
+import { tr } from "../i18n/lang";
 
 /**
  * Hub tab "Opowieści" (shown once at least one tale is finished): every finished tale with its
@@ -22,8 +23,10 @@ export function TaleShelf({
   return (
     <div className="flex flex-col gap-4">
       <p className="max-w-prose text-ink">
-        Księgi, które już przeczytano. Możesz przeżyć każdą opowieść jeszcze raz i znów odpowiedzieć
-        na pytania — kartę świętego zdobywa się jednak tylko raz.
+        {tr(
+          "Księgi, które już przeczytano. Możesz przeżyć każdą opowieść jeszcze raz i znów odpowiedzieć na pytania — kartę świętego zdobywa się jednak tylko raz.",
+          "Books already read. You can live every tale again and answer the questions once more — but a saint's card is won only once.",
+        )}
       </p>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {saints.map((id) => (
@@ -37,8 +40,10 @@ export function TaleShelf({
             <div className="w-full max-w-56">
               <CardFace cardId={id} finish="stained" />
             </div>
-            <p className="text-sm font-bold text-success">✓ Karta zdobyta</p>
-            <Button onClick={() => onOpen(id, true)}>📖 Przeżyj ponownie</Button>
+            <p className="text-sm font-bold text-success">{tr("✓ Karta zdobyta", "✓ Card won")}</p>
+            <Button onClick={() => onOpen(id, true)}>
+              {tr("📖 Przeżyj ponownie", "📖 Live it again")}
+            </Button>
           </li>
         ))}
         {waiting && (
@@ -46,11 +51,18 @@ export function TaleShelf({
             <span aria-hidden="true" className="text-5xl">
               📖
             </span>
-            <h3 className="font-display text-lg font-extrabold text-white">Nowa opowieść czeka</h3>
+            <h3 className="font-display text-lg font-extrabold text-white">
+              {tr("Nowa opowieść czeka", "A new tale is waiting")}
+            </h3>
             <p className="text-sm text-white/85">
-              Odpowiedz dobrze na trzy pytania i zdobądź kartę.
+              {tr(
+                "Odpowiedz dobrze na trzy pytania i zdobądź kartę.",
+                "Answer three questions correctly and win the card.",
+              )}
             </p>
-            <Button onClick={() => onOpen(waiting, false)}>Poznaj świętego</Button>
+            <Button onClick={() => onOpen(waiting, false)}>
+              {tr("Poznaj świętego", "Meet the saint")}
+            </Button>
           </li>
         )}
         {locked > 0 && (
@@ -59,9 +71,16 @@ export function TaleShelf({
               🔒
             </span>
             <p className="font-bold">
-              {locked === 1 ? "Jeszcze 1 opowieść" : `Jeszcze ${locked} opowieści`} do odkrycia
+              {locked === 1
+                ? tr("Jeszcze 1 opowieść do odkrycia", "1 more tale to discover")
+                : tr(`Jeszcze ${locked} opowieści do odkrycia`, `${locked} more tales to discover`)}
             </p>
-            <p className="text-sm">Wygrywaj pojedynki z rzędu albo po prostu dużo graj.</p>
+            <p className="text-sm">
+              {tr(
+                "Wygrywaj pojedynki z rzędu albo po prostu dużo graj.",
+                "Win duels in a row or simply play a lot.",
+              )}
+            </p>
           </li>
         )}
       </ul>

@@ -1,6 +1,7 @@
 import { Badge, Heading } from "@/ui";
 import { findPack } from "../collection/packs";
 import { ALL_OPPONENTS } from "../data/opponents";
+import { tr } from "../i18n/lang";
 
 /** Mini section: the free booster a victory brings — edition odds for every opponent. */
 export function PrizeTable() {
@@ -10,12 +11,13 @@ export function PrizeTable() {
       className="rounded-card bg-surface p-4 shadow-card sm:p-5"
     >
       <Heading level={3} size="sm" id="soul-prizes">
-        🎁 Boostery za zwycięstwo
+        {tr("🎁 Boostery za zwycięstwo", "🎁 Boosters for a victory")}
       </Heading>
       <p className="mt-1 text-sm text-ink-muted">
-        Najtrudniejsi przeciwnicy pobierają wpisowe, ale wygrana z nimi daje — oprócz talentów —
-        jeden darmowy booster, otwierany od razu po walce. Jego edycję losuje tabela szans. Idealny
-        Oponent nie bierze wpisowego, a za zwycięstwo daje booster dowolnej edycji.
+        {tr(
+          "Najtrudniejsi przeciwnicy pobierają wpisowe, ale wygrana z nimi daje — oprócz talentów — jeden darmowy booster, otwierany od razu po walce. Jego edycję losuje tabela szans. Idealny Oponent nie bierze wpisowego, a za zwycięstwo daje booster dowolnej edycji.",
+          "The toughest opponents charge an entry fee, but beating them brings — besides talents — one free booster, opened right after the duel. Its edition is drawn from the odds table. The Ideal Opponent charges no fee and a victory brings a booster of any edition.",
+        )}
       </p>
       <ul className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {ALL_OPPONENTS.map((o) => (
@@ -26,13 +28,16 @@ export function PrizeTable() {
                 {o.name}
               </span>
               {o.fee ? (
-                <Badge tone="accentSolid">🪙 wpisowe {o.fee}</Badge>
+                <Badge tone="accentSolid">{tr(`🪙 wpisowe ${o.fee}`, `🪙 fee ${o.fee}`)}</Badge>
               ) : (
-                <Badge>bez wpisowego</Badge>
+                <Badge>{tr("bez wpisowego", "no fee")}</Badge>
               )}
             </p>
             {o.prize ? (
-              <ul className="flex flex-col gap-1.5" aria-label={`Szanse na booster: ${o.name}`}>
+              <ul
+                className="flex flex-col gap-1.5"
+                aria-label={tr(`Szanse na booster: ${o.name}`, `Booster odds: ${o.name}`)}
+              >
                 {o.prize.map(({ pack, chance }) => {
                   const p = findPack(pack);
                   const pct = Math.round(chance * 100);
@@ -60,7 +65,10 @@ export function PrizeTable() {
               </ul>
             ) : (
               <p className="text-sm text-ink-muted">
-                Bez darmowego boostera — tylko talenty i prawo do otwarcia paczki w sklepie.
+                {tr(
+                  "Bez darmowego boostera — tylko talenty i prawo do otwarcia paczki w sklepie.",
+                  "No free booster — only talents and the right to open a pack in the shop.",
+                )}
               </p>
             )}
           </li>

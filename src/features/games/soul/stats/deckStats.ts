@@ -1,4 +1,4 @@
-import { getCard } from "../data/cards";
+import { baseCard } from "../data/cards";
 import type { DeckList } from "../engine/state";
 
 /** Umami keeps at most 50 properties per event; 2 go to difficulty + mode. */
@@ -12,7 +12,7 @@ export const MAX_CARD_PROPS = 48;
 export function deckStats(deck: DeckList): Record<string, number> {
   const copies = new Map<string, number>();
   for (const { cardId } of deck) {
-    const name = getCard(cardId).name;
+    const name = baseCard(cardId).name; // always Polish: one property per card whatever the language
     copies.set(name, (copies.get(name) ?? 0) + 1);
   }
   return Object.fromEntries(

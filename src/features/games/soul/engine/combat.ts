@@ -31,6 +31,7 @@ import {
   type InPlay,
   type PlayerId,
 } from "./state";
+import { tr } from "../i18n/lang";
 
 export { placeRule };
 
@@ -196,7 +197,13 @@ export function heal(c: InPlay, n: number) {
 
 export function addStatus(g: Game, c: InPlay, s: InPlay["statuses"][number]) {
   if (own(g, c)?.k === "statusImmune") {
-    log(g, `${nameOf(c)} jest odporna na ${STATUS_INFO[s].label.toLowerCase()}.`);
+    log(
+      g,
+      tr(
+        `${nameOf(c)} jest odporna na ${STATUS_INFO[s].label.toLowerCase()}.`,
+        `${nameOf(c)} is immune to ${STATUS_INFO[s].label.toLowerCase()}.`,
+      ),
+    );
     emit(g, { t: "cleanse", uids: [c.uid] });
     return;
   }
@@ -230,14 +237,24 @@ function knockOut(g: Game, owner: PlayerId, c: InPlay) {
   taker.souls += n;
   taker.hand.push(...taker.prizes.splice(0, n));
   emit(g, { t: "souls", pid: other(owner), n });
-  const souls = n === 2 ? "2 dusze" : "duszę";
+  const souls = n === 2 ? tr("2 dusze", "2 souls") : tr("duszę", "a soul");
   const takerName = nameOfPlayer(g, other(owner));
   say(
     g,
     owner,
-    `Twoja postać ${nameOf(c)} schodzi z pola. ${g.pvp ? `${takerName} ocala` : "Pomioty przejmują"} ${souls}! 🕊️`,
-    `Pomiot ${nameOf(c)} schodzi z pola. Ocalasz ${souls}! 🕊️`,
-    (name) => `Postać gracza ${name} (${nameOf(c)}) schodzi z pola. Ocalasz ${souls}! 🕊️`,
+    tr(
+      `Twoja postać ${nameOf(c)} schodzi z pola. ${g.pvp ? `${takerName} ocala` : "Pomioty przejmują"} ${souls}! 🕊️`,
+      `Your character ${nameOf(c)} leaves the field. ${g.pvp ? `${takerName} saves` : "The fiends take"} ${souls}! 🕊️`,
+    ),
+    tr(
+      `Pomiot ${nameOf(c)} schodzi z pola. Ocalasz ${souls}! 🕊️`,
+      `The fiend ${nameOf(c)} leaves the field. You save ${souls}! 🕊️`,
+    ),
+    (name) =>
+      tr(
+        `Postać gracza ${name} (${nameOf(c)}) schodzi z pola. Ocalasz ${souls}! 🕊️`,
+        `${name}'s character (${nameOf(c)}) leaves the field. You save ${souls}! 🕊️`,
+      ),
   );
 }
 
@@ -258,10 +275,13 @@ export function resolveKOs(g: Game): PlayerId | null {
     const p = g.players[pid];
     if (p.souls >= SOULS_TO_WIN || p.prizes.length === 0) {
       return finish(g, pid, {
-        win: "Ocaliłeś wszystkie dusze!",
+        win: tr("Ocaliłeś wszystkie dusze!", "You saved all the souls!"),
         lose: g.pvp
-          ? `${nameOfPlayer(g, pid)} ocala wszystkie dusze.`
-          : "Pomioty przejęły wszystkie dusze.",
+          ? tr(
+              `${nameOfPlayer(g, pid)} ocala wszystkie dusze.`,
+              `${nameOfPlayer(g, pid)} saves all the souls.`,
+            )
+          : tr("Pomioty przejęły wszystkie dusze.", "The fiends took all the souls."),
       });
     }
   }
@@ -270,9 +290,12 @@ export function resolveKOs(g: Game): PlayerId | null {
     if (!p.active && !p.bench.length)
       return finish(g, other(pid), {
         win: g.pvp
-          ? `${nameOfPlayer(g, pid)} nie ma już żadnej postaci na polu!`
-          : "Na polu nie został żaden pomiot!",
-        lose: "Nie została Ci żadna postać.",
+          ? tr(
+              `${nameOfPlayer(g, pid)} nie ma już żadnej postaci na polu!`,
+              `${nameOfPlayer(g, pid)} has no characters left on the field!`,
+            )
+          : tr("Na polu nie został żaden pomiot!", "No fiend is left on the field!"),
+        lose: tr("Nie została Ci żadna postać.", "You have no characters left."),
       });
   }
   let needs: PlayerId | null = null;
@@ -303,9 +326,9 @@ export function promoteUid(g: Game, pid: PlayerId, uid: number) {
   say(
     g,
     pid,
-    `Do walki staje: ${nameOf(c)}.`,
-    `Wychodzi: ${nameOf(c)}.`,
-    (n) => `${n} wystawia do walki: ${nameOf(c)}.`,
+    tr(`Do walki staje: ${nameOf(c)}.`, `${nameOf(c)} steps up to fight.`),
+    tr(`Wychodzi: ${nameOf(c)}.`, `${nameOf(c)} comes out.`),
+    (n) => tr(`${n} wystawia do walki: ${nameOf(c)}.`, `${n} sends ${nameOf(c)} to fight.`),
   );
   emit(g, { t: "toActive", pid, uid: c.uid });
 }
@@ -319,7 +342,7 @@ function finish(g: Game, winner: PlayerId, reason: { win: string; lose: string }
   g.reason = forMe;
   if (g.pvp) g.pvp.reason = forAi;
   const line = (pid: PlayerId, r: string) =>
-    winner === pid ? `Zwycięstwo! ${r}` : `Porażka. ${r}`;
+    winner === pid ? tr(`Zwycięstwo! ${r}`, `Victory! ${r}`) : tr(`Porażka. ${r}`, `Defeat. ${r}`);
   log(g, line("me", forMe), line("ai", forAi));
   emit(g, { t: "over", winner });
   return null;
@@ -339,37 +362,55 @@ export function startTurn(g: Game, pid: PlayerId) {
   if (!draw(g, pid, 1)) {
     finish(g, other(pid), {
       win: g.pvp
-        ? `Talia gracza ${nameOfPlayer(g, pid)} się skończyła — nie może dobrać karty.`
-        : "Talia pomiotów się skończyła — nie mogą dobrać karty.",
-      lose: "Talia się skończyła — nie możesz dobrać karty.",
+        ? tr(
+            `Talia gracza ${nameOfPlayer(g, pid)} się skończyła — nie może dobrać karty.`,
+            `${nameOfPlayer(g, pid)}'s deck has run out — they can't draw a card.`,
+          )
+        : tr(
+            "Talia pomiotów się skończyła — nie mogą dobrać karty.",
+            "The fiends' deck has run out — they can't draw a card.",
+          ),
+      lose: tr(
+        "Talia się skończyła — nie możesz dobrać karty.",
+        "Your deck has run out — you can't draw a card.",
+      ),
     });
     return;
   }
   say(
     g,
     pid,
-    `Tura ${g.turnNo}: Twój ruch.`,
-    `Tura ${g.turnNo}: ruch pomiotów.`,
-    (n) => `Tura ${g.turnNo}: ruch gracza ${n}.`,
+    tr(`Tura ${g.turnNo}: Twój ruch.`, `Turn ${g.turnNo}: your move.`),
+    tr(`Tura ${g.turnNo}: ruch pomiotów.`, `Turn ${g.turnNo}: the fiends' move.`),
+    (n) => tr(`Tura ${g.turnNo}: ruch gracza ${n}.`, `Turn ${g.turnNo}: ${n}'s move.`),
   );
   if (pid === "ai" && g.aiExtraDraw) draw(g, pid, g.aiExtraDraw);
   const placeDraw = placeAura(g, pid)?.extraDraw ?? 0;
   if (placeDraw && draw(g, pid, placeDraw))
-    log(g, `${getCard(g.place!.cardId).name}: dodatkowa karta.`);
+    log(
+      g,
+      tr(
+        `${getCard(g.place!.cardId).name}: dodatkowa karta.`,
+        `${getCard(g.place!.cardId).name}: an extra card.`,
+      ),
+    );
   const left = g.players[pid].deck.length;
   if (left <= 3) {
     const rest =
       left === 0
-        ? "nie ma już kart — kolejne dobranie to porażka"
+        ? tr(
+            "nie ma już kart — kolejne dobranie to porażka",
+            "no cards left — the next draw means defeat",
+          )
         : left === 1
-          ? "została 1 karta"
-          : `zostały ${left} karty`;
+          ? tr("została 1 karta", "1 card left")
+          : tr(`zostały ${left} karty`, `${left} cards left`);
     say(
       g,
       pid,
-      `Uwaga: w Twojej talii ${rest}.`,
-      `Uwaga: w talii pomiotów ${rest}.`,
-      (n) => `Uwaga: w talii gracza ${n} ${rest}.`,
+      tr(`Uwaga: w Twojej talii ${rest}.`, `Careful: your deck has ${rest}.`),
+      tr(`Uwaga: w talii pomiotów ${rest}.`, `Careful: the fiends' deck has ${rest}.`),
+      (n) => tr(`Uwaga: w talii gracza ${n} ${rest}.`, `Careful: ${n}'s deck has ${rest}.`),
     );
   }
 }
@@ -388,11 +429,11 @@ export function endTurn(g: Game) {
     if (!c) continue;
     if (c.statuses.includes("poisoned")) {
       hurt(g, c, 10);
-      log(g, `${nameOf(c)} traci 10 przez zwątpienie.`);
+      log(g, tr(`${nameOf(c)} traci 10 przez zwątpienie.`, `${nameOf(c)} loses 10 to doubt.`));
     }
     if (c.statuses.includes("asleep") && coin(g)) {
       c.statuses = c.statuses.filter((s) => s !== "asleep");
-      log(g, `${nameOf(c)} budzi się (orzeł).`);
+      log(g, tr(`${nameOf(c)} budzi się (orzeł).`, `${nameOf(c)} wakes up (heads).`));
       emit(g, { t: "cleanse", uids: [c.uid] });
     }
     if (c.statuses.includes("paralyzed") && c.paralyzedUntil <= g.turnNo)

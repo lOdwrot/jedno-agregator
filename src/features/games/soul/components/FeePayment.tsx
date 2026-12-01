@@ -3,6 +3,7 @@ import { animate, motion } from "motion/react";
 import { Button, usePrefersReducedMotion } from "@/ui";
 import { sfx } from "../audio/sfx";
 import type { Opponent } from "../data/opponents";
+import { tr } from "../i18n/lang";
 
 interface Props {
   opponent: Opponent;
@@ -57,12 +58,15 @@ export function FeePayment({ opponent, fee, talents, onDone }: Props) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Wpisowe za wyzwanie: ${opponent.name}`}
+      aria-label={tr(
+        `Wpisowe za wyzwanie: ${opponent.name}`,
+        `Entry fee for the challenge: ${opponent.name}`,
+      )}
       className="fixed inset-0 z-50 grid place-items-center bg-navy/95 p-4 text-white"
     >
       <div className="flex w-full max-w-xs flex-col items-center gap-4 text-center">
         <p className="text-xs font-bold tracking-wide text-white/80 uppercase">
-          Wpisowe za wyzwanie
+          {tr("Wpisowe za wyzwanie", "Entry fee for the challenge")}
         </p>
         <p className="font-display text-xl font-extrabold">
           {opponent.emoji} {opponent.name}
@@ -104,10 +108,10 @@ export function FeePayment({ opponent, fee, talents, onDone }: Props) {
           </motion.span>
         </div>
         <p role="status" className="text-lg font-bold">
-          −{fee} talentów na tacę
+          {tr(`−${fee} talentów na tacę`, `−${fee} talents into the collection plate`)}
         </p>
         <Button ref={next} onClick={finish}>
-          Do walki!
+          {tr("Do walki!", "To battle!")}
         </Button>
       </div>
     </div>

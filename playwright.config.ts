@@ -10,6 +10,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}/jedno-agregator/`,
     trace: "off",
+    // the card game picks its language from the browser: the tests read the Polish site
+    locale: "pl-PL",
     launchOptions: process.env.PW_CHROMIUM_PATH
       ? { executablePath: process.env.PW_CHROMIUM_PATH }
       : undefined,

@@ -14,6 +14,7 @@ import {
   type Game,
   type PlayerState,
 } from "../engine/state";
+import { tr } from "../i18n/lang";
 
 /** Cards (top first) of the player's side. */
 export const TUTORIAL_ME = {
@@ -103,7 +104,13 @@ export function createTutorialGame(): Game {
   g.opening = null;
   g.first = "me";
   g.log = [];
-  log(g, "Samouczek: idziesz pierwszy. Wybierz postać, która stanie do walki.");
+  log(
+    g,
+    tr(
+      "Samouczek: idziesz pierwszy. Wybierz postać, która stanie do walki.",
+      "Tutorial: you go first. Choose the character that will fight.",
+    ),
+  );
   return g;
 }
 

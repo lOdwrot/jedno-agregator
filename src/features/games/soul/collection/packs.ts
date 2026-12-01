@@ -2,6 +2,7 @@
 import { COLLECTIBLE, isPopeCard } from "../data/cards";
 import type { CardDef, Finish, Rarity } from "../data/types";
 import { keyOf, type CardKey } from "./profile";
+import { overlay } from "../i18n/lang";
 
 export type PackId =
   "wspolnota" | "swieci" | "papieze" | "zakrystia" | "witraze" | "skarbiec" | "rozeta";
@@ -140,6 +141,41 @@ export const PACKS: readonly PackType[] = [
     },
   },
 ];
+
+const PACKS_EN: Record<PackId, Pick<PackType, "name" | "subtitle" | "sticker">> = {
+  wspolnota: { name: "Community", subtitle: "Parish life", sticker: "1 rare in every pack!" },
+  swieci: {
+    name: "Saints of Pomerania",
+    subtitle: "Patrons and the blessed",
+    sticker: "Better odds for saints!",
+  },
+  papieze: {
+    name: "Popes of the Ages",
+    subtitle: "From St. Peter to Francis",
+    sticker: "40% chance of a pope!",
+  },
+  zakrystia: {
+    name: "Sacristy and Shrines",
+    subtitle: "Only items and places",
+    sticker: "Only items and places!",
+  },
+  witraze: {
+    name: "Cathedral Windows",
+    subtitle: "An edition in the colours of glass",
+    sticker: "Min. 2 stained-glass cards!",
+  },
+  skarbiec: {
+    name: "Cathedral Treasury",
+    subtitle: "Legendary collector's edition",
+    sticker: "A sure legend and a rare!",
+  },
+  rozeta: {
+    name: "Pelplin Rose Window",
+    subtitle: "Every card in stained glass",
+    sticker: "All stained glass + a sure legend!",
+  },
+};
+for (const p of PACKS) overlay(p, PACKS_EN[p.id]);
 
 export const findPack = (id: string) => PACKS.find((p) => p.id === id) ?? PACKS[0]!;
 

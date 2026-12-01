@@ -3,6 +3,7 @@ import { getCard, HAND_START, isBasic, isBlessed, isCharacter, SOULS_TO_WIN } fr
 import type { CharacterDef, Finish, PlaceRule, Side, Status, SupportDef } from "../data/types";
 import { FINISH_BONUS } from "../data/types";
 import { emit } from "./events";
+import { tr } from "../i18n/lang";
 
 export type PlayerId = "me" | "ai";
 export const other = (p: PlayerId): PlayerId => (p === "me" ? "ai" : "me");
@@ -141,7 +142,7 @@ export function log(g: Game, msg: string, forAi = msg) {
 }
 
 /** Name of a player in a two-player duel. */
-export const nameOfPlayer = (g: Game, pid: PlayerId) => g.pvp?.names[pid] ?? "Rywal";
+export const nameOfPlayer = (g: Game, pid: PlayerId) => g.pvp?.names[pid] ?? tr("Rywal", "Rival");
 
 /**
  * A line about a move of `pid`: `mine` is what `pid` reads, `solo` what the human reads about the
@@ -287,7 +288,10 @@ export function createGame(
   g.players.ai = makePlayer(g, pvp ? "parish" : "demons", ai);
   log(
     g,
-    "Twoja ręka startowa. Możesz raz przetasować talię i dobrać nowe karty — potem rzut monetą.",
+    tr(
+      "Twoja ręka startowa. Możesz raz przetasować talię i dobrać nowe karty — potem rzut monetą.",
+      "Your starting hand. You may shuffle your deck once and draw new cards — then the coin toss.",
+    ),
   );
   return g;
 }

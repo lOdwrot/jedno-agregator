@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import { usePrefersReducedMotion } from "@/ui";
 import { ART, artSrc } from "../data/art";
 import type { Rank } from "./ranks";
+import { tr } from "../i18n/lang";
 
 interface Props {
   rank: Rank;
@@ -93,14 +94,17 @@ export function PatronPortrait({ rank, change, onClick }: Props) {
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 14 }}
         >
-          {up ? "Awans!" : "Spadek"}
+          {up ? tr("Awans!", "Promotion!") : tr("Spadek", "Demotion")}
         </motion.span>
       )}
       {onClick ? (
         <button
           type="button"
           onClick={onClick}
-          aria-label={`Patron rangi: ${patron.name} — przeczytaj o nim`}
+          aria-label={tr(
+            `Patron rangi: ${patron.name} — przeczytaj o nim`,
+            `Patron of the rank: ${patron.name} — read about them`,
+          )}
           className="rounded-full transition-transform hover:scale-105 focus-visible:scale-105"
         >
           {frame}

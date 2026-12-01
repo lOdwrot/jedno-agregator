@@ -2,6 +2,7 @@ import { useRef, type RefObject } from "react";
 import { buzz } from "../audio/haptics";
 import { packSfx } from "../audio/packSfx";
 import { cutDir, cutDone, cutProgress, extendCut, type Cut } from "./tearGesture";
+import { tr } from "../i18n/lang";
 
 interface Props {
   /** The pack on screen — the swipe is measured against its top edge. */
@@ -55,7 +56,7 @@ export function TearZone({ packRef, onCut, onTear }: Props) {
   return (
     <button
       type="button"
-      aria-label="Rozerwij booster"
+      aria-label={tr("Rozerwij booster", "Tear the booster open")}
       data-tear=""
       className="absolute inset-0 z-20 cursor-grab touch-none outline-none select-none focus-visible:ring-4 focus-visible:ring-logo-yellow focus-visible:ring-inset active:cursor-grabbing"
       onClick={(e) => {

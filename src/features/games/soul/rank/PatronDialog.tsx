@@ -4,6 +4,7 @@ import { ART, artSrc } from "../data/art";
 import { OPPONENTS } from "../data/opponents";
 import { RANKS } from "./ranks";
 import { lossXp, THRESHOLDS, WIN_XP } from "./xp";
+import { tr } from "../i18n/lang";
 
 interface Props {
   xp: number;
@@ -33,15 +34,17 @@ export function PatronDialog({ xp, index, onSelect, onClose }: Props) {
           )}
           <div className="flex flex-col gap-2 text-ink">
             <p className="text-sm text-ink-muted">
-              {patron.life} · wspomnienie: {patron.feast}
+              {patron.life} · {tr("wspomnienie", "memorial")}: {patron.feast}
             </p>
-            <p className="font-serif text-xl italic">„{patron.motto}”</p>
+            <p className="font-serif text-xl italic">
+              {tr(`„${patron.motto}”`, `“${patron.motto}”`)}
+            </p>
             {patron.bio.map((t) => (
               <p key={t}>{t}</p>
             ))}
             {credit && (
               <p className="text-xs text-ink-muted">
-                Ilustracja: {credit.author}, {credit.license}
+                {tr("Ilustracja", "Illustration")}: {credit.author}, {credit.license}
               </p>
             )}
           </div>
@@ -49,7 +52,7 @@ export function PatronDialog({ xp, index, onSelect, onClose }: Props) {
 
         <section aria-labelledby="rank-ladder" className="flex flex-col gap-2">
           <h3 id="rank-ladder" className="font-display text-lg font-bold text-navy">
-            Drabina rang
+            {tr("Drabina rang", "Rank ladder")}
           </h3>
           <ol className="grid grid-cols-1 gap-1 sm:grid-cols-2">
             {RANKS.map((r, i) => {
@@ -78,7 +81,9 @@ export function PatronDialog({ xp, index, onSelect, onClose }: Props) {
                         {i + 1}. {r.name}
                       </strong>
                       <span className="text-xs text-ink-muted">
-                        {r.patron.name} · od {THRESHOLDS[i]} pkt{reached ? "" : " 🔒"}
+                        {r.patron.name} ·{" "}
+                        {tr(`od ${THRESHOLDS[i]} pkt`, `from ${THRESHOLDS[i]} pts`)}
+                        {reached ? "" : " 🔒"}
                       </span>
                     </span>
                   </button>
@@ -90,14 +95,17 @@ export function PatronDialog({ xp, index, onSelect, onClose }: Props) {
 
         <section aria-labelledby="rank-points" className="flex flex-col gap-1 text-sm text-ink">
           <h3 id="rank-points" className="font-display text-lg font-bold text-navy">
-            Punkty rangi
+            {tr("Punkty rangi", "Rank points")}
           </h3>
           <p>
-            Zwycięstwo: {OPPONENTS.map((o) => `${o.emoji} +${WIN_XP[o.difficulty]}`).join(" · ")}.
+            {tr("Zwycięstwo", "Victory")}:{" "}
+            {OPPONENTS.map((o) => `${o.emoji} +${WIN_XP[o.difficulty]}`).join(" · ")}.
           </p>
           <p>
-            Porażka (także poddanie się) zabiera tyle samo punktów niezależnie od przeciwnika — im
-            wyższa ranga, tym więcej: teraz −{lossXp(xp)} pkt. Można spaść do niższej rangi.
+            {tr(
+              `Porażka (także poddanie się) zabiera tyle samo punktów niezależnie od przeciwnika — im wyższa ranga, tym więcej: teraz −${lossXp(xp)} pkt. Można spaść do niższej rangi.`,
+              `A defeat (giving up too) takes the same number of points whatever the opponent — the higher the rank, the more: now −${lossXp(xp)} pts. You can drop to a lower rank.`,
+            )}
           </p>
         </section>
       </div>

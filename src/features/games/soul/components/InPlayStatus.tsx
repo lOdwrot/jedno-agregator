@@ -3,6 +3,7 @@ import { getCard } from "../data/cards";
 import { ENERGY_LABEL, STATUS_INFO } from "../data/types";
 import { hpLeft, maxHp, type Game, type InPlay } from "../engine/state";
 import { CardArt } from "./CardArt";
+import { tr } from "../i18n/lang";
 
 const plural = (n: number, one: string, few: string, many: string) =>
   n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many;
@@ -16,11 +17,14 @@ export function InPlayStatus({ g, c, compact = false }: { g: Game; c: InPlay; co
   const ratio = max ? left / max : 0;
   const energyWord =
     def.side === "parish"
-      ? plural(c.energy, "Łaska", "Łaski", "Łask")
-      : plural(c.energy, "Pokusa", "Pokusy", "Pokus");
+      ? tr(plural(c.energy, "Łaska", "Łaski", "Łask"), c.energy === 1 ? "Grace" : "Graces")
+      : tr(
+          plural(c.energy, "Pokusa", "Pokusy", "Pokus"),
+          c.energy === 1 ? "Temptation" : "Temptations",
+        );
   return (
     <section
-      aria-label="Stan postaci na stole"
+      aria-label={tr("Stan postaci na stole", "Character status on the table")}
       className={cn(
         "flex flex-col rounded-card bg-navy text-white",
         compact ? "gap-2 p-2" : "gap-3 p-3",
@@ -38,16 +42,21 @@ export function InPlayStatus({ g, c, compact = false }: { g: Game; c: InPlay; co
         </p>
         <p className="text-sm">
           <strong className={cn("block font-display", compact ? "text-base" : "text-lg")}>
-            {c.energy ? `${c.energy} ${energyWord}` : `Brak dołączonej energii`}
+            {c.energy
+              ? `${c.energy} ${energyWord}`
+              : tr("Brak dołączonej energii", "No energy attached")}
           </strong>
           {c.energy
-            ? "dołączone do tej postaci"
-            : `Dołącz ${energy.name} ${energy.emoji}, by atakować`}
+            ? tr("dołączone do tej postaci", "attached to this character")
+            : tr(
+                `Dołącz ${energy.name} ${energy.emoji}, by atakować`,
+                `Attach ${energy.name} ${energy.emoji} to attack`,
+              )}
         </p>
       </div>
       <div>
         <p className="flex justify-between text-sm font-bold">
-          <span>Wytrwałość</span>
+          <span>{tr("Wytrwałość", "Endurance")}</span>
           <span>
             {left} / {max}
           </span>
@@ -69,14 +78,15 @@ export function InPlayStatus({ g, c, compact = false }: { g: Game; c: InPlay; co
           ))}
           {c.shield > 0 && (
             <li className="rounded-full bg-logo-blue/40 px-3 py-1">
-              <span aria-hidden="true">🛡️ </span>Osłona −{c.shield}
+              <span aria-hidden="true">🛡️ </span>
+              {tr("Osłona", "Shield")} −{c.shield}
             </li>
           )}
         </ul>
       )}
       {c.under.length > 0 && (
         <div className="flex items-center gap-2 text-sm">
-          <span>Pod spodem:</span>
+          <span>{tr("Pod spodem:", "Underneath:")}</span>
           {c.under.map((u) => (
             <span key={u.uid} className="flex items-center gap-1.5">
               <span className="relative grid size-8 place-items-center overflow-hidden rounded-full bg-white/10">

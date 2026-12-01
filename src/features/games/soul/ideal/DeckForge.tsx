@@ -8,6 +8,7 @@ import type { ForgeResult } from "./forge";
 import { toRecord } from "./pool";
 import { PHASE_LABEL, quip } from "./quips";
 import { useForge } from "./useForge";
+import { tr } from "../i18n/lang";
 
 interface Props {
   /** The player's current deck — the one the demons are tuned against. */
@@ -87,10 +88,12 @@ export function DeckForge({ deck, onReady, onCancel }: Props) {
     >
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-center gap-4 py-6 text-center">
         <p className="rounded-full bg-logo-yellow px-3 py-0.5 text-xs font-bold tracking-wide text-navy uppercase">
-          🧪 Tryb eksperymentalny
+          🧪 {tr("Tryb eksperymentalny", "Experimental mode")}
         </p>
         <h2 id="forge-title" className="font-display text-2xl font-extrabold text-white">
-          {ready ? "Talia Idealnego Oponenta gotowa" : "Laboratorium Otchłani składa talię"}
+          {ready
+            ? tr("Talia Idealnego Oponenta gotowa", "The Ideal Opponent's deck is ready")
+            : tr("Laboratorium Otchłani składa talię", "The Abyss Laboratory is building the deck")}
         </h2>
         <VisuallyHidden>
           <p role="status">{PHASE_LABEL[phase]}</p>
@@ -179,7 +182,7 @@ export function DeckForge({ deck, onReady, onCancel }: Props) {
           </p>
           <div
             role="progressbar"
-            aria-label="Postęp składania talii"
+            aria-label={tr("Postęp składania talii", "Deck building progress")}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(fraction * 100)}
@@ -192,15 +195,15 @@ export function DeckForge({ deck, onReady, onCancel }: Props) {
           </div>
           <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
             <Stat
-              label="Symulowane pojedynki"
+              label={tr("Symulowane pojedynki", "Simulated duels")}
               value={String(result?.games ?? progress?.games ?? 0)}
             />
             <Stat
-              label="Zmiany zostawione / sprawdzone"
+              label={tr("Zmiany zostawione / sprawdzone", "Changes kept / tried")}
               value={`${progress?.kept ?? 0} / ${progress?.tried ?? 0}`}
             />
             <Stat
-              label="Demony wygrywają"
+              label={tr("Demony wygrywają", "Demons win")}
               value={pct(result && ready ? result.winRate : (progress?.best ?? 0))}
             />
           </dl>
@@ -209,11 +212,11 @@ export function DeckForge({ deck, onReady, onCancel }: Props) {
         <div className="flex flex-wrap justify-center gap-3">
           {ready && (
             <Button ref={fightRef} size="lg" onClick={() => onReady(result)}>
-              Do walki!
+              {tr("Do walki!", "To battle!")}
             </Button>
           )}
           <Button ref={cancelRef} variant="soft" onClick={onCancel}>
-            Wycofaj się
+            {tr("Wycofaj się", "Back off")}
           </Button>
         </div>
       </div>
@@ -242,13 +245,19 @@ function Ready({ result }: { result: ForgeResult }) {
       transition={{ duration: 0.4 }}
     >
       <p className="text-base">
-        W ostatniej serii symulacji ta talia pokonała Twoją w{" "}
-        <strong className="text-logo-yellow">{pct(result.winRate)}</strong> pojedynków. Pokaż, że
-        symulacje się mylą!
+        {tr(
+          "W ostatniej serii symulacji ta talia pokonała Twoją w",
+          "In the last series of simulations this deck beat yours in",
+        )}{" "}
+        <strong className="text-logo-yellow">{pct(result.winRate)}</strong>{" "}
+        {tr(
+          "pojedynków. Pokaż, że symulacje się mylą!",
+          "of duels. Show that the simulations are wrong!",
+        )}
       </p>
       <ul
         className="grid grid-cols-3 gap-2 sm:grid-cols-6"
-        aria-label="Najgroźniejsze karty w talii"
+        aria-label={tr("Najgroźniejsze karty w talii", "The most dangerous cards in the deck")}
       >
         {cards.map((id, i) => (
           <motion.li
@@ -263,8 +272,10 @@ function Ready({ result }: { result: ForgeResult }) {
         ))}
       </ul>
       <p className="text-sm text-white/80">
-        {Object.values(result.deck).reduce((a, b) => a + b, 0)} kart demonów + {energy} Pokus.
-        Zwykłe druki, jedna karta na turę — bez forów.
+        {tr(
+          `${Object.values(result.deck).reduce((a, b) => a + b, 0)} kart demonów + ${energy} Pokus. Zwykłe druki, jedna karta na turę — bez forów.`,
+          `${Object.values(result.deck).reduce((a, b) => a + b, 0)} demon cards + ${energy} Temptations. Plain prints, one card per turn — no handicaps.`,
+        )}
       </p>
     </motion.div>
   );

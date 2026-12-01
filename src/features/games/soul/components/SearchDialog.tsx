@@ -7,6 +7,7 @@ import { aiSearch } from "../engine/aiSearch";
 import type { CardInst, Game } from "../engine/state";
 import { CardMini } from "./CardMini";
 import { CardDetailDialog, CardInfoButton, HandDialog } from "./CardPreview";
+import { getLang, tr } from "../i18n/lang";
 
 interface Props {
   g: Game;
@@ -60,7 +61,7 @@ export function SearchDialog({ g, open, onAction }: Props) {
     .filter(
       (c, i, all) => all.findIndex((x) => x.cardId === c.cardId && x.finish === c.finish) === i,
     )
-    .sort((a, b) => getCard(a.cardId).name.localeCompare(getCard(b.cardId).name, "pl"));
+    .sort((a, b) => getCard(a.cardId).name.localeCompare(getCard(b.cardId).name, getLang()));
   const toggle = (uid: number) =>
     setDiscard((d) =>
       d.includes(uid) ? d.filter((x) => x !== uid) : d.length < need ? [...d, uid] : d,
@@ -80,20 +81,23 @@ export function SearchDialog({ g, open, onAction }: Props) {
       <Dialog
         open={open && !info && !handOpen}
         onClose={auto}
-        title="Ogłoszenia parafialne"
-        description={`Wybierz ${need} karty z ręki do odrzucenia i jedną postać z talii. Znaczek „i” pokazuje szczegóły karty.`}
+        title={getCard("ogloszenia").name}
+        description={tr(
+          `Wybierz ${need} karty z ręki do odrzucenia i jedną postać z talii. Znaczek „i” pokazuje szczegóły karty.`,
+          `Choose ${need} cards from your hand to discard and one character from your deck. The “i” badge shows the card's details.`,
+        )}
       >
         <div className="flex flex-col gap-4">
           <section aria-labelledby="soul-search-hand">
             <h3 id="soul-search-hand" className="font-display font-extrabold text-navy">
-              Odrzuć z ręki ({discard.length}/{need})
+              {tr("Odrzuć z ręki", "Discard from hand")} ({discard.length}/{need})
             </h3>
             <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {me.hand.map((c) => (
                 <CardPick
                   key={c.uid}
                   c={c}
-                  label="Odrzuć"
+                  label={tr("Odrzuć", "Discard")}
                   on={discard.includes(c.uid)}
                   onToggle={() => toggle(c.uid)}
                   onInfo={setInfo}
@@ -103,14 +107,14 @@ export function SearchDialog({ g, open, onAction }: Props) {
           </section>
           <section aria-labelledby="soul-search-deck">
             <h3 id="soul-search-deck" className="font-display font-extrabold text-navy">
-              Weź z talii
+              {tr("Weź z talii", "Take from the deck")}
             </h3>
             <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {chars.map((c) => (
                 <CardPick
                   key={c.uid}
                   c={c}
-                  label="Weź"
+                  label={tr("Weź", "Take")}
                   on={pick === c.uid}
                   onToggle={() => setPick(pick === c.uid ? null : c.uid)}
                   onInfo={setInfo}
@@ -123,13 +127,13 @@ export function SearchDialog({ g, open, onAction }: Props) {
             disabled={!ready}
             onClick={() => pick !== null && done({ type: "search", discard, pick })}
           >
-            Odrzuć i weź postać
+            {tr("Odrzuć i weź postać", "Discard and take the character")}
           </Button>
           <Button variant="link" onClick={() => setHandOpen(true)}>
-            Spójrz na rękę ({me.hand.length})
+            {tr("Spójrz na rękę", "Look at your hand")} ({me.hand.length})
           </Button>
           <Button variant="link" onClick={auto}>
-            Wybierz za mnie
+            {tr("Wybierz za mnie", "Choose for me")}
           </Button>
         </div>
       </Dialog>

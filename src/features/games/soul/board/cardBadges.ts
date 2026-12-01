@@ -13,6 +13,7 @@ import { getCard } from "../data/cards";
 import { cardTypeBadge } from "../data/cardType";
 import { ELEMENT_INFO, type Element } from "../data/types";
 import { FONT_DISPLAY, FONT_SANS, palette } from "./palette";
+import { tr } from "../i18n/lang";
 
 const label = (s: string, style: TextStyleOptions) =>
   new Text({ text: s, style: { fontFamily: FONT_SANS, ...style }, resolution: 2 });
@@ -90,7 +91,7 @@ export function drawWeakness(layer: Container, w: Element, dark: boolean) {
     .fill({ color: p.danger, alpha: dark ? 0.35 : 0.14 })
     .roundRect(-88, 68, 176, 28, 14)
     .stroke({ width: 2, color: p.danger, alpha: 0.8 });
-  const name = label("SŁABOŚĆ", {
+  const name = label(tr("SŁABOŚĆ", "WEAKNESS"), {
     fontFamily: FONT_DISPLAY,
     fontSize: 14,
     fontWeight: "800",

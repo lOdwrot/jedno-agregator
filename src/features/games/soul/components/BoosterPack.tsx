@@ -1,6 +1,7 @@
 import { cn } from "@/lib/cn";
 import { artSrc } from "../data/art";
 import type { PackType } from "../collection/packs";
+import { tr } from "../i18n/lang";
 
 /** Front of a sealed booster: foil, crimped edges, illustration, title and a sticker. */
 export function BoosterPack({
@@ -40,7 +41,7 @@ export function BoosterPack({
       >
         <div className="flex h-full flex-col items-center gap-1.5 rounded-sm bg-navy/85 p-2 text-center text-white">
           <p className="font-display text-[0.6rem] font-extrabold tracking-[0.2em] text-logo-yellow">
-            WALKA O DUSZĘ
+            {tr("WALKA O DUSZĘ", "BATTLE FOR THE SOUL")}
           </p>
           <div className="relative grid w-full flex-1 place-items-center overflow-hidden rounded-md bg-gradient-to-b from-logo-blue/60 to-navy-800">
             {img ? (
@@ -58,7 +59,7 @@ export function BoosterPack({
           <p className="font-display text-lg leading-none font-extrabold sm:text-xl">{pack.name}</p>
           <p className="text-[0.65rem] font-bold text-white/80">{pack.subtitle}</p>
           <p className="rounded-full bg-surface/15 px-2 py-0.5 text-[0.6rem] font-extrabold tracking-wider">
-            5 KART
+            {tr("5 KART", "5 CARDS")}
           </p>
         </div>
         <span className="soul-shine absolute inset-0" />

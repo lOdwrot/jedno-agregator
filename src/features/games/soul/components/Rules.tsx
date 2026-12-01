@@ -1,5 +1,6 @@
 import { Link } from "@/ui";
 import { ART } from "../data/art";
+import { getLang, tr } from "../i18n/lang";
 const RULES: [string, string][] = [
   [
     "Cel",
@@ -63,13 +64,76 @@ const RULES: [string, string][] = [
   ],
 ];
 
+const RULES_EN: [string, string][] = [
+  [
+    "Goal",
+    "Save 4 souls 🕊️ — for every fiend you knock out you get 1 soul (2 for legendary ones) and a card into your hand. You also win when the fiends have nobody left on the field or can't draw a card at the start of their turn.",
+  ],
+  [
+    "Start",
+    "A deck has 50 cards, including at least 5 basic characters. You draw 7 (always with a character to start) and put 4 cards aside as souls. You may shuffle your deck once and draw a new hand. Then the coin toss: heads — you go first and set up first, tails — you go second. You choose a basic character to fight — nobody can attack on the first turn of the game.",
+  ],
+  [
+    "Card types",
+    "The icon in the top-left corner of a card tells you what it is: 🌱 basic character, 🌿 stage 1 evolution, 🌳 stage 2 evolution, 🎒 item, 🤝 supporter, 🏛️ place, ✨ Grace (for the fiends 🔥 Temptation).",
+  ],
+  [
+    "Your turn",
+    "Draw a card. Then, in any order: put characters on the bench (3 places), evolve them (e.g. Altar Server → Lector → Master of Ceremonies), attach 1 Grace ✨, play any number of items, 1 supporter and a place, and retreat your active character once. Attacking ends the turn.",
+  ],
+  [
+    "Attack",
+    "An attack costs as many Graces as there are ✨ next to its name — the Graces stay on the character. A weakness doubles the damage: e.g. Pride 👑 hits lectors hard, and Service 🤝 hits the fiends of sloth.",
+  ],
+  [
+    "Zeal",
+    "Some attacks let you discard Graces from your hand — each one adds damage (e.g. Retreat Preacher: +30 per Grace). Such an attack gets extra buttons +🔥1, +🔥2… Other attacks are powerful, but afterwards the character loses its attached Graces (e.g. Pilgrim to Jasna Góra, St. Maximilian Kolbe).",
+  ],
+  [
+    "Powers",
+    "Some characters have a power. Constant powers work all the time (e.g. less damage). Active powers can be used once per turn: tap the “✦ Power” button on the character on the table (or tap the character and choose “Use power”) — e.g. the Parish Office Lady draws cards, the Religious Sister heals, the Youth Leader adds a Grace. Powers work from the bench too. You can't play any pope straight from your hand: every pope is an evolution of the Papal Candidate (it's in the starter deck) — put down the candidate, and next turn it can become e.g. St. Peter, St. Pius X or St. John Paul II. Francis, while active, takes a candidate from the discard pile into your hand once per turn. The very rare item Express Vatican Council lets you skip the candidate: discard a Grace from your hand and put the chosen pope from your hand straight onto the bench. Watch out for the guardian popes: while St. Celestine V is the active character nobody plays items, and with Bl. Pius IX — supporters.",
+  ],
+  [
+    "Drawing cards",
+    "The deck is big, so it pays to go through it fast: the Altar Servers' Meeting and the Parish Council (supporters) draw cards, the Rosary lets you look at the top of your deck — take that card, or discard it and draw the next one, the Professor Priest swaps your whole hand for 7 new cards, and the Spokesman Priest makes both players give up their hand — whoever has more souls left to win draws more. Parish Announcements: discard 2 cards from your hand and take any character you choose from your deck.",
+  ],
+  [
+    "Three stages of evolution",
+    "Some characters grow in two steps: basic → stage 1 → stage 2 (e.g. Altar Server → Lector → Master of Ceremonies). Only in boosters will you find two rare lines: Postulant → Cistercian Brother → Abbot of Oliwa and Cub Scout → Scout → Scoutmaster. The Cistercian Brother (Scriptorium) and the Scout (No One Left Behind) once per turn — from the bench too — take an item or a character from the discard pile into your hand. The Abbot of Oliwa protects your bench from damage, and the Scoutmaster adds a Grace from the discard pile. The rare item Road to Damascus lets you put a stage 2 evolution straight onto a basic character — skipping stage 1.",
+  ],
+  [
+    "Empty deck",
+    "Discarded cards never go back into the deck by themselves — you only get them back with cards: the Parish Register takes a character from the discard pile into your hand, and the Return of the Prodigal Son shuffles 5 cards back into the deck (the fiends have their counterparts: Brooding and Old Habits). If you must draw a card at the start of your turn and your deck is empty — you lose. Be careful with drawing near the end of a long battle (the deck on the board shows its card count).",
+  ],
+  [
+    "Statuses",
+    "💤 Asleep — can't attack, wakes up after a coin flip. ✋ Stopped — loses its next attack turn. 🌫️ Doubt — 10 damage after every turn. Retreating and evolving remove statuses.",
+  ],
+  [
+    "Fiends' tricks",
+    "Careful: the Toxic Boss drags a character from your bench to the front line, the Neighbour's Renovation takes a Grace from any of your characters after a coin flip, the Silent Treatment can stop it, and Insecurities take your hand away. Keep a character ready to fight on the bench and don't put all your Graces on one card.",
+  ],
+  [
+    "Difficulty levels",
+    "The Couch Imps are easy, the Gossiping Fiends medium (their first fiend starts with 1 Temptation), the Legion of Pride hard, the Dragon Hosts very hard (their first fiend starts with 2 Temptations), and the Abyss of the Fallen extreme: Lucifer, Abaddon and Acedia, 2 Temptations on the first fiend from the start and an extra card every turn. On the other hand, their deck runs out faster… The Abyss and the Throne of the Beast also have items that recover Temptations from the discard pile: Reheated Sin (attaches 1 Temptation to a fiend) and Relapse into an Old Habit (2 Temptations into the hand). Above them there's only the Throne of the Beast — the “undefeated” level: Babylon the Great (+20 to attacks, −20 damage taken) and the supporter Golden Cup (3 Temptations at once). The Beast from the Sea and Legion (+20 to the fiends' attacks) — the strongest cards in the game — grow in three stages: Wave from the Abyss → The Little Horn → Beast and Just This Once → Chains of Addiction → Legion. The False Prophet, the Rider on the Red Horse (adds a Temptation from the deck every turn), the Spirit of This World (while it is in play — even on the bench — fiends have no weakness) and Belphegor don't come into play right away: they are evolutions of the Wolf in Sheep's Clothing, the Spark of Discord, the Herd Instinct and the Fiend of Comfort — beat the base form before it grows; all cards stained glass (+20 endurance, +10 damage), 3 Temptations on the first fiend, an extra card every turn and an infernal board. Beat the Spirit of This World first — then weaknesses come back. Almost nobody has beaten it.",
+  ],
+  [
+    "Collection",
+    "Every battle gives you talents (more for a win and for souls saved) and the right to 1 booster. Rarity: ● common, ◆ uncommon, ★ rare, 👑 legendary. The same card can come gilded ✦ or stained-glass ❖ — it is stronger then. The legendary Cathedral Treasury (1000 talents) always has a rare and a legendary card. Challenging the toughest opponents costs an entry fee (very hard 30, extreme 50, undefeated 100 talents), but beating them also gives a free booster, opened right after the battle — its edition is drawn from that opponent's odds table. You can also practise against each of them for free (“Practise”) — no fee, but also no talents, booster or record.",
+  ],
+  [
+    "Deck",
+    "In the Deck tab you build 50 cards: at most 3 copies of the same card, Graces without limit. Spare cards can be given to the collection plate for talents.",
+  ],
+];
+
 /** Short rules (inspired by trading card games) and credits of the illustrations. */
 export function Rules() {
   const credits = Object.entries(ART);
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <dl className="grid gap-3">
-        {RULES.map(([t, d]) => (
+        {(getLang() === "en" ? RULES_EN : RULES).map(([t, d]) => (
           <div key={t} className="rounded-card bg-surface p-4 shadow-card">
             <dt className="font-display font-extrabold text-navy">{t}</dt>
             <dd className="mt-1 text-ink">{d}</dd>
@@ -79,12 +143,13 @@ export function Rules() {
       {credits.length > 0 && (
         <section aria-labelledby="soul-credits" className="rounded-card bg-surface p-4 shadow-card">
           <h3 id="soul-credits" className="font-display font-extrabold text-navy">
-            Źródła ilustracji
+            {tr("Źródła ilustracji", "Illustration sources")}
           </h3>
           <p className="mt-1 text-sm text-ink-muted">
-            Obrazy i zdjęcia pochodzą z Wikimedia Commons (domena publiczna lub wolne licencje).
-            Zostały przycięte i zmniejszone. Pozostałe ilustracje kart zostały narysowane specjalnie
-            dla tej gry.
+            {tr(
+              "Obrazy i zdjęcia pochodzą z Wikimedia Commons (domena publiczna lub wolne licencje). Zostały przycięte i zmniejszone. Pozostałe ilustracje kart zostały narysowane specjalnie dla tej gry.",
+              "Paintings and photos come from Wikimedia Commons (public domain or free licences). They have been cropped and resized. The other card illustrations were drawn especially for this game.",
+            )}
           </p>
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {credits.map(([key, c]) => (

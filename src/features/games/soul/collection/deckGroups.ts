@@ -1,6 +1,7 @@
-import { getCard } from "../data/cards";
+import { baseCard, getCard } from "../data/cards";
 import type { CardDef } from "../data/types";
 import { parseKey, type CardKey } from "./profile";
+import { bi } from "../i18n/lang";
 
 export type DeckGroupId = "popes" | "characters" | "supporters" | "items" | "places";
 
@@ -11,18 +12,24 @@ export interface DeckGroup {
   stacks: CardKey[][];
 }
 
-const LABELS: Record<DeckGroupId, string> = {
-  popes: "Papieże",
-  characters: "Postacie",
-  supporters: "Pomocnicy",
-  items: "Przedmioty",
-  places: "Miejsca",
-};
+const LABELS: Record<DeckGroupId, string> = bi(
+  {},
+  {
+    popes: ["Papieże", "Popes"],
+    characters: ["Postacie", "Characters"],
+    supporters: ["Pomocnicy", "Supporters"],
+    items: ["Przedmioty", "Items"],
+    places: ["Miejsca", "Places"],
+  },
+);
 const GROUP_ORDER: DeckGroupId[] = ["popes", "characters", "supporters", "items", "places"];
 const RANK = { common: 0, uncommon: 1, rare: 2, legendary: 3 } as const;
 const FINISH_RANK = { plain: 0, gilded: 1, stained: 2 } as const;
 
-export const isPope = (c: CardDef) => c.kind === "character" && /papież/i.test(c.subtitle ?? "");
+export const isPope = (c: CardDef) => {
+  const base = baseCard(c.id);
+  return base.kind === "character" && /papież/i.test(base.subtitle ?? "");
+};
 
 function groupOf(c: CardDef): DeckGroupId | null {
   switch (c.kind) {

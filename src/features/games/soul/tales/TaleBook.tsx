@@ -11,6 +11,7 @@ import { TaleResult } from "./TaleResult";
 import { useTaleSound } from "./useTaleSound";
 import "./tales.css";
 import "./book.css";
+import { tr } from "../i18n/lang";
 
 type Step =
   | { k: "cover" }
@@ -49,7 +50,7 @@ export default function TaleBook({ cardId, onWin, replay = false, onClose }: Pro
     <Dialog
       open
       onClose={onClose}
-      title="Opowieści o świętych"
+      title={tr("Opowieści o świętych", "Tales of the Saints")}
       size="lg"
       panelClassName="tale-book"
     >
@@ -62,7 +63,7 @@ export default function TaleBook({ cardId, onWin, replay = false, onClose }: Pro
                 <div className="flex gap-1">
                   <IconButton
                     variant="soft"
-                    label="Muzyka w tle"
+                    label={tr("Muzyka w tle", "Background music")}
                     aria-pressed={sound.prefs.music}
                     onClick={() => sound.toggle("music")}
                   >
@@ -72,7 +73,7 @@ export default function TaleBook({ cardId, onWin, replay = false, onClose }: Pro
                   </IconButton>
                   <IconButton
                     variant="soft"
-                    label="Odgłosy opowieści"
+                    label={tr("Odgłosy opowieści", "Tale sounds")}
                     aria-pressed={sound.prefs.sfx}
                     onClick={() => sound.toggle("sfx")}
                   >
@@ -105,7 +106,7 @@ export default function TaleBook({ cardId, onWin, replay = false, onClose }: Pro
             </div>
             {step.k === "cover" ? (
               <Button variant="ghost" className="self-center" onClick={onClose}>
-                Później
+                {tr("Później", "Later")}
               </Button>
             ) : (
               <div className="flex items-center justify-between gap-2">
@@ -114,11 +115,11 @@ export default function TaleBook({ cardId, onWin, replay = false, onClose }: Pro
                   disabled={step.i === 0}
                   onClick={() => setStep({ k: "page", i: step.i - 1 })}
                 >
-                  ← Wstecz
+                  ← {tr("Wstecz", "Back")}
                 </Button>
                 <p className="flex items-center gap-1.5" aria-live="polite">
                   <span className="sr-only">
-                    Strona {step.i + 1} z {pages}
+                    {tr(`Strona ${step.i + 1} z ${pages}`, `Page ${step.i + 1} of ${pages}`)}
                   </span>
                   {tale.pages.map((_, i) => (
                     <span
@@ -140,7 +141,9 @@ export default function TaleBook({ cardId, onWin, replay = false, onClose }: Pro
                     )
                   }
                 >
-                  {step.i + 1 < pages ? "Dalej →" : "Do quizu ✍️"}
+                  {step.i + 1 < pages
+                    ? tr("Dalej →", "Next →")
+                    : tr("Do quizu ✍️", "To the quiz ✍️")}
                 </Button>
               </div>
             )}

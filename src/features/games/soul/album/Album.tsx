@@ -9,13 +9,17 @@ import type { Profile } from "../collection/profile";
 import { CardMini } from "../components/CardMini";
 import { AlbumCardDialog } from "./AlbumCardDialog";
 import { activeSleeve } from "../sleeves/shop";
+import { bi, tr } from "../i18n/lang";
 
 type Filter = "all" | "owned" | "missing" | "prestige";
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "Wszystkie" },
-  { value: "owned", label: "Zdobyte" },
-  { value: "missing", label: "Brakujące" },
-  { value: "prestige", label: "✦ Złocone i ❖ witrażowe" },
+  bi({ value: "all" as const }, { label: ["Wszystkie", "All"] }),
+  bi({ value: "owned" as const }, { label: ["Zdobyte", "Owned"] }),
+  bi({ value: "missing" as const }, { label: ["Brakujące", "Missing"] }),
+  bi(
+    { value: "prestige" as const },
+    { label: ["✦ Złocone i ❖ witrażowe", "✦ Gilded and ❖ stained-glass"] },
+  ),
 ];
 const keep: Record<Filter, (e: AlbumEntry) => boolean> = {
   all: () => true,
@@ -42,7 +46,9 @@ function Slot({ entry, onOpen }: { entry: AlbumEntry; onOpen: () => void }) {
         >
           {no}
         </span>
-        <span className="sr-only">Nr {no} — tej karty jeszcze nie masz</span>
+        <span className="sr-only">
+          {tr(`Nr ${no} — tej karty jeszcze nie masz`, `No. ${no} — you don't have this card yet`)}
+        </span>
       </div>
     );
   const c = getCard(entry.cardId);
@@ -51,7 +57,10 @@ function Slot({ entry, onOpen }: { entry: AlbumEntry; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Nr ${no}: ${c.name} — ${entry.finishes.map((f) => FINISH_LABEL[f]).join(", ")}, ${entry.total} szt. Obejrzyj z bliska.`}
+      aria-label={tr(
+        `Nr ${no}: ${c.name} — ${entry.finishes.map((f) => FINISH_LABEL[f]).join(", ")}, ${entry.total} szt. Obejrzyj z bliska.`,
+        `No. ${no}: ${c.name} — ${entry.finishes.map((f) => FINISH_LABEL[f]).join(", ")}, ${entry.total} pcs. Take a closer look.`,
+      )}
       className="group relative block aspect-[5/7] w-full rounded-card"
     >
       {under.map((f, i) => (
@@ -99,18 +108,22 @@ export function Album({ profile }: { profile: Profile }) {
         className="flex max-w-3xl flex-col gap-3 rounded-card bg-surface p-5 shadow-card"
       >
         <h3 id="soul-album" className="font-display text-lg font-extrabold text-navy">
-          Album kart
+          {tr("Album kart", "Card album")}
         </h3>
         <p className="flex flex-wrap gap-x-5 gap-y-1 rounded-lg bg-navy px-4 py-3 text-sm font-bold text-white">
           <span>
-            📇 Zebrane: {t.owned} / {t.total}
+            📇 {tr("Zebrane", "Collected")}: {t.owned} / {t.total}
           </span>
-          <span>✦ Złocone: {t.gilded}</span>
-          <span>❖ Witrażowe: {t.stained}</span>
+          <span>
+            ✦ {tr("Złocone", "Gilded")}: {t.gilded}
+          </span>
+          <span>
+            ❖ {tr("Witrażowe", "Stained-glass")}: {t.stained}
+          </span>
         </p>
         <div
           role="progressbar"
-          aria-label="Postęp kolekcji"
+          aria-label={tr("Postęp kolekcji", "Collection progress")}
           aria-valuemin={0}
           aria-valuemax={t.total}
           aria-valuenow={t.owned}
@@ -123,13 +136,14 @@ export function Album({ profile }: { profile: Profile }) {
           />
         </div>
         <p className="text-sm text-ink-muted">
-          Każda karta ma swój numer. Gdy masz kilka wersji tej samej karty, na wierzchu leży
-          najrzadsza (witrażowa, potem złocona), a pozostałe wystają spod spodu. Dotknij karty, aby
-          wziąć ją do ręki i obejrzeć pod różnymi kątami.
+          {tr(
+            "Każda karta ma swój numer. Gdy masz kilka wersji tej samej karty, na wierzchu leży najrzadsza (witrażowa, potem złocona), a pozostałe wystają spod spodu. Dotknij karty, aby wziąć ją do ręki i obejrzeć pod różnymi kątami.",
+            "Every card has its number. When you have several prints of the same card, the rarest one lies on top (stained-glass, then gilded) and the others peek out underneath. Tap a card to pick it up and look at it from every angle.",
+          )}
         </p>
       </section>
       <ChipGroup
-        label="Pokaż karty"
+        label={tr("Pokaż karty", "Show cards")}
         value={filter}
         onChange={(v) => setFilter((v as Filter | null) ?? "all")}
         options={FILTERS}
@@ -143,7 +157,9 @@ export function Album({ profile }: { profile: Profile }) {
           ))}
         </ul>
       ) : (
-        <p className="text-ink-muted">Nie ma tu jeszcze żadnej karty.</p>
+        <p className="text-ink-muted">
+          {tr("Nie ma tu jeszcze żadnej karty.", "No cards here yet.")}
+        </p>
       )}
       <AlbumCardDialog
         entries={owned}

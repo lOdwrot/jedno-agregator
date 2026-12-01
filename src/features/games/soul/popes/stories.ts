@@ -1,3 +1,6 @@
+import { getLang } from "../i18n/lang";
+import { POPE_STORIES_EN } from "../i18n/popeStoriesEn";
+
 /**
  * "Poznaj historię" — short, encouraging stories of the popes in the card game (the "i" button on
  * every pope card). Plain facts written for teenagers; quotes only where the source is well known.
@@ -578,4 +581,21 @@ export const POPE_STORIES: PopeStory[] = [
 
 const BY_ID = new Map(POPE_STORIES.map((s) => [s.id, s]));
 
-export const popeStory = (cardId: string): PopeStory | undefined => BY_ID.get(cardId);
+/** The story in the current language (English texts from `i18n/popeStoriesEn.ts`). */
+export const popeStory = (cardId: string): PopeStory | undefined => {
+  const s = BY_ID.get(cardId);
+  const en = s && getLang() === "en" ? POPE_STORIES_EN[cardId] : undefined;
+  if (!s || !en) return s;
+  return {
+    ...s,
+    reign: en.reign,
+    born: en.born,
+    hook: en.hook,
+    facts: s.facts.map((f, i) => {
+      const e = en.facts[i];
+      return e ? { ...f, title: e[0], text: e[1] } : f;
+    }),
+    quote: s.quote && en.quote ? { text: en.quote[0], source: en.quote[1] } : s.quote,
+    today: en.today,
+  };
+};

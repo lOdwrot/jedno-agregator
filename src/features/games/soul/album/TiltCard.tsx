@@ -17,6 +17,7 @@ import { PopeInfoButton } from "../popes/PopeInfoButton";
 import { drawParticles } from "./drawParticles";
 import { EMISSION, emit, stepParticles, type Particle } from "./glassParticles";
 import { atRest, clampTilt, clampTurn, flip, release, rest, settle, type Spin } from "./spring";
+import { tr } from "../i18n/lang";
 
 /** Perspective of the stage (px) — the particles are projected with the same one. */
 const PERSPECTIVE = 900;
@@ -283,11 +284,13 @@ export function TiltCard({
         ref={stageRef}
         role="slider"
         tabIndex={0}
-        aria-label={`Obróć kartę: ${name}`}
+        aria-label={`${tr("Obróć kartę", "Turn the card")}: ${name}`}
         aria-valuemin={0}
         aria-valuemax={180}
         aria-valuenow={side === "front" ? 0 : 180}
-        aria-valuetext={side === "front" ? "przód karty" : "tył karty"}
+        aria-valuetext={
+          side === "front" ? tr("przód karty", "card front") : tr("tył karty", "card back")
+        }
         aria-orientation="horizontal"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

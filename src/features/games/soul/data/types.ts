@@ -1,3 +1,5 @@
+import { tr } from "../i18n/lang";
+
 /** Card definitions of "Walka o duszę" — a single-player trading-card duel (parish vs. demons). */
 
 export type Side = "parish" | "demons";
@@ -201,10 +203,18 @@ export interface EnergyDef extends BaseDef {
 export type CardDef = CharacterDef | SupportDef | EnergyDef;
 
 export const RARITY_LABEL: Record<Rarity, string> = {
-  common: "pospolita",
-  uncommon: "niepospolita",
-  rare: "rzadka",
-  legendary: "legendarna",
+  get common() {
+    return tr("pospolita", "common");
+  },
+  get uncommon() {
+    return tr("niepospolita", "uncommon");
+  },
+  get rare() {
+    return tr("rzadka", "rare");
+  },
+  get legendary() {
+    return tr("legendarna", "legendary");
+  },
 };
 export const RARITY_SYMBOL: Record<Rarity, string> = {
   common: "●",
@@ -213,9 +223,15 @@ export const RARITY_SYMBOL: Record<Rarity, string> = {
   legendary: "👑",
 };
 export const FINISH_LABEL: Record<Finish, string> = {
-  plain: "zwykła",
-  gilded: "złocona",
-  stained: "witrażowa",
+  get plain() {
+    return tr("zwykła", "plain");
+  },
+  get gilded() {
+    return tr("złocona", "gilded");
+  },
+  get stained() {
+    return tr("witrażowa", "stained-glass");
+  },
 };
 /** Gameplay bonus of rarer prints. */
 export const FINISH_BONUS: Record<Finish, { hp: number; damage: number }> = {
@@ -224,34 +240,76 @@ export const FINISH_BONUS: Record<Finish, { hp: number; damage: number }> = {
   stained: { hp: 20, damage: 10 },
 };
 
-export const ELEMENT_INFO: Record<Element, { label: string; emoji: string }> = {
-  modlitwa: { label: "Modlitwa", emoji: "🙏" },
-  slowo: { label: "Słowo", emoji: "📖" },
-  sluzba: { label: "Służba", emoji: "🤝" },
-  pycha: { label: "Pycha", emoji: "👑" },
-  gniew: { label: "Gniew", emoji: "💢" },
-  lenistwo: { label: "Lenistwo", emoji: "💤" },
-};
+const info = <T extends string>(defs: Record<T, readonly [string, string, string]>) =>
+  Object.fromEntries(
+    Object.entries<readonly [string, string, string]>(defs).map(([k, [emoji, pl, en]]) => [
+      k,
+      {
+        emoji,
+        get label() {
+          return tr(pl, en);
+        },
+      },
+    ]),
+  ) as Record<T, { label: string; emoji: string }>;
+
+export const ELEMENT_INFO: Record<Element, { label: string; emoji: string }> = info<Element>({
+  modlitwa: ["🙏", "Modlitwa", "Prayer"],
+  slowo: ["📖", "Słowo", "Word"],
+  sluzba: ["🤝", "Służba", "Service"],
+  pycha: ["👑", "Pycha", "Pride"],
+  gniew: ["💢", "Gniew", "Wrath"],
+  lenistwo: ["💤", "Lenistwo", "Sloth"],
+});
+
+const status = (emoji: string, label: [string, string], text: [string, string]) => ({
+  emoji,
+  get label() {
+    return tr(...label);
+  },
+  get text() {
+    return tr(...text);
+  },
+});
 
 export const STATUS_INFO: Record<Status, { label: string; emoji: string; text: string }> = {
-  asleep: {
-    label: "Uśpiony",
-    emoji: "💤",
-    text: "Nie atakuje i nie wycofuje się. Po każdej turze rzut monetą: orzeł — budzi się.",
-  },
-  paralyzed: {
-    label: "Zatrzymany",
-    emoji: "✋",
-    text: "Nie atakuje i nie wycofuje się w swojej najbliższej turze.",
-  },
-  poisoned: {
-    label: "Zwątpienie",
-    emoji: "🌫️",
-    text: "Traci 10 wytrwałości po każdej turze, dopóki nie zostanie uleczony.",
-  },
+  asleep: status(
+    "💤",
+    ["Uśpiony", "Asleep"],
+    [
+      "Nie atakuje i nie wycofuje się. Po każdej turze rzut monetą: orzeł — budzi się.",
+      "Can't attack or retreat. After every turn a coin is flipped: heads — it wakes up.",
+    ],
+  ),
+  paralyzed: status(
+    "✋",
+    ["Zatrzymany", "Stopped"],
+    [
+      "Nie atakuje i nie wycofuje się w swojej najbliższej turze.",
+      "Can't attack or retreat during its next turn.",
+    ],
+  ),
+  poisoned: status(
+    "🌫️",
+    ["Zwątpienie", "Doubt"],
+    [
+      "Traci 10 wytrwałości po każdej turze, dopóki nie zostanie uleczony.",
+      "Loses 10 endurance after every turn until it is healed.",
+    ],
+  ),
 };
 
 export const ENERGY_LABEL: Record<Side, { name: string; emoji: string }> = {
-  parish: { name: "Łaska", emoji: "✨" },
-  demons: { name: "Pokusa", emoji: "🔥" },
+  parish: {
+    emoji: "✨",
+    get name() {
+      return tr("Łaska", "Grace");
+    },
+  },
+  demons: {
+    emoji: "🔥",
+    get name() {
+      return tr("Pokusa", "Temptation");
+    },
+  },
 };

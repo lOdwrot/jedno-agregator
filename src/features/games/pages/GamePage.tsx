@@ -9,6 +9,8 @@ import { GameCard } from "../components/GameCard";
 import { HowToPlay } from "../components/HowToPlay";
 import { SoundToggle } from "../components/SoundToggle";
 import { VerseCard } from "../components/VerseCard";
+import { useLang } from "../soul/i18n/lang";
+import { SOUL_PAGE_EN } from "../soul/i18n/pageEn";
 
 const GAME_COMPONENTS: Record<GameSlug, ComponentType> = {
   "dawid-i-goliat": lazy(() =>
@@ -35,8 +37,11 @@ const SOUND_GAMES = new Set<GameSlug>([
 
 export function GamePage() {
   const { slug } = useParams();
-  const game = findGame(slug);
-  usePageTitle(game ? `${game.title} ${game.accent} — gra` : undefined);
+  const found = findGame(slug);
+  // "Walka o duszę" has its own language switch: its header and texts follow it
+  const en = useLang() === "en" && found?.slug === "walka-o-dusze";
+  const game = found && en ? { ...found, ...SOUL_PAGE_EN } : found;
+  usePageTitle(game ? `${game.title} ${game.accent} — ${en ? "game" : "gra"}` : undefined);
   useMetaDescription(game?.tagline);
   if (!game) return <NotFoundPage />;
   const Game = GAME_COMPONENTS[game.slug];
@@ -53,7 +58,7 @@ export function GamePage() {
         accent={game.accent}
         description={game.tagline}
         className="pt-2 sm:pt-4"
-        actions={SOUND_GAMES.has(game.slug) ? <SoundToggle /> : undefined}
+        actions={SOUND_GAMES.has(game.slug) ? <SoundToggle en={en} /> : undefined}
       />
 
       <Suspense
@@ -67,8 +72,8 @@ export function GamePage() {
       </Suspense>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,22rem)_1fr]">
-        <HowToPlay game={game} />
-        <VerseCard game={game} />
+        <HowToPlay game={game} en={en} />
+        <VerseCard game={game} en={en} />
       </div>
 
       <section aria-labelledby="more-games" className="mt-12">

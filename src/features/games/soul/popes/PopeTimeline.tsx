@@ -2,6 +2,7 @@ import { cn } from "@/lib/cn";
 import { getCard } from "../data/cards";
 import { CardArt } from "../components/CardArt";
 import { POPE_STORIES } from "./stories";
+import { tr } from "../i18n/lang";
 
 /**
  * 2000 years on one string of beads: a round portrait for every pope in the game, from St Peter
@@ -17,7 +18,10 @@ export function PopeTimeline({
   onSelect: (id: string) => void;
 }) {
   return (
-    <nav aria-label="Inni papieże w grze" className="-mx-1 overflow-x-auto pb-2">
+    <nav
+      aria-label={tr("Inni papieże w grze", "Other popes in the game")}
+      className="-mx-1 overflow-x-auto pb-2"
+    >
       <ol className="relative flex min-w-max items-start gap-1 px-1 pt-2 sm:justify-center">
         <span
           aria-hidden="true"
@@ -32,7 +36,10 @@ export function PopeTimeline({
                 type="button"
                 onClick={() => onSelect(s.id)}
                 aria-current={on ? "true" : undefined}
-                aria-label={`${name}, od ${s.year} r.${read.includes(s.id) ? " (przeczytane)" : ""}`}
+                aria-label={tr(
+                  `${name}, od ${s.year} r.${read.includes(s.id) ? " (przeczytane)" : ""}`,
+                  `${name}, from ${s.year}${read.includes(s.id) ? " (read)" : ""}`,
+                )}
                 className={cn(
                   "relative grid size-12 place-items-center overflow-hidden rounded-full bg-navy-600 shadow-card ring-3 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy motion-safe:hover:scale-110",
                   on ? "scale-110 ring-logo-yellow" : "ring-surface",

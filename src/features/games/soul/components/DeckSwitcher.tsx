@@ -6,6 +6,7 @@ import { activeDeckIndex, deckSlots, shownName, slotSize, switchDeck } from "../
 import type { Profile } from "../collection/profile";
 import { activeSleeve } from "../sleeves/shop";
 import { DeckListDialog } from "./DeckListDialog";
+import { tr } from "../i18n/lang";
 
 /**
  * Pick the active deck (remembered in the saved profile, so it survives a reload). Each chip
@@ -35,9 +36,12 @@ export function DeckSwitcher({
           </span>
         </>
       ),
-      ariaLabel: `${name}, ${size} z ${DECK_SIZE} kart`,
+      ariaLabel: tr(
+        `${name}, ${size} z ${DECK_SIZE} kart`,
+        `${name}, ${size} of ${DECK_SIZE} cards`,
+      ),
       action: {
-        label: `Informacje o talii: ${name}`,
+        label: tr(`Informacje o talii: ${name}`, `Deck info: ${name}`),
         icon: <Icon name="info" size={20} />,
         onClick: () => setShown(i),
       },
@@ -45,9 +49,9 @@ export function DeckSwitcher({
   });
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <p className="text-sm font-bold text-navy">Aktywna talia</p>
+      <p className="text-sm font-bold text-navy">{tr("Aktywna talia", "Active deck")}</p>
       <ChipGroup
-        label="Aktywna talia"
+        label={tr("Aktywna talia", "Active deck")}
         options={options}
         value={String(activeDeckIndex(profile))}
         onChange={(v) => v !== null && update((p) => switchDeck(p, Number(v)))}

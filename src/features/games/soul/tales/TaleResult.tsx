@@ -2,6 +2,7 @@ import { Button } from "@/ui";
 import { getCard } from "../data/cards";
 import type { QuizQuestion } from "./stories";
 import { TaleCardWon } from "./TaleCardWon";
+import { tr } from "../i18n/lang";
 
 /**
  * Quiz result. All right + `reward`: "Zdobyto kartę!" with a big close-up of the saint's card.
@@ -37,14 +38,22 @@ export function TaleResult({
           🌟
         </span>
         <p className="font-serif text-3xl text-sepia" aria-live="polite">
-          Brawo! Wszystkie odpowiedzi dobre ({total} / {total})
+          {tr("Brawo! Wszystkie odpowiedzi dobre", "Well done! All answers right")} ({total} /{" "}
+          {total})
         </p>
         <p className="max-w-prose text-lg text-sepia">
-          Pięknie pamiętasz tę opowieść. Kartę <strong>{getCard(cardId).name}</strong> masz już w
-          swojej kolekcji — każdą kartę z opowieści można zdobyć tylko raz.
+          {tr(
+            "Pięknie pamiętasz tę opowieść. Kartę",
+            "You remember this tale beautifully. The card",
+          )}{" "}
+          <strong>{getCard(cardId).name}</strong>{" "}
+          {tr(
+            "masz już w swojej kolekcji — każdą kartę z opowieści można zdobyć tylko raz.",
+            "is already in your collection — every card from a tale can be won only once.",
+          )}
         </p>
         <Button size="lg" onClick={onClose}>
-          Zamknij księgę
+          {tr("Zamknij księgę", "Close the book")}
         </Button>
       </div>
     );
@@ -55,14 +64,17 @@ export function TaleResult({
         😔
       </span>
       <div aria-live="polite">
-        <p className="font-serif text-4xl text-sepia italic">Niestety…</p>
+        <p className="font-serif text-4xl text-sepia italic">{tr("Niestety…", "Oh dear…")}</p>
         <p className="mt-1 text-lg font-bold text-sepia">
           {wrong.length === 1
-            ? "Jedna odpowiedź jest błędna."
-            : `Błędne odpowiedzi: ${wrong.length} z ${total}.`}
+            ? tr("Jedna odpowiedź jest błędna.", "One answer is wrong.")
+            : tr(
+                `Błędne odpowiedzi: ${wrong.length} z ${total}.`,
+                `Wrong answers: ${wrong.length} of ${total}.`,
+              )}
         </p>
         <p className="text-sepia-muted">
-          Poprawne: {total - wrong.length} / {total}
+          {tr("Poprawne", "Correct")}: {total - wrong.length} / {total}
         </p>
       </div>
       <ul className="flex w-full max-w-prose flex-col gap-2 text-left">
@@ -72,7 +84,7 @@ export function TaleResult({
             className="rounded-card border-2 border-parchment-edge/50 bg-parchment-light/70 px-4 py-3 text-sepia"
           >
             <span className="block text-sm font-bold tracking-wide text-sepia-muted uppercase">
-              ✗ Pytanie {i + 1}
+              ✗ {tr("Pytanie", "Question")} {i + 1}
             </span>
             {quiz[i]!.q}
           </li>
@@ -80,19 +92,22 @@ export function TaleResult({
       </ul>
       <p className="max-w-prose text-lg text-sepia">
         {reward
-          ? "Spróbuj jeszcze raz! Karta świętego czeka na tego, kto odpowie dobrze na wszystkie pytania."
-          : "Spróbuj jeszcze raz — na pewno się uda!"}
+          ? tr(
+              "Spróbuj jeszcze raz! Karta świętego czeka na tego, kto odpowie dobrze na wszystkie pytania.",
+              "Try again! The saint's card awaits whoever answers all the questions correctly.",
+            )
+          : tr("Spróbuj jeszcze raz — na pewno się uda!", "Try again — you'll surely make it!")}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button size="lg" onClick={onRetry}>
-          Spróbuj jeszcze raz
+          {tr("Spróbuj jeszcze raz", "Try again")}
         </Button>
         <Button size="lg" variant="outline" onClick={onReread}>
-          Przeczytaj opowieść ponownie
+          {tr("Przeczytaj opowieść ponownie", "Read the tale again")}
         </Button>
       </div>
       <Button variant="ghost" onClick={onClose}>
-        Później
+        {tr("Później", "Later")}
       </Button>
     </div>
   );

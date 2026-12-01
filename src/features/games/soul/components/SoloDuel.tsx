@@ -9,6 +9,7 @@ import { BoosterOpening } from "./BoosterOpening";
 import { DuelResult } from "./DuelResult";
 import { DuelView } from "./DuelView";
 import { LazyTaleBook } from "../tales/LazyTaleBook";
+import { tr } from "../i18n/lang";
 
 /** What a finished duel brought: talents and, for a victory over a harder opponent, a booster. */
 export interface DuelOutcome {
@@ -94,12 +95,21 @@ export function SoloDuel({
     <DuelView
       initial={initial}
       sleeves={{ me: sleeve }}
-      opponent={training ? { ...opponent, name: `${opponent.name} (trening)` } : opponent}
+      opponent={
+        training
+          ? { ...opponent, name: `${opponent.name} (${tr("trening", "practice")})` }
+          : opponent
+      }
       onOver={onOver}
       onSighting={sight}
       recognized={(id) => (before?.[id] ?? 0) >= RECOGNIZE_AT}
       exitLabel={
-        training ? "Zakończ trening" : "Poddaj się i wyjdź (bez nagrody, tracisz punkty rangi)"
+        training
+          ? tr("Zakończ trening", "End the practice")
+          : tr(
+              "Poddaj się i wyjdź (bez nagrody, tracisz punkty rangi)",
+              "Give up and leave (no reward, you lose rank points)",
+            )
       }
       onExit={() => {
         if (!over && !training) onForfeit();

@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { tr } from "../i18n/lang";
 
 /**
  * "Cut it open" hint over the sealed booster: a dashed cut line across the top with a finger
@@ -15,7 +16,10 @@ export function TearHint({ tearY, reduce }: { tearY: number; reduce: boolean }) 
       transition={{ duration: 0.3, delay: reduce ? 0 : 0.5 }}
     >
       <p className="absolute bottom-full left-1/2 mb-6 w-72 -translate-x-1/2 text-center font-display text-lg leading-tight font-extrabold text-white drop-shadow">
-        Przeciągnij palcem po górze boostera, aby go rozerwać
+        {tr(
+          "Przeciągnij palcem po górze boostera, aby go rozerwać",
+          "Swipe your finger across the top of the booster to tear it open",
+        )}
       </p>
       <div className="absolute inset-x-[-6%]" style={{ top: `${tearY}%` }}>
         <motion.span

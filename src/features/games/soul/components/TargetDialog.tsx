@@ -6,6 +6,7 @@ import type { CardInst, Game } from "../engine/state";
 import { dropChoices } from "../board/dropChoices";
 import { CardMini } from "./CardMini";
 import { CardDetailDialog, CardInfoButton } from "./CardPreview";
+import { tr } from "../i18n/lang";
 
 interface Props {
   g: Game;
@@ -22,14 +23,17 @@ export function TargetDialog({ g, uid, onAction, onClose, allowed = () => true }
   const [info, setInfo] = useState<CardInst | null>(null);
   const card = uid === null ? undefined : g.players.me.hand.find((c) => c.uid === uid);
   const choices = card ? dropChoices(g, card) : [];
-  const name = card ? getCard(card.cardId).name : "Karta";
+  const name = card ? getCard(card.cardId).name : tr("Karta", "Card");
   return (
     <>
       <Dialog
         open={!!card && choices.length > 0 && !info}
         onClose={onClose}
         title={name}
-        description="Na którą kartę zagrać? Dotknij jej. Znaczek „i” pokazuje szczegóły karty."
+        description={tr(
+          "Na którą kartę zagrać? Dotknij jej. Znaczek „i” pokazuje szczegóły karty.",
+          "Which card to play it on? Tap it. The “i” badge shows the card's details.",
+        )}
       >
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {choices.map((o, i) => {
@@ -39,7 +43,10 @@ export function TargetDialog({ g, uid, onAction, onClose, allowed = () => true }
                 <button
                   type="button"
                   disabled={!ok}
-                  aria-label={`Zagraj ${name} na: ${getCard(o.card.cardId).name} (${o.note})`}
+                  aria-label={tr(
+                    `Zagraj ${name} na: ${getCard(o.card.cardId).name} (${o.note})`,
+                    `Play ${name} on: ${getCard(o.card.cardId).name} (${o.note})`,
+                  )}
                   onClick={() => (onClose(), onAction(o.action))}
                   className="block aspect-[5/7] w-full rounded-card transition-transform hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-logo-yellow disabled:opacity-40 disabled:hover:scale-100"
                 >

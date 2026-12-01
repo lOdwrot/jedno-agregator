@@ -14,6 +14,7 @@ import { playSignature } from "./signatures";
 import { powerSound } from "../audio/signatures";
 import { palette } from "./palette";
 import { ease } from "./tween";
+import { tr } from "../i18n/lang";
 
 const ELEMENT_SPARK: Record<string, string> = {
   modlitwa: "logo-blue",
@@ -43,8 +44,12 @@ export async function playFrame(r: BoardRenderer, f: Frame, prev: Game) {
       await fx.banner(
         a.mid,
         r.w,
-        ev.pid === "me" ? "Twoja tura" : state.pvp ? "Tura rywala" : "Tura pomiotów",
-        `Tura ${state.turnNo}`,
+        ev.pid === "me"
+          ? tr("Twoja tura", "Your turn")
+          : state.pvp
+            ? tr("Tura rywala", "Rival's turn")
+            : tr("Tura pomiotów", "The fiends' turn"),
+        `${tr("Tura", "Turn")} ${state.turnNo}`,
         ev.pid === "me" ? p["logo-yellow"] : p["logo-red"],
       );
       return;
@@ -143,14 +148,14 @@ export async function playFrame(r: BoardRenderer, f: Frame, prev: Game) {
       const from = at(ev.uid);
       const to = at(ev.target);
       const color = ev.pid === "me" ? p["logo-yellow"] : p["logo-red"];
+      const attacker = r.charAt(prev, ev.uid);
+      const atkDef = attacker?.def.attacks[ev.index];
       void fx.caption(
         from.x,
         from.y - 150 * a.unit * (ev.pid === "me" ? 1 : -1) - (ev.pid === "me" ? 0 : 20),
-        ev.name,
+        atkDef?.name ?? ev.name,
         color,
       );
-      const attacker = r.charAt(prev, ev.uid);
-      const atkDef = attacker?.def.attacks.find((x) => x.name === ev.name);
       const dmg = atkDef?.damage ?? 0;
       if (sp) {
         sfx.windup();
@@ -211,7 +216,7 @@ export async function playFrame(r: BoardRenderer, f: Frame, prev: Game) {
       void fx.float(s.x, s.y - 20, `−${ev.amount}`, p.danger, 44 + Math.min(30, ev.amount / 5));
       if (ev.weak) {
         sfx.weak();
-        void fx.float(s.x, s.y + 50, "SŁABOŚĆ ×2!", p["logo-yellow"], 24);
+        void fx.float(s.x, s.y + 50, tr("SŁABOŚĆ ×2!", "WEAKNESS ×2!"), p["logo-yellow"], 24);
       }
       await tw.wait(260);
       await r.reconcile(state, 200);
@@ -292,12 +297,12 @@ export async function playFrame(r: BoardRenderer, f: Frame, prev: Game) {
       await fx.banner(
         a.mid,
         r.w,
-        mine ? "Idziesz pierwszy!" : "Idziesz drugi",
+        mine ? tr("Idziesz pierwszy!", "You go first!") : tr("Idziesz drugi", "You go second"),
         mine
-          ? "Rozstawiasz się pierwszy"
+          ? tr("Rozstawiasz się pierwszy", "You set up first")
           : state.pvp
-            ? "Rywal rozstawia się pierwszy"
-            : "Pomioty rozstawiają się pierwsze",
+            ? tr("Rywal rozstawia się pierwszy", "The rival sets up first")
+            : tr("Pomioty rozstawiają się pierwsze", "The fiends set up first"),
         mine ? p["logo-yellow"] : p.surface,
       );
       return;
@@ -395,7 +400,11 @@ export async function playFrame(r: BoardRenderer, f: Frame, prev: Game) {
       await fx.banner(
         a.mid,
         r.w,
-        won ? "Dusze ocalone!" : state.pvp ? "Rywal górą" : "Pomioty górą",
+        won
+          ? tr("Dusze ocalone!", "Souls saved!")
+          : state.pvp
+            ? tr("Rywal górą", "The rival wins")
+            : tr("Pomioty górą", "The fiends win"),
         "",
         won ? p["logo-yellow"] : p["logo-red"],
       );

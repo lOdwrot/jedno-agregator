@@ -4,8 +4,10 @@ import type { Profile } from "../collection/profile";
 import { SLEEVE_CATEGORIES, SLEEVES, type Sleeve } from "./catalog";
 import { activeSleeve, buySleeve, canBuySleeve, ownsSleeve, wearSleeve } from "./shop";
 import { SleeveBack } from "./SleeveBack";
+import { getLang, tr } from "../i18n/lang";
 
-const price = (s: Sleeve) => `${s.price.toLocaleString("pl-PL")} talentów`;
+const num = (n: number) => n.toLocaleString(getLang() === "en" ? "en-GB" : "pl-PL");
+const price = (s: Sleeve) => `${num(s.price)} ${tr("talentów", "talents")}`;
 
 /** The "Koszulki" tab: buy sleeves for talents and put one on — the back of all your cards. */
 export function SleeveShop({
@@ -22,12 +24,17 @@ export function SleeveShop({
     <div className="flex flex-col gap-6">
       <div className="rounded-card bg-surface p-4 shadow-card">
         <Heading level={3} size="sm">
-          Koszulki na karty
+          {tr("Koszulki na karty", "Card sleeves")}
         </Heading>
         <p className="mt-1 text-sm text-ink-muted">
-          Koszulka to rewers wszystkich Twoich kart — w talii na stole, w albumie i w pojedynkach
-          multiplayer (rywal też ją widzi). Karty przeciwników mają swoje rewersy. Masz{" "}
-          <strong className="text-navy">{profile.talents.toLocaleString("pl-PL")} talentów</strong>.
+          {tr(
+            "Koszulka to rewers wszystkich Twoich kart — w talii na stole, w albumie i w pojedynkach multiplayer (rywal też ją widzi). Karty przeciwników mają swoje rewersy. Masz",
+            "A sleeve is the back of all your cards — in the deck on the table, in the album and in multiplayer duels (the rival sees it too). Opponents' cards have their own backs. You have",
+          )}{" "}
+          <strong className="text-navy">
+            {num(profile.talents)} {tr("talentów", "talents")}
+          </strong>
+          .
         </p>
       </div>
       {SLEEVE_CATEGORIES.map((cat) => (
@@ -51,7 +58,7 @@ export function SleeveShop({
                 <button
                   type="button"
                   onClick={() => setOpen(s)}
-                  aria-label={`Obejrzyj koszulkę ${s.name}`}
+                  aria-label={tr(`Obejrzyj koszulkę ${s.name}`, `Look at the sleeve ${s.name}`)}
                   className="w-full max-w-40 rounded-card transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none"
                 >
                   <SleeveBack sleeve={s.id} className="aspect-5/7 w-full" />
@@ -67,7 +74,7 @@ export function SleeveShop({
       <Dialog
         open={!!open}
         onClose={() => setOpen(null)}
-        title={open ? `Koszulka: ${open.name}` : "Koszulka"}
+        title={open ? `${tr("Koszulka", "Sleeve")}: ${open.name}` : tr("Koszulka", "Sleeve")}
         size="sm"
         description={open?.description}
       >
@@ -91,8 +98,8 @@ export function SleeveShop({
 }
 
 function Status({ profile, sleeve, worn }: { profile: Profile; sleeve: Sleeve; worn: string }) {
-  if (sleeve.id === worn) return <Badge tone="success">✓ Założona</Badge>;
-  if (ownsSleeve(profile, sleeve.id)) return <Badge>Masz ją</Badge>;
+  if (sleeve.id === worn) return <Badge tone="success">{tr("✓ Założona", "✓ Worn")}</Badge>;
+  if (ownsSleeve(profile, sleeve.id)) return <Badge>{tr("Masz ją", "Owned")}</Badge>;
   return <Badge tone="accent">{price(sleeve)}</Badge>;
 }
 
@@ -119,7 +126,7 @@ function Action({
   if (ownsSleeve(profile, sleeve.id))
     return (
       <Button size="sm" variant="navy" onClick={() => update((p) => wearSleeve(p, sleeve.id))}>
-        Załóż
+        {tr("Załóż", "Wear")}
       </Button>
     );
   const missing = sleeve.price - profile.talents;
@@ -130,11 +137,11 @@ function Action({
         disabled={!canBuySleeve(profile, sleeve.id)}
         onClick={() => (confirm ? update((p) => buySleeve(p, sleeve.id)) : onBuy(sleeve))}
       >
-        {confirm ? `Kupuję za ${price(sleeve)}` : "Kup"}
+        {confirm ? tr(`Kupuję za ${price(sleeve)}`, `Buy for ${price(sleeve)}`) : tr("Kup", "Buy")}
       </Button>
       {missing > 0 && (
         <p className="text-xs text-ink-muted">
-          Brakuje {missing.toLocaleString("pl-PL")} talentów.
+          {tr(`Brakuje ${num(missing)} talentów.`, `You need ${num(missing)} more talents.`)}
         </p>
       )}
     </>

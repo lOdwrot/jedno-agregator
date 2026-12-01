@@ -7,6 +7,7 @@
 import { Container, FillGradient, Graphics } from "pixi.js";
 import { text } from "./CardSprite";
 import { FONT_DISPLAY, palette } from "./palette";
+import { tr } from "../i18n/lang";
 
 const metal = (stops: string[], diagonal = true) =>
   new FillGradient({
@@ -59,7 +60,7 @@ function face(r: number, heads: boolean): Container {
   // soft top-left light
   g.ellipse(-r * 0.22, -r * 0.4, r * 0.5, r * 0.26).fill({ color: p.surface, alpha: 0.18 });
   c.addChild(g);
-  const label = text(heads ? "ORZEŁ" : "RESZKA", {
+  const label = text(heads ? tr("ORZEŁ", "HEADS") : tr("RESZKA", "TAILS"), {
     fontFamily: FONT_DISPLAY,
     fontSize: Math.max(7, r * 0.13),
     fontWeight: "800",

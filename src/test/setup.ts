@@ -23,3 +23,10 @@ window.matchMedia ??= ((query: string) => ({
   removeListener() {},
   dispatchEvent: () => false,
 })) as unknown as typeof window.matchMedia;
+
+// "Walka o duszę" picks its language from the browser: tests read the Polish texts.
+Object.defineProperty(window.navigator, "language", { value: "pl-PL", configurable: true });
+Object.defineProperty(window.navigator, "languages", {
+  value: ["pl-PL", "pl"],
+  configurable: true,
+});

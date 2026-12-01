@@ -13,6 +13,7 @@ import {
 } from "../collection/profile";
 import { CardArt } from "./CardArt";
 import { CardTypeIcon } from "./CardTypeIcon";
+import { tr } from "../i18n/lang";
 
 /** One owned card version in the deck builder: preview button + −/+ deck counter. */
 export function DeckRow({
@@ -52,30 +53,35 @@ export function DeckRow({
         <span className="min-w-0">
           <span className="block truncate font-bold text-navy">
             {c.name}
-            <span className="sr-only"> — podgląd karty</span>
+            <span className="sr-only"> — {tr("podgląd karty", "card preview")}</span>
           </span>
           <span className="flex flex-wrap gap-1 text-xs text-ink-muted">
             <span aria-hidden="true">{RARITY_SYMBOL[c.rarity]}</span>
             {finish !== "plain" && <Badge tone="accent">{FINISH_LABEL[finish]}</Badge>}
-            <span>masz × {owned(profile, k)}</span>
+            <span>
+              {tr("masz", "owned")} × {owned(profile, k)}
+            </span>
           </span>
         </span>
       </button>
       <div
         className="flex shrink-0 items-center gap-1"
         role="group"
-        aria-label={`${c.name} w talii`}
+        aria-label={tr(`${c.name} w talii`, `${c.name} in the deck`)}
       >
         <Button
           size="sm"
           variant="ghost"
           onClick={() => update((p) => removeFromDeck(p, k))}
           disabled={!inDeck}
-          aria-label={`Usuń z talii: ${c.name}`}
+          aria-label={tr(`Usuń z talii: ${c.name}`, `Remove from the deck: ${c.name}`)}
         >
           −
         </Button>
-        <span className="w-6 text-center font-bold text-navy" aria-label={`w talii: ${inDeck}`}>
+        <span
+          className="w-6 text-center font-bold text-navy"
+          aria-label={tr(`w talii: ${inDeck}`, `in the deck: ${inDeck}`)}
+        >
           {inDeck}
         </span>
         <Button
@@ -83,7 +89,7 @@ export function DeckRow({
           variant="soft"
           onClick={() => update((p) => addToDeck(p, k))}
           disabled={!canAddToDeck(profile, k)}
-          aria-label={`Dodaj do talii: ${c.name}`}
+          aria-label={tr(`Dodaj do talii: ${c.name}`, `Add to the deck: ${c.name}`)}
         >
           +
         </Button>

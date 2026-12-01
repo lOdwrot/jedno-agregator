@@ -5,6 +5,7 @@ import { Coin3D, coinGlow, coinShadow } from "./coin3d";
 import type { Fx } from "./fx";
 import { palette } from "./palette";
 import { ease, type Tweener } from "./tween";
+import { tr } from "../i18n/lang";
 
 export interface TossOpts {
   /** Coin radius (the opening toss uses a bigger coin). */
@@ -89,7 +90,7 @@ export async function tossCoin(
   await fx.float(
     x,
     ground - r * 1.9,
-    o.label ?? (heads ? "Orzeł!" : "Reszka"),
+    o.label ?? (heads ? tr("Orzeł!", "Heads!") : tr("Reszka", "Tails")),
     heads ? p["gold-300"] : p["silver-100"],
     Math.round(r * 0.75),
   );

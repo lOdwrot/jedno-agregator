@@ -1,22 +1,32 @@
 import { DEMON_CARDS } from "./demons";
 import { PARISH_CARDS } from "./parish";
 import { TALE_CARDS } from "./tales";
+import { localizeCard } from "../i18n/cards";
 import type { CardDef, CharacterDef } from "./types";
 
+/** Every card in its original (Polish) wording — use `getCard` for what the player reads. */
 export const ALL_CARDS: readonly CardDef[] = [...PARISH_CARDS, ...TALE_CARDS, ...DEMON_CARDS];
 const BY_ID = new Map(ALL_CARDS.map((c) => [c.id, c]));
 
-export function getCard(id: string): CardDef {
+/** The card in the original (Polish) wording — for rules that read names (Bł., Św.) and keys. */
+export function baseCard(id: string): CardDef {
   const c = BY_ID.get(id);
   if (!c) throw new Error(`Unknown card: ${id}`);
   return c;
 }
 
+/** The card as the player reads it: translated to the current language (cached, stable per language). */
+export function getCard(id: string): CardDef {
+  return localizeCard(baseCard(id));
+}
+
 export const isCharacter = (c: CardDef): c is CharacterDef => c.kind === "character";
 /** Blessed characters ("Bł." in the name) — counted by the `blessedHp` ability. */
-export const isBlessed = (c: CardDef): boolean => isCharacter(c) && c.name.startsWith("Bł. ");
+export const isBlessed = (c: CardDef): boolean =>
+  isCharacter(c) && baseCard(c.id).name.startsWith("Bł. ");
 /** Saints ("Św." in the name) — protected by the `saintArmor` place. */
-export const isSaint = (c: CardDef): boolean => isCharacter(c) && c.name.startsWith("Św. ");
+export const isSaint = (c: CardDef): boolean =>
+  isCharacter(c) && baseCard(c.id).name.startsWith("Św. ");
 export const isBasic = (c: CardDef): c is CharacterDef => isCharacter(c) && !c.evolvesFrom;
 
 /** Every pope evolves from this one basic card. */

@@ -92,6 +92,17 @@ state transitions in `use*Reactions` hooks; everything decorative is skipped und
 accessible and handles drag & drop.
 Trainer rules: items never just draw N cards (drawing is for supporters); Różaniec/Powiadomienie are Trekking
 Shoes-like `peek` cards — they set `g.peek` and every move except `{ type: "peek", keep }` is rejected until it is answered.
+**Language — Polish / English** (`soul/i18n/`): the card game (and the game page around it) speaks both. `lang.ts`: the first visit
+picks the language from the browser (`detectLang`: any `pl*` language or `*-PL` region → Polish, else English) and stores it in
+localStorage (`soul-lang`); `LangSwitch` (hub top, Settings tab, compact button in the duel top bar) changes it at any moment.
+`tr("Polski", "English")` picks the text — EVERY new user-visible string of the game goes through it (module constants: `bi()` /
+`overlay()` getters, never a value frozen at import). `SoulGame` re-renders on `useLang()`; the Pixi board redraws faces and captions
+(`BoardRenderer.relabel`). Cards: `getCard` returns the translated card (`i18n/cardsEn*.ts`, `CardEn`), `baseCard` the Polish
+original — rules that read names (`isBlessed`/`isSaint`, `isPope` subtitles), signature keys (the `attack` event's `name` is the
+Polish attack name + `index`) and analytics (`deckStats`) use `baseCard`. A new card/opponent/pack/rank/sleeve/step/tale/pope story needs
+its English text (`i18n/cards.test.ts` checks completeness and that no Polish leaks). Log lines and `reason` are written in each
+player's language, so `hashGame` (PvP) skips them. Tests run with `navigator.language = "pl-PL"` (`src/test/setup.ts`), e2e with
+`locale: "pl-PL"`; `e2e/soul-lang.spec.ts` covers the English start + switch.
 **Opening** (`engine/opening.ts`, phase `"opening"`, `g.opening`): every hand is dealt with a basic character (`dealHand` reshuffles,
 last resort swaps one in from the deck/prizes); each player may `{ type: "redraw" }` once, then `{ type: "ready" }`. When both are
 ready the coin is thrown (`opening` event: big 3D toss + "Idziesz pierwszy/drugi" banner) — the winner goes first AND sets up first

@@ -7,6 +7,7 @@ import type { AlbumEntry } from "../collection/album";
 import { sfx } from "../audio/sfx";
 import { CardSwap } from "./CardSwap";
 import { around, useSwap, type SwapDir } from "./swapNav";
+import { tr } from "../i18n/lang";
 
 const FINISH_MARK: Record<Finish, string> = { plain: "", gilded: "✦ ", stained: "❖ " };
 const FINISHES: readonly Finish[] = ["plain", "gilded", "stained"];
@@ -86,7 +87,7 @@ function Body({
     <div className="mx-auto flex h-full max-w-3xl flex-col gap-2">
       {/* always all three prints (0 = locked), so the layout never jumps between cards */}
       <ChipGroup
-        label="Wersja karty"
+        label={tr("Wersja karty", "Card print")}
         value={finish}
         onChange={(v) => v && setPicked((p) => ({ ...p, [entry.cardId]: v as Finish }))}
         size="sm"
@@ -106,28 +107,33 @@ function Body({
         className="-mx-4 flex-1 sm:mx-0"
       />
       <p className="text-center text-xs text-ink-muted">
-        <span aria-hidden="true">↔ </span>Obracaj palcem lub strzałkami
+        <span aria-hidden="true">↔ </span>
+        {tr("Obracaj palcem lub strzałkami", "Turn it with a finger or the arrow keys")}
       </p>
       <p className="sr-only" aria-live="polite">
-        {many && `Karta ${at + 1} z ${entries.length}: ${getCard(entry.cardId).name}`}
+        {many &&
+          tr(
+            `Karta ${at + 1} z ${entries.length}: ${getCard(entry.cardId).name}`,
+            `Card ${at + 1} of ${entries.length}: ${getCard(entry.cardId).name}`,
+          )}
       </p>
       <div className="flex shrink-0 items-center gap-2">
         {many && (
           <IconButton
             variant="soft"
-            label={`Poprzednia karta: ${near(-1).name}`}
+            label={`${tr("Poprzednia karta", "Previous card")}: ${near(-1).name}`}
             onClick={() => go(-1)}
           >
             <Icon name="chevronLeft" />
           </IconButton>
         )}
         <Button variant="navy" fullWidth onClick={onClose} className="min-w-0 flex-1">
-          Wróć do albumu
+          {tr("Wróć do albumu", "Back to the album")}
         </Button>
         {many && (
           <IconButton
             variant="soft"
-            label={`Następna karta: ${near(1).name}`}
+            label={`${tr("Następna karta", "Next card")}: ${near(1).name}`}
             onClick={() => go(1)}
           >
             <Icon name="chevronRight" />

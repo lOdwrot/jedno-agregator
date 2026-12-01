@@ -1,6 +1,7 @@
 import { Button } from "@/ui";
 import type { Action } from "../engine/actions";
 import type { Game } from "../engine/state";
+import { tr } from "../i18n/lang";
 
 /** Bottom bar of the opening: keep the dealt hand, or shuffle it back and draw a new one (once). */
 export function OpeningBar({
@@ -16,10 +17,16 @@ export function OpeningBar({
   const ready = !!o?.ready.me;
   const redrawn = !!o?.redrawn.me;
   const hint = ready
-    ? "Czekaj, aż rywal zdecyduje o swojej ręce…"
+    ? tr("Czekaj, aż rywal zdecyduje o swojej ręce…", "Wait for the rival to decide on their hand…")
     : redrawn
-      ? "Nowa ręka — zawsze z postacią na start. Rzuć monetą, kto zaczyna."
-      : "Twoja ręka startowa (zawsze z postacią na start). Możesz raz przetasować talię i dobrać nowe karty.";
+      ? tr(
+          "Nowa ręka — zawsze z postacią na start. Rzuć monetą, kto zaczyna.",
+          "A new hand — always with a character to start. Toss the coin to see who begins.",
+        )
+      : tr(
+          "Twoja ręka startowa (zawsze z postacią na start). Możesz raz przetasować talię i dobrać nowe karty.",
+          "Your starting hand (always with a character to start). You may shuffle your deck once and draw new cards.",
+        );
   return (
     <div className="border-t border-white/10 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
       <p className="text-center text-xs text-white/85" aria-live="polite">
@@ -28,7 +35,7 @@ export function OpeningBar({
       <div
         className="mt-1 flex flex-wrap items-center justify-center gap-1.5"
         role="group"
-        aria-label="Ręka startowa"
+        aria-label={tr("Ręka startowa", "Starting hand")}
       >
         <Button
           size="sm"
@@ -37,7 +44,10 @@ export function OpeningBar({
           onClick={() => onAction({ type: "redraw" })}
           className="shrink-0 border-white/40 text-white"
         >
-          <span aria-hidden="true">🔀</span> {redrawn ? "Przetasowano" : "Przetasuj i dobierz (1×)"}
+          <span aria-hidden="true">🔀</span>{" "}
+          {redrawn
+            ? tr("Przetasowano", "Reshuffled")
+            : tr("Przetasuj i dobierz (1×)", "Reshuffle and draw (1×)")}
         </Button>
         <Button
           size="sm"
@@ -45,7 +55,8 @@ export function OpeningBar({
           onClick={() => onAction({ type: "ready" })}
           className="shrink-0"
         >
-          <span aria-hidden="true">🪙</span> Gram tymi kartami — rzut monetą
+          <span aria-hidden="true">🪙</span>{" "}
+          {tr("Gram tymi kartami — rzut monetą", "I'll play these cards — coin toss")}
         </Button>
       </div>
     </div>

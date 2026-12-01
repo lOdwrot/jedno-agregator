@@ -15,7 +15,7 @@ export type GameEvent =
   | { t: "attach"; pid: PlayerId; uid: number; n: number }
   | { t: "support"; pid: PlayerId; cardId: string; uid: number }
   | { t: "place"; pid: PlayerId; cardId: string }
-  | { t: "attack"; pid: PlayerId; uid: number; target: number; name: string }
+  | { t: "attack"; pid: PlayerId; uid: number; target: number; name: string; index: number }
   | { t: "damage"; uid: number; amount: number; weak: boolean }
   | { t: "benchDamage"; uids: number[]; amount: number }
   | { t: "heal"; uids: number[]; amount: number }

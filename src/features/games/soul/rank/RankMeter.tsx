@@ -6,6 +6,7 @@ import { sfx } from "../audio/sfx";
 import { PatronPortrait } from "./PatronPortrait";
 import { RANKS } from "./ranks";
 import { rankIndex, rankProgress, rankStops } from "./xp";
+import { tr } from "../i18n/lang";
 
 interface Props {
   xp: number;
@@ -80,7 +81,7 @@ export function RankMeter({ xp, from, onPatron, className }: Props) {
 
   return (
     <section
-      aria-label="Ranga"
+      aria-label={tr("Ranga", "Rank")}
       className={cn(
         "relative flex flex-col items-center gap-2 overflow-hidden rounded-card bg-navy px-4 pt-4 pb-3 text-center text-white",
         className,
@@ -89,7 +90,7 @@ export function RankMeter({ xp, from, onPatron, className }: Props) {
       <PatronPortrait rank={rank} change={change} onClick={onPatron} />
       <div className="flex flex-col items-center">
         <p className="text-xs font-bold tracking-wide text-white/80 uppercase">
-          Ranga {index + 1} z {RANKS.length}
+          {tr(`Ranga ${index + 1} z ${RANKS.length}`, `Rank ${index + 1} of ${RANKS.length}`)}
         </p>
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
@@ -104,12 +105,18 @@ export function RankMeter({ xp, from, onPatron, className }: Props) {
             {rank.name}
           </motion.p>
         </AnimatePresence>
-        <p className="text-sm text-white/85">Patron: {rank.patron.name}</p>
+        <p className="text-sm text-white/85">
+          {tr("Patron", "Patron")}: {rank.patron.name}
+        </p>
       </div>
       <div className="w-full max-w-sm">
         <div
           role="progressbar"
-          aria-label={next ? `Postęp do rangi ${next.name}` : "Najwyższa ranga"}
+          aria-label={
+            next
+              ? tr(`Postęp do rangi ${next.name}`, `Progress to the rank ${next.name}`)
+              : tr("Najwyższa ranga", "Highest rank")
+          }
           aria-valuemin={0}
           aria-valuemax={need || 1}
           aria-valuenow={need ? Math.round(into) : 1}
@@ -121,18 +128,24 @@ export function RankMeter({ xp, from, onPatron, className }: Props) {
           />
         </div>
         <p className="mt-1 flex justify-between gap-2 text-xs font-bold text-white/85 tabular-nums">
-          <span>{next ? `${Math.round(into)} / ${need} pkt` : `${Math.round(v)} pkt`}</span>
-          <span>{next ? `dalej: ${next.name}` : "najwyższa ranga"}</span>
+          <span>
+            {next ? `${Math.round(into)} / ${need}` : Math.round(v)} {tr("pkt", "pts")}
+          </span>
+          <span>
+            {next ? `${tr("dalej", "next")}: ${next.name}` : tr("najwyższa ranga", "highest rank")}
+          </span>
         </p>
       </div>
       {from !== undefined && (
         <p role="status" className="text-sm font-bold">
           <span className={delta >= 0 ? "text-logo-yellow" : "text-white"}>
-            {delta >= 0 ? `+${delta}` : `−${-delta}`} pkt rangi
+            {delta >= 0 ? `+${delta}` : `−${-delta}`} {tr("pkt rangi", "rank pts")}
           </span>
           {finalIndex !== rankIndex(from) && (
             <span className="sr-only">
-              {finalIndex > rankIndex(from) ? " Awans na rangę: " : " Spadek do rangi: "}
+              {finalIndex > rankIndex(from)
+                ? tr(" Awans na rangę: ", " Promoted to the rank: ")
+                : tr(" Spadek do rangi: ", " Dropped to the rank: ")}
               {RANKS[finalIndex]!.name}.
             </span>
           )}

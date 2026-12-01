@@ -27,6 +27,7 @@ import { FONT_DISPLAY, FONT_SANS, palette, type Token } from "./palette";
 import { PlayableFx } from "./playableFx";
 import { PrestigeFx } from "./prestige";
 import { DEFAULT_SLEEVE, getSleeve, sleeveSrc } from "../sleeves/catalog";
+import { bi, tr } from "../i18n/lang";
 
 const W = CARD_W;
 const H = CARD_H;
@@ -38,13 +39,16 @@ const ART: Record<Element, [Token, Token]> = {
   gniew: ["danger", "navy-800"],
   lenistwo: ["navy-600", "logo-blue"],
 };
-const KIND = {
-  item: "Przedmiot",
-  supporter: "Pomocnik",
-  place: "Miejsce",
-  energy: "Energia",
-  character: "Postać",
-};
+const KIND = bi(
+  {},
+  {
+    item: ["Przedmiot", "Item"],
+    supporter: ["Pomocnik", "Supporter"],
+    place: ["Miejsce", "Place"],
+    energy: ["Energia", "Energy"],
+    character: ["Postać", "Character"],
+  },
+);
 
 export function text(s: string, style: TextStyleOptions): Text {
   const t = new Text({ text: s, style: { fontFamily: FONT_SANS, ...style }, resolution: 2 });
@@ -118,6 +122,16 @@ export class CardSprite extends Container {
     this.drawFront();
   }
 
+  /** Draws the face again (e.g. in another language). */
+  redraw() {
+    this.back.removeChildren().forEach((c) => c.destroy());
+    this.drawBack();
+    if (!this.cardId) return;
+    const { cardId, finish } = this;
+    this.cardId = "";
+    this.setCard(cardId, finish);
+  }
+
   /** Puts the card into a sleeve (redraws the back). */
   setSleeve(id: string | undefined) {
     const next = getSleeve(id).id;
@@ -172,7 +186,7 @@ export class CardSprite extends Container {
     const dove = text("🕊️", { fontSize: 64 });
     dove.anchor.set(0.5);
     dove.y = -10;
-    const t = text("WALKA O DUSZĘ", {
+    const t = text(tr("WALKA O DUSZĘ", "BATTLE FOR THE SOUL"), {
       fontFamily: FONT_DISPLAY,
       fontSize: 17,
       fontWeight: "800",
@@ -181,6 +195,7 @@ export class CardSprite extends Container {
     });
     t.anchor.set(0.5);
     t.y = 96;
+    fit(t, W - 36);
     this.back.addChild(g, dove, t);
     this.loadSleeve();
   }

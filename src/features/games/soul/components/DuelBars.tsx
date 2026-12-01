@@ -8,6 +8,8 @@ import { attackCost, fuelMax, previewDamage } from "../engine/combat";
 import { setupTurn } from "../engine/opening";
 import { charDef, nameOf, type Game } from "../engine/state";
 import { OpeningBar } from "./OpeningBar";
+import { tr } from "../i18n/lang";
+import { LangSwitch } from "../i18n/LangSwitch";
 
 const btn =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-lg hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-logo-yellow";
@@ -43,7 +45,7 @@ export function DuelTopBar({
         type="button"
         className={btn}
         onClick={onExit}
-        aria-label={over ? "Wróć do menu" : exitLabel}
+        aria-label={over ? tr("Wróć do menu", "Back to the menu") : exitLabel}
       >
         <Icon name="chevronLeft" size={20} />
       </button>
@@ -51,7 +53,12 @@ export function DuelTopBar({
         <span aria-hidden="true">{opponent.emoji} </span>
         {opponent.name}
       </p>
-      <button type="button" className={btn} onClick={onLog} aria-label="Przebieg walki i pokusy">
+      <button
+        type="button"
+        className={btn}
+        onClick={onLog}
+        aria-label={tr("Przebieg walki i pokusy", "Battle log and temptations")}
+      >
         <span aria-hidden="true">📜</span>
       </button>
       <button
@@ -59,7 +66,7 @@ export function DuelTopBar({
         className={btn}
         onClick={() => onToggle("sfx")}
         aria-pressed={prefs.sfx}
-        aria-label="Efekty dźwiękowe"
+        aria-label={tr("Efekty dźwiękowe", "Sound effects")}
       >
         <span aria-hidden="true">{prefs.sfx ? "🔊" : "🔇"}</span>
       </button>
@@ -68,7 +75,7 @@ export function DuelTopBar({
         className={btn}
         onClick={() => onToggle("music")}
         aria-pressed={prefs.music}
-        aria-label="Muzyka w tle"
+        aria-label={tr("Muzyka w tle", "Background music")}
       >
         <span aria-hidden="true" className={prefs.music ? "" : "opacity-40"}>
           🎵
@@ -80,19 +87,20 @@ export function DuelTopBar({
           className={btn}
           onClick={() => setHaptics(!haptics)}
           aria-pressed={haptics}
-          aria-label="Wibracje"
+          aria-label={tr("Wibracje", "Vibration")}
         >
           <span aria-hidden="true" className={haptics ? "" : "opacity-40"}>
             📳
           </span>
         </button>
       )}
+      <LangSwitch compact className={btn} />
       <button
         type="button"
         className={btn}
         onClick={onFull}
         aria-pressed={full}
-        aria-label="Pełny ekran"
+        aria-label={tr("Pełny ekran", "Full screen")}
       >
         <span aria-hidden="true">{full ? "🗗" : "⛶"}</span>
       </button>
@@ -101,22 +109,55 @@ export function DuelTopBar({
 }
 
 function hint(g: Game): string {
-  if (g.phase === "opening") return "Rzut monetą…";
-  if (g.phase === "setup" && g.players.me.active) return "Czekaj, aż rywal wystawi postać…";
+  if (g.phase === "opening") return tr("Rzut monetą…", "Coin toss…");
+  if (g.phase === "setup" && g.players.me.active)
+    return tr("Czekaj, aż rywal wystawi postać…", "Wait for the rival to send out a character…");
   if (g.phase === "setup" && setupTurn(g) !== "me")
-    return "Rywal wygrał rzut monetą i rozstawia się pierwszy…";
+    return tr(
+      "Rywal wygrał rzut monetą i rozstawia się pierwszy…",
+      "The rival won the coin toss and sets up first…",
+    );
   if (g.phase === "setup")
-    return `${g.first === "me" ? "Idziesz pierwszy" : "Idziesz drugi"} — wystaw postać podstawową z ręki do walki.`;
+    return g.first === "me"
+      ? tr(
+          "Idziesz pierwszy — wystaw postać podstawową z ręki do walki.",
+          "You go first — send a basic character from your hand to fight.",
+        )
+      : tr(
+          "Idziesz drugi — wystaw postać podstawową z ręki do walki.",
+          "You go second — send a basic character from your hand to fight.",
+        );
   if (g.phase === "promote" && g.promote?.who === "me")
-    return "Twoja postać zeszła z pola — stuknij postać na ławce.";
-  if (g.phase === "over") return "Koniec pojedynku.";
-  if (g.peek?.pid === "me") return "Weź odkrytą kartę albo odrzuć ją i dobierz następną.";
-  if (g.search?.pid === "me") return "Wybierz 2 karty do odrzucenia i postać z talii.";
-  if (g.phase === "promote") return "Rywal wybiera nową postać do walki…";
-  if (g.turn === "ai") return g.pvp ? `${g.pvp.names.ai} wykonuje ruch…` : "Pomioty wykonują ruch…";
+    return tr(
+      "Twoja postać zeszła z pola — stuknij postać na ławce.",
+      "Your character left the field — tap a character on the bench.",
+    );
+  if (g.phase === "over") return tr("Koniec pojedynku.", "The duel is over.");
+  if (g.peek?.pid === "me")
+    return tr(
+      "Weź odkrytą kartę albo odrzuć ją i dobierz następną.",
+      "Take the revealed card, or discard it and draw the next one.",
+    );
+  if (g.search?.pid === "me")
+    return tr(
+      "Wybierz 2 karty do odrzucenia i postać z talii.",
+      "Choose 2 cards to discard and a character from your deck.",
+    );
+  if (g.phase === "promote")
+    return tr("Rywal wybiera nową postać do walki…", "The rival is choosing a new character…");
+  if (g.turn === "ai")
+    return g.pvp
+      ? tr(`${g.pvp.names.ai} wykonuje ruch…`, `${g.pvp.names.ai} is making a move…`)
+      : tr("Pomioty wykonują ruch…", "The fiends are making a move…");
   if (g.turnNo === 1)
-    return "Pierwsza tura: rozstaw się (bez ataku). Przeciągaj karty z ręki na stół.";
-  return "Przeciągnij kartę na stół albo stuknij ją. Atak kończy turę.";
+    return tr(
+      "Pierwsza tura: rozstaw się (bez ataku). Przeciągaj karty z ręki na stół.",
+      "First turn: set up (no attack). Drag cards from your hand onto the table.",
+    );
+  return tr(
+    "Przeciągnij kartę na stół albo stuknij ją. Atak kończy turę.",
+    "Drag a card onto the table or tap it. Attacking ends the turn.",
+  );
 }
 
 export function DuelBars({
@@ -146,12 +187,16 @@ export function DuelBars({
     return (
       <div className="border-t border-white/10 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
         <p className="truncate text-center text-xs text-white/85" aria-live="polite">
-          {pickAtk.name}: wybierz postać na ławce, która dostanie ✨ z talii.
+          {pickAtk.name}:{" "}
+          {tr(
+            "wybierz postać na ławce, która dostanie ✨ z talii.",
+            "choose the benched character that gets ✨ from the deck.",
+          )}
         </p>
         <div
           className="mt-1 flex flex-wrap items-center gap-1.5"
           role="group"
-          aria-label="Komu dołączyć Łaskę"
+          aria-label={tr("Komu dołączyć Łaskę", "Who gets the Grace")}
         >
           {targets.map((t) => (
             <Button
@@ -167,7 +212,7 @@ export function DuelBars({
               <span className="font-display">
                 {" "}
                 · <span aria-hidden="true">✨</span>
-                <span className="sr-only">Łaska: </span>
+                <span className="sr-only">{tr("Łaska", "Grace")}: </span>
                 {t.energy}
               </span>
             </Button>
@@ -178,7 +223,7 @@ export function DuelBars({
             onClick={() => setPick(null)}
             className="ml-auto shrink-0 border-white/40 text-white"
           >
-            Anuluj
+            {tr("Anuluj", "Cancel")}
           </Button>
         </div>
       </div>
@@ -186,7 +231,11 @@ export function DuelBars({
   return (
     <div className="border-t border-white/10 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
       <p className="truncate text-center text-xs text-white/85">{hint(busy ? view : g)}</p>
-      <div className="mt-1 flex items-center gap-1.5" role="group" aria-label="Ataki i koniec tury">
+      <div
+        className="mt-1 flex items-center gap-1.5"
+        role="group"
+        aria-label={tr("Ataki i koniec tury", "Attacks and end of turn")}
+      >
         <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
           {a &&
             charDef(a).attacks.flatMap((atk, index) => {
@@ -205,7 +254,10 @@ export function DuelBars({
                   title={block ?? undefined}
                   aria-label={
                     fuel
-                      ? `${atk.name}: odrzuć z ręki ${fuel} ✨ — ${previewDamage(g, "me", atk, fuel)} obrażeń`
+                      ? tr(
+                          `${atk.name}: odrzuć z ręki ${fuel} ✨ — ${previewDamage(g, "me", atk, fuel)} obrażeń`,
+                          `${atk.name}: discard ${fuel} ✨ from your hand — ${previewDamage(g, "me", atk, fuel)} damage`,
+                        )
                       : undefined
                   }
                   onClick={() =>
@@ -237,7 +289,7 @@ export function DuelBars({
           onClick={() => onAction({ type: "endTurn" })}
           className="shrink-0 border-white/40 text-white"
         >
-          Zakończ turę
+          {tr("Zakończ turę", "End turn")}
         </Button>
       </div>
     </div>

@@ -1,17 +1,18 @@
 import { getCard } from "./cards";
 import { ENERGY_LABEL, type CardDef } from "./types";
+import { bi, tr } from "../i18n/lang";
 
 /** What a card is, at a glance: basic character, evolution stage, item, supporter, place or energy. */
 export type CardType = "basic" | "stage1" | "stage2" | "item" | "supporter" | "place" | "energy";
 
 export const CARD_TYPE_INFO: Record<CardType, { icon: string; label: string }> = {
-  basic: { icon: "🌱", label: "Postać podstawowa" },
-  stage1: { icon: "🌿", label: "Rozwój I" },
-  stage2: { icon: "🌳", label: "Rozwój II" },
-  item: { icon: "🎒", label: "Przedmiot" },
-  supporter: { icon: "🤝", label: "Pomocnik" },
-  place: { icon: "🏛️", label: "Miejsce" },
-  energy: { icon: "✨", label: "Energia" },
+  basic: bi({ icon: "🌱" }, { label: ["Postać podstawowa", "Basic character"] }),
+  stage1: bi({ icon: "🌿" }, { label: ["Rozwój I", "Stage 1"] }),
+  stage2: bi({ icon: "🌳" }, { label: ["Rozwój II", "Stage 2"] }),
+  item: bi({ icon: "🎒" }, { label: ["Przedmiot", "Item"] }),
+  supporter: bi({ icon: "🤝" }, { label: ["Pomocnik", "Supporter"] }),
+  place: bi({ icon: "🏛️" }, { label: ["Miejsce", "Place"] }),
+  energy: bi({ icon: "✨" }, { label: ["Energia", "Energy"] }),
 };
 
 /** Evolution depth of a character: 0 basic, 1 stage 1, 2 stage 2. */
@@ -34,6 +35,7 @@ export function cardTypeBadge(c: CardDef): { type: CardType; icon: string; label
   return {
     type,
     icon: type === "energy" ? ENERGY_LABEL[c.side].emoji : info.icon,
-    label: type === "energy" ? `Energia: ${ENERGY_LABEL[c.side].name}` : info.label,
+    label:
+      type === "energy" ? `${tr("Energia", "Energy")}: ${ENERGY_LABEL[c.side].name}` : info.label,
   };
 }

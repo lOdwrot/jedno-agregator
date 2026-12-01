@@ -19,10 +19,13 @@ import { HoloFrame } from "./HoloFrame";
 import { PopeInfoButton } from "../popes/PopeInfoButton";
 import { cardNumberLabel } from "../data/numbers";
 import { artLayers } from "../data/art";
+import { tr } from "../i18n/lang";
 
 /** Header line: the type badge label, plus the supporter rule. */
 const kindLine = (c: CardDef) =>
-  c.kind === "supporter" ? "Pomocnik (1 na turę)" : cardTypeBadge(c).label;
+  c.kind === "supporter"
+    ? tr("Pomocnik (1 na turę)", "Supporter (1 per turn)")
+    : cardTypeBadge(c).label;
 
 /** Round picture of the card this one evolves from, in the corner of the art. */
 function EvolvesFromThumb({ cardId, dark }: { cardId: string; dark: boolean }) {
@@ -92,7 +95,7 @@ export function CardFace({
           "relative isolate flex h-full flex-col gap-2 rounded-[0.8rem] p-3",
           dark ? "bg-navy text-white" : "bg-surface text-ink",
         )}
-        aria-label={`Karta: ${c.name}`}
+        aria-label={`${tr("Karta", "Card")}: ${c.name}`}
       >
         <PrestigeLayers finish={finish} dark={dark} />
         <header className="flex items-start justify-between gap-2">
@@ -102,7 +105,7 @@ export function CardFace({
               {kindLine(c)}
               {c.kind === "character" &&
                 c.evolvesFrom &&
-                ` · rozwój z: ${getCard(c.evolvesFrom).name}`}
+                ` · ${tr("rozwój z", "evolves from")}: ${getCard(c.evolvesFrom).name}`}
             </p>
             <h3
               className={cn(
@@ -118,7 +121,7 @@ export function CardFace({
           </div>
           {c.kind === "character" && (
             <p className="shrink-0 text-right font-display text-lg font-extrabold">
-              <span className="sr-only">Wytrwałość </span>
+              <span className="sr-only">{tr("Wytrwałość", "Endurance")} </span>
               {c.hp + bonus.hp}
               <span aria-hidden="true" className="text-sm">
                 {" "}
@@ -154,11 +157,14 @@ export function CardFace({
             <p className={cn("text-xs font-bold", muted)}>
               {ELEMENT_INFO[c.element].emoji} {ELEMENT_INFO[c.element].label}
               {c.weakness &&
-                ` · słabość: ${ELEMENT_INFO[c.weakness].emoji} ${ELEMENT_INFO[c.weakness].label} ×2`}
+                ` · ${tr("słabość", "weakness")}: ${ELEMENT_INFO[c.weakness].emoji} ${ELEMENT_INFO[c.weakness].label} ×2`}
             </p>
             {c.ability && (
               <p className="rounded-lg bg-accent-soft p-2 text-sm text-ink">
-                <strong className="text-accent-ink">Moc: {c.ability.name}.</strong> {c.ability.text}
+                <strong className="text-accent-ink">
+                  {tr("Moc", "Power")}: {c.ability.name}.
+                </strong>{" "}
+                {c.ability.text}
               </p>
             )}
             <ul className="flex flex-col gap-1.5">
@@ -172,7 +178,7 @@ export function CardFace({
                 >
                   <p className="flex items-center justify-between gap-2 font-bold">
                     <span>
-                      <span aria-label={`koszt ${a.cost} ${energy.name}`}>
+                      <span aria-label={`${tr("koszt", "cost")} ${a.cost} ${energy.name}`}>
                         {energy.emoji.repeat(a.cost)}
                       </span>{" "}
                       {a.name}
@@ -186,22 +192,29 @@ export function CardFace({
               ))}
             </ul>
             <p className={cn("text-xs", muted)}>
-              Wycofanie: {c.retreat ? energy.emoji.repeat(c.retreat) : "bez kosztu"} ·{" "}
-              {c.souls === 2 ? "pokonana daje 2 dusze" : "pokonana daje 1 duszę"}
+              {tr("Wycofanie", "Retreat")}:{" "}
+              {c.retreat ? energy.emoji.repeat(c.retreat) : tr("bez kosztu", "free")} ·{" "}
+              {c.souls === 2
+                ? tr("pokonana daje 2 dusze", "knocked out gives 2 souls")
+                : tr("pokonana daje 1 duszę", "knocked out gives 1 soul")}
             </p>
           </>
         ) : (
           <p className="text-sm">{c.text}</p>
         )}
 
-        <p className={cn("text-xs italic", muted)}>„{c.flavor}”</p>
+        <p className={cn("text-xs italic", muted)}>{tr(`„${c.flavor}”`, `“${c.flavor}”`)}</p>
         {showLesson && "lesson" in c && c.lesson && (
           <div className="flex flex-col gap-1 rounded-lg bg-white/10 p-2 text-xs">
             <p>
-              <strong className="text-logo-yellow">Jak kusi:</strong> {c.lesson.tempts}
+              <strong className="text-logo-yellow">{tr("Jak kusi:", "How it tempts:")}</strong>{" "}
+              {c.lesson.tempts}
             </p>
             <p>
-              <strong className="text-logo-yellow">Jak się bronić:</strong> {c.lesson.defend}
+              <strong className="text-logo-yellow">
+                {tr("Jak się bronić:", "How to resist:")}
+              </strong>{" "}
+              {c.lesson.defend}
             </p>
           </div>
         )}
@@ -214,7 +227,7 @@ export function CardFace({
           <span>
             {no && (
               <span className="tabular-nums">
-                <span className="sr-only">Numer </span>
+                <span className="sr-only">{tr("Numer", "Number")} </span>
                 {no} ·{" "}
               </span>
             )}
@@ -227,7 +240,7 @@ export function CardFace({
             {(bonus.hp > 0 || bonus.damage > 0) && c.kind === "character" && (
               <>
                 {" "}
-                (+{bonus.hp} ♥{bonus.damage ? `, +${bonus.damage} obr.` : ""})
+                (+{bonus.hp} ♥{bonus.damage ? `, +${bonus.damage} ${tr("obr.", "dmg")}` : ""})
               </>
             )}
           </span>

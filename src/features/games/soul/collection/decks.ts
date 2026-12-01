@@ -4,6 +4,7 @@
  * `Profile.decks`. Older saves have no slots: their deck simply becomes "Talia 1".
  */
 import type { CardKey, Profile } from "./profile";
+import { tr } from "../i18n/lang";
 
 export const DECK_SLOTS = 3;
 export const MAX_DECK_NAME = 24;
@@ -14,7 +15,7 @@ export interface DeckSlot {
   energy: number;
 }
 
-export const defaultDeckName = (i: number) => `Talia ${i + 1}`;
+export const defaultDeckName = (i: number) => tr(`Talia ${i + 1}`, `Deck ${i + 1}`);
 
 export const activeDeckIndex = (p: Profile) => {
   const i = p.activeDeck ?? 0;

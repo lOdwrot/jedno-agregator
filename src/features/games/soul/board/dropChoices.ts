@@ -18,6 +18,7 @@ import {
   type Game,
   type InPlay,
 } from "../engine/state";
+import { tr } from "../i18n/lang";
 
 export interface DropChoice {
   /** The card shown as the tile to tap. */
@@ -30,8 +31,14 @@ export interface DropChoice {
 function place(g: Game, c: InPlay): string {
   const mine = inPlay(g.players.me).some((x) => x.uid === c.uid);
   const active = g.players[mine ? "me" : "ai"].active?.uid === c.uid;
-  const where = mine ? (active ? "aktywna" : "ławka") : active ? "aktywny rywala" : "ławka rywala";
-  return `${where} · wytrwałość ${hpLeft(g, c)}/${maxHp(g, c)}`;
+  const where = mine
+    ? active
+      ? tr("aktywna", "active")
+      : tr("ławka", "bench")
+    : active
+      ? tr("aktywny rywala", "rival's active")
+      : tr("ławka rywala", "rival's bench");
+  return `${where} · ${tr("wytrwałość", "endurance")} ${hpLeft(g, c)}/${maxHp(g, c)}`;
 }
 
 /** Targets for the hand card `c` (empty when the card needs no target or cannot be played). */
@@ -59,7 +66,7 @@ export function dropChoices(g: Game, c: CardInst): DropChoice[] {
   if (s.effect.k === "council")
     return councilPicks(g, "me").map((p) => ({
       card: p,
-      note: "na ławkę (odrzuć 1 ✨)",
+      note: tr("na ławkę (odrzuć 1 ✨)", "to the bench (discard 1 ✨)"),
       action: { type: "support", uid: c.uid, target: p.uid },
     }));
   if (s.effect.k === "skipEvolve")

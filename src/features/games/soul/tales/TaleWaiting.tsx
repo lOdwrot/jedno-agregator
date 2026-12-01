@@ -1,4 +1,5 @@
 import { Button } from "@/ui";
+import { tr } from "../i18n/lang";
 
 /** Hub card shown only while an unlocked tale has not been finished yet. */
 export function TaleWaiting({ onOpen }: { onOpen: () => void }) {
@@ -13,12 +14,14 @@ export function TaleWaiting({ onOpen }: { onOpen: () => void }) {
       </span>
       <div className="relative min-w-48 flex-1">
         <h3 id="tale-waiting" className="font-display text-lg font-extrabold text-white">
-          Opowieść o świętym czeka
+          {tr("Opowieść o świętym czeka", "A tale of a saint is waiting")}
         </h3>
-        <p className="text-sm text-white/85">Przeczytaj ją i odpowiedz na trzy pytania.</p>
+        <p className="text-sm text-white/85">
+          {tr("Przeczytaj ją i odpowiedz na trzy pytania.", "Read it and answer three questions.")}
+        </p>
       </div>
       <Button className="relative" onClick={onOpen}>
-        Poznaj świętego
+        {tr("Poznaj świętego", "Meet the saint")}
       </Button>
     </section>
   );

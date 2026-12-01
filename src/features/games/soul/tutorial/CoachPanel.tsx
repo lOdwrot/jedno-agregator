@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/ui";
 import type { Game } from "../engine/state";
 import type { Coach } from "./useCoach";
+import { tr } from "../i18n/lang";
 
 /** The tutorial's instructions over the board: what happens, why, and what to do now. */
 export function CoachPanel({ coach, g, busy }: { coach: Coach; g: Game; busy: boolean }) {
@@ -26,20 +27,24 @@ export function CoachPanel({ coach, g, busy }: { coach: Coach; g: Game; busy: bo
     return (
       <div className="absolute inset-x-1 top-1 z-10 flex justify-center md:justify-start">
         <Button size="sm" onClick={() => setOpen(true)} aria-expanded={false}>
-          <span aria-hidden="true">🎓</span> Pokaż wskazówkę
+          <span aria-hidden="true">🎓</span> {tr("Pokaż wskazówkę", "Show the hint")}
         </Button>
       </div>
     );
   return (
     <div
       role="region"
-      aria-label="Samouczek"
+      aria-label={tr("Samouczek", "Tutorial")}
       className="pointer-events-none absolute inset-x-1 top-1 z-10 flex justify-center md:justify-start"
     >
       <div className="pointer-events-auto max-h-[46dvh] w-full max-w-md overflow-y-auto rounded-card bg-surface/95 px-3 py-2 text-ink shadow-lift md:max-h-[80%] md:max-w-[19rem]">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-bold text-ink-muted">
-            <span aria-hidden="true">🎓 </span>Samouczek · krok {coach.index + 1} z {coach.total}
+            <span aria-hidden="true">🎓 </span>
+            {tr(
+              `Samouczek · krok ${coach.index + 1} z ${coach.total}`,
+              `Tutorial · step ${coach.index + 1} of ${coach.total}`,
+            )}
           </p>
           <Button
             size="sm"
@@ -48,7 +53,7 @@ export function CoachPanel({ coach, g, busy }: { coach: Coach; g: Game; busy: bo
             onClick={() => setOpen(false)}
             className="-my-1"
           >
-            Zwiń
+            {tr("Zwiń", "Collapse")}
           </Button>
         </div>
         <div aria-live="polite">
@@ -63,7 +68,9 @@ export function CoachPanel({ coach, g, busy }: { coach: Coach; g: Game; busy: bo
             </p>
           )}
           {step.until && (
-            <p className="mt-2 text-xs text-ink-muted italic">Pomioty wykonują ruch…</p>
+            <p className="mt-2 text-xs text-ink-muted italic">
+              {tr("Pomioty wykonują ruch…", "The fiends are making a move…")}
+            </p>
           )}
           {coach.message && (
             <p className="mt-2 text-sm font-bold text-accent-ink">{coach.message}</p>
@@ -72,7 +79,7 @@ export function CoachPanel({ coach, g, busy }: { coach: Coach; g: Game; busy: bo
         {explain && (
           <div className="mt-2 flex justify-end">
             <Button size="sm" onClick={next}>
-              {step.next ?? "Dalej"}
+              {step.next ?? tr("Dalej", "Next")}
             </Button>
           </div>
         )}

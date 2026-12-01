@@ -3,6 +3,7 @@ import { Button } from "@/ui";
 import { Confetti } from "../../fx/Confetti";
 import { getCard } from "../data/cards";
 import { CardFace } from "../components/CardFace";
+import { tr } from "../i18n/lang";
 
 /**
  * "Zdobyto kartę!": the saint's stained-glass card flies out of the book and fills the screen
@@ -21,10 +22,11 @@ export function TaleCardWon({ cardId, onClose }: { cardId: string; onClose: () =
         className="relative z-10 font-display text-4xl font-extrabold text-white sm:text-5xl"
         aria-live="polite"
       >
-        Zdobyto kartę!
+        {tr("Zdobyto kartę!", "Card won!")}
       </motion.p>
       <p className="relative z-10 text-lg text-white/90">
-        Wszystkie odpowiedzi dobre — <strong>{name}</strong> trafia do Twojej kolekcji.
+        {tr("Wszystkie odpowiedzi dobre —", "All answers right —")} <strong>{name}</strong>{" "}
+        {tr("trafia do Twojej kolekcji.", "goes into your collection.")}
       </p>
       <div className="relative grid w-full place-items-center py-4">
         <span
@@ -46,11 +48,13 @@ export function TaleCardWon({ cardId, onClose }: { cardId: string; onClose: () =
         </motion.div>
       </div>
       <p className="relative z-10 text-white/85">
-        Tę kartę można zdobyć tylko raz. Znajdziesz ją w zakładce Talia, a opowieść możesz przeżyć
-        ponownie w zakładce Opowieści.
+        {tr(
+          "Tę kartę można zdobyć tylko raz. Znajdziesz ją w zakładce Talia, a opowieść możesz przeżyć ponownie w zakładce Opowieści.",
+          "This card can be won only once. You'll find it in the Deck tab, and you can live the tale again in the Tales tab.",
+        )}
       </p>
       <Button size="lg" className="relative z-10" onClick={onClose}>
-        Dziękuję!
+        {tr("Dziękuję!", "Thank you!")}
       </Button>
     </div>
   );

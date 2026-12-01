@@ -12,6 +12,7 @@ import type { Finish, Rarity } from "../data/types";
 import type { DeckList } from "../engine/state";
 import type { PrizeChance } from "../data/opponents";
 import { findPack, PACKS, rollPack, type PackType } from "./packs";
+import { tr } from "../i18n/lang";
 
 /** Collection key: "cardId:finish". */
 export type CardKey = `${string}:${Finish}`;
@@ -192,11 +193,27 @@ export const deckSize = (p: Profile) => p.deck.length + p.energy;
 export function deckProblems(p: Profile): string[] {
   const out: string[] = [];
   if (deckSize(p) !== DECK_SIZE)
-    out.push(`Talia musi mieć dokładnie ${DECK_SIZE} kart (teraz: ${deckSize(p)}).`);
+    out.push(
+      tr(
+        `Talia musi mieć dokładnie ${DECK_SIZE} kart (teraz: ${deckSize(p)}).`,
+        `A deck must have exactly ${DECK_SIZE} cards (now: ${deckSize(p)}).`,
+      ),
+    );
   const basics = p.deck.filter((k) => isBasic(getCard(parseKey(k).cardId))).length;
   if (basics < MIN_BASICS)
-    out.push(`Talia potrzebuje co najmniej ${MIN_BASICS} postaci podstawowych (teraz: ${basics}).`);
-  if (p.energy < 4) out.push("Dodaj co najmniej 4 Łaski — bez nich postacie nie zaatakują.");
+    out.push(
+      tr(
+        `Talia potrzebuje co najmniej ${MIN_BASICS} postaci podstawowych (teraz: ${basics}).`,
+        `A deck needs at least ${MIN_BASICS} basic characters (now: ${basics}).`,
+      ),
+    );
+  if (p.energy < 4)
+    out.push(
+      tr(
+        "Dodaj co najmniej 4 Łaski — bez nich postacie nie zaatakują.",
+        "Add at least 4 Graces — without them your characters can't attack.",
+      ),
+    );
   return out;
 }
 

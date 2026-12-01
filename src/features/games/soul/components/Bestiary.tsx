@@ -16,24 +16,25 @@ import type { Profile } from "../collection/profile";
 import { BestiaryCardDialog } from "./BestiaryCardDialog";
 import { CardArt } from "./CardArt";
 import { CardMini } from "./CardMini";
+import { bi, tr } from "../i18n/lang";
 
 const Counts = ({ t }: { t: Tally }) => (
   <span className="flex flex-wrap gap-x-4 gap-y-1">
     <span>
-      👁️ Spotkane: {t.met} / {t.total}
+      👁️ {tr("Spotkane", "Met")}: {t.met} / {t.total}
     </span>
     <span>
-      📖 Rozpoznane: {t.recognized} / {t.total}
+      📖 {tr("Rozpoznane", "Recognized")}: {t.recognized} / {t.total}
     </span>
   </span>
 );
 
 type Status = "all" | "recognized" | "met" | "unmet";
 const STATUS: { value: Status; label: string }[] = [
-  { value: "all", label: "Wszystkie" },
-  { value: "recognized", label: "📖 Rozpoznane" },
-  { value: "met", label: "👁️ W trakcie" },
-  { value: "unmet", label: "🔒 Nieznane" },
+  bi({ value: "all" as const }, { label: ["Wszystkie", "All"] }),
+  bi({ value: "recognized" as const }, { label: ["📖 Rozpoznane", "📖 Recognized"] }),
+  bi({ value: "met" as const }, { label: ["👁️ W trakcie", "👁️ In progress"] }),
+  bi({ value: "unmet" as const }, { label: ["🔒 Nieznane", "🔒 Unknown"] }),
 ];
 const keep: Record<Status, (e: BestiaryEntry) => boolean> = {
   all: () => true,
@@ -47,8 +48,14 @@ function Locked({ entry }: { entry: BestiaryEntry }) {
   const no = formatBestiaryNumber(entry.number);
   const { card, seen } = entry;
   const label = seen
-    ? `Nr ${no}: ${card.name} — zablokowana, spotkana ${seen} z ${RECOGNIZE_AT} razy`
-    : `Nr ${no} — tej pokusy jeszcze nie spotkałeś`;
+    ? tr(
+        `Nr ${no}: ${card.name} — zablokowana, spotkana ${seen} z ${RECOGNIZE_AT} razy`,
+        `No. ${no}: ${card.name} — locked, met ${seen} of ${RECOGNIZE_AT} times`,
+      )
+    : tr(
+        `Nr ${no} — tej pokusy jeszcze nie spotkałeś`,
+        `No. ${no} — you haven't met this temptation yet`,
+      );
   return (
     <div
       role="img"
@@ -102,7 +109,10 @@ function Open({ entry, onOpen }: { entry: BestiaryEntry; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Nr ${no}: ${entry.card.name} — rozpoznana. Obejrzyj z bliska.`}
+      aria-label={tr(
+        `Nr ${no}: ${entry.card.name} — rozpoznana. Obejrzyj z bliska.`,
+        `No. ${no}: ${entry.card.name} — recognized. Take a closer look.`,
+      )}
       className="group relative block aspect-[5/7] w-full rounded-card"
     >
       <span className="relative block size-full transition-transform group-hover:-translate-y-1 group-hover:scale-[1.03]">
@@ -135,13 +145,15 @@ export function Bestiary({ profile }: { profile: Profile }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex max-w-3xl flex-col gap-3 rounded-card bg-surface p-5 shadow-card">
-        <h3 className="font-display text-lg font-extrabold text-navy">Bestiariusz pokus</h3>
+        <h3 className="font-display text-lg font-extrabold text-navy">
+          {tr("Bestiariusz pokus", "Bestiary of Temptations")}
+        </h3>
         <p className="rounded-lg bg-navy px-4 py-3 text-sm font-bold text-white">
           <Counts t={all} />
         </p>
         <div
           role="progressbar"
-          aria-label="Rozpoznane pokusy"
+          aria-label={tr("Rozpoznane pokusy", "Recognized temptations")}
           aria-valuemin={0}
           aria-valuemax={BESTIARY_SIZE}
           aria-valuenow={all.recognized}
@@ -153,37 +165,41 @@ export function Bestiary({ profile }: { profile: Profile }) {
           />
         </div>
         <p className="text-ink">
-          Pomioty w tej grze rzadko kuszą czymś wielkim i strasznym. Częściej podsuwają drobiazgi:
-          „jeszcze pięć minut”, jeszcze jeden filmik, jedną plotkę, porównanie z kimś. Właśnie
-          dlatego są groźne — małe kroki łatwo przeoczyć.
+          {tr(
+            "Pomioty w tej grze rzadko kuszą czymś wielkim i strasznym. Częściej podsuwają drobiazgi: „jeszcze pięć minut”, jeszcze jeden filmik, jedną plotkę, porównanie z kimś. Właśnie dlatego są groźne — małe kroki łatwo przeoczyć.",
+            "The fiends in this game rarely tempt with something big and scary. More often they slip in trifles: “five more minutes”, one more video, a bit of gossip, a comparison with someone. That's exactly why they're dangerous — small steps are easy to miss.",
+          )}
         </p>
         <p className="text-sm text-ink-muted">
-          Każda pokusa ma swój numer. Karta jest zablokowana, dopóki jej nie rozpoznasz — gdy
-          spotkasz ją w walce {RECOGNIZE_AT} razy, odblokujesz ją: dotknij jej, aby wziąć ją do
-          ręki, obejrzeć pod różnymi kątami i dowiedzieć się, jak kusi i jak się bronić.
+          {tr(
+            `Każda pokusa ma swój numer. Karta jest zablokowana, dopóki jej nie rozpoznasz — gdy spotkasz ją w walce ${RECOGNIZE_AT} razy, odblokujesz ją: dotknij jej, aby wziąć ją do ręki, obejrzeć pod różnymi kątami i dowiedzieć się, jak kusi i jak się bronić.`,
+            `Every temptation has its number. A card stays locked until you recognize it — once you meet it in battle ${RECOGNIZE_AT} times, it unlocks: tap it to pick it up, look at it from every angle and learn how it tempts and how to resist it.`,
+          )}
         </p>
         <p className="text-sm text-ink-muted">
-          Inspiracja: C.S. Lewis, „Listy starego diabła do młodego” — książka, w której doświadczony
-          diabeł radzi bratankowi, jak odciągnąć człowieka od Boga. Czytana „na odwrót” jest
-          świetnym poradnikiem duchowej walki. Teksty w grze są nasze, a wuj Siarkowąs i Smołek to
-          postacie wymyślone dla tej gry.
+          {tr(
+            "Inspiracja: C.S. Lewis, „Listy starego diabła do młodego” — książka, w której doświadczony diabeł radzi bratankowi, jak odciągnąć człowieka od Boga. Czytana „na odwrót” jest świetnym poradnikiem duchowej walki. Teksty w grze są nasze, a wuj Siarkowąs i Smołek to postacie wymyślone dla tej gry.",
+            "Inspiration: C.S. Lewis, “The Screwtape Letters” — a book in which an experienced devil advises his nephew how to lead a person away from God. Read “backwards”, it's a great guide to spiritual combat. The texts in the game are our own, and Uncle Brimstache and Tarling are characters made up for this game.",
+          )}
         </p>
       </div>
       {all.met === 0 && (
         <p className="max-w-3xl rounded-card bg-surface p-5 text-ink shadow-card">
-          Nie spotkałeś jeszcze żadnej pokusy. Stań do walki — każda karta, którą zagra przeciwnik,
-          trafi do bestiariusza.
+          {tr(
+            "Nie spotkałeś jeszcze żadnej pokusy. Stań do walki — każda karta, którą zagra przeciwnik, trafi do bestiariusza.",
+            "You haven't met any temptation yet. Go into battle — every card the opponent plays will go into the bestiary.",
+          )}
         </p>
       )}
       <div className="flex flex-col gap-2">
         <ChipGroup
-          label="Pokaż pokusy"
+          label={tr("Pokaż pokusy", "Show temptations")}
           value={status}
           onChange={(v) => setStatus((v as Status | null) ?? "all")}
           options={STATUS}
         />
         <ChipGroup
-          label="Rodzaj karty"
+          label={tr("Rodzaj karty", "Card type")}
           allowClear
           value={kind}
           onChange={(v) => setKind(v as BestiaryKind | null)}
@@ -203,7 +219,9 @@ export function Bestiary({ profile }: { profile: Profile }) {
           ))}
         </ul>
       ) : (
-        <p className="text-ink-muted">Nie ma tu jeszcze żadnej karty.</p>
+        <p className="text-ink-muted">
+          {tr("Nie ma tu jeszcze żadnej karty.", "No cards here yet.")}
+        </p>
       )}
       <BestiaryCardDialog
         entries={recognized}

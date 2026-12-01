@@ -2,6 +2,7 @@
 import { getCard, isCharacter } from "../data/cards";
 import { emit } from "./events";
 import { draw, nameOf, say, shuffle, type Game, type PlayerId } from "./state";
+import { tr } from "../i18n/lang";
 
 /** Keep the revealed top card, or discard it and draw the next one (Trekking Shoes). */
 export function resolvePeek(g: Game, pid: PlayerId, keep: boolean): boolean {
@@ -17,9 +18,9 @@ export function resolvePeek(g: Game, pid: PlayerId, keep: boolean): boolean {
     say(
       g,
       pid,
-      `Bierzesz do ręki: ${nameOf(card!)}.`,
-      "Pomioty biorą kartę do ręki.",
-      (n) => `${n} bierze kartę do ręki.`,
+      tr(`Bierzesz do ręki: ${nameOf(card!)}.`, `You take ${nameOf(card!)} into your hand.`),
+      tr("Pomioty biorą kartę do ręki.", "The fiends take the card into their hand."),
+      (n) => tr(`${n} bierze kartę do ręki.`, `${n} takes the card into their hand.`),
     );
     emit(g, { t: "peek", pid, uid: card!.uid, kept: true });
     return true;
@@ -28,9 +29,19 @@ export function resolvePeek(g: Game, pid: PlayerId, keep: boolean): boolean {
   say(
     g,
     pid,
-    `Odrzucasz: ${nameOf(card!)} i dobierasz kolejną kartę.`,
-    `Pomioty odrzucają: ${nameOf(card!)} i dobierają kolejną kartę.`,
-    (n) => `${n} odrzuca: ${nameOf(card!)} i dobiera kolejną kartę.`,
+    tr(
+      `Odrzucasz: ${nameOf(card!)} i dobierasz kolejną kartę.`,
+      `You discard ${nameOf(card!)} and draw another card.`,
+    ),
+    tr(
+      `Pomioty odrzucają: ${nameOf(card!)} i dobierają kolejną kartę.`,
+      `The fiends discard ${nameOf(card!)} and draw another card.`,
+    ),
+    (n) =>
+      tr(
+        `${n} odrzuca: ${nameOf(card!)} i dobiera kolejną kartę.`,
+        `${n} discards ${nameOf(card!)} and draws another card.`,
+      ),
   );
   emit(g, { t: "peek", pid, uid: card!.uid, kept: false });
   draw(g, pid, 1);
@@ -58,9 +69,13 @@ export function resolveSearch(g: Game, pid: PlayerId, discard: number[], pick: n
   say(
     g,
     pid,
-    `Do ręki trafia: ${nameOf(card)}.`,
-    `Pomioty biorą z talii: ${nameOf(card)}.`,
-    (n) => `${n} bierze z talii: ${nameOf(card)}.`,
+    tr(`Do ręki trafia: ${nameOf(card)}.`, `${nameOf(card)} goes into your hand.`),
+    tr(
+      `Pomioty biorą z talii: ${nameOf(card)}.`,
+      `The fiends take ${nameOf(card)} from their deck.`,
+    ),
+    (n) =>
+      tr(`${n} bierze z talii: ${nameOf(card)}.`, `${n} takes ${nameOf(card)} from their deck.`),
   );
   return true;
 }

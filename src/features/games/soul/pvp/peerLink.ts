@@ -6,6 +6,7 @@
 import type { DataConnection, Peer as PeerType, PeerOptions } from "peerjs";
 import { Listeners, type Link } from "./link";
 import { asMsg } from "./protocol";
+import { tr } from "../i18n/lang";
 
 const PREFIX = "jedno-wod-";
 const TIMEOUT = 15000;
@@ -35,10 +36,19 @@ async function newPeer(id?: string): Promise<PeerType> {
 
 const message = (type: string) =>
   type === "peer-unavailable"
-    ? "Nie ma gry o takim kodzie. Sprawdź cyfry i czy gospodarz nadal czeka."
+    ? tr(
+        "Nie ma gry o takim kodzie. Sprawdź cyfry i czy gospodarz nadal czeka.",
+        "There's no game with this code. Check the digits and whether the host is still waiting.",
+      )
     : type === "browser-incompatible"
-      ? "Ta przeglądarka nie obsługuje gry przez sieć (WebRTC)."
-      : "Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.";
+      ? tr(
+          "Ta przeglądarka nie obsługuje gry przez sieć (WebRTC).",
+          "This browser doesn't support playing over the network (WebRTC).",
+        )
+      : tr(
+          "Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.",
+          "Couldn't connect. Check your internet connection and try again.",
+        );
 
 /** Wraps an open PeerJS data connection. `peer` is destroyed together with the link. */
 function wrap(conn: DataConnection, peer: PeerType): Link {
@@ -111,7 +121,9 @@ export async function hostGame(onGuest: (link: Link) => void): Promise<Hosting> 
     });
     return { code, cancel: () => !taken && peer.destroy() };
   }
-  throw new LinkError("Nie udało się założyć gry. Spróbuj jeszcze raz.");
+  throw new LinkError(
+    tr("Nie udało się założyć gry. Spróbuj jeszcze raz.", "Couldn't create the game. Try again."),
+  );
 }
 
 /** Joins the game with the given code. */

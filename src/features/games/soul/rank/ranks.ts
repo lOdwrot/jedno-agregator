@@ -1,3 +1,5 @@
+import { overlay } from "../i18n/lang";
+
 /** Rank ladder of "Walka o duszę": every rank has a patron (picture from `data/art.ts`) and a short story. */
 export interface Patron {
   /** Key of the picture in `data/art.ts` / `public/soul/art`. */
@@ -185,3 +187,157 @@ export const RANKS: readonly Rank[] = [
     },
   },
 ];
+
+/** English names and patron texts, in the order of `RANKS`. */
+const RANKS_EN: { name: string; patron: Omit<Patron, "art"> }[] = [
+  {
+    name: "Catechumen",
+    patron: {
+      name: "St. Adalbert",
+      life: "c. 956–997",
+      feast: "23 April",
+      motto: "The first to bring the Gospel to the banks of the Motława.",
+      bio: [
+        "A bishop of Prague who chose the path of a missionary. In 997 he came to Gdańsk and baptised many of its inhabitants — the oldest mention of our city.",
+        "He went on to the Prussians and died a martyr there. He is the principal patron of Poland — the guardian of those just starting out on the way of faith.",
+      ],
+    },
+  },
+  {
+    name: "Altar Server",
+    patron: {
+      name: "St. Pius X",
+      life: "1835–1914",
+      feast: "21 August",
+      motto: "To restore all things in Christ.",
+      bio: [
+        "The son of a village postman from Riese, he became pope but lived modestly to the end.",
+        "He let children receive Holy Communion from around the age of seven and encouraged everyone to receive it often. That's why he is a close patron of First Communion children and altar servers.",
+      ],
+    },
+  },
+  {
+    name: "Lector",
+    patron: {
+      name: "St. Gregory the Great",
+      life: "c. 540–604",
+      feast: "3 September",
+      motto: "Servant of the servants of God.",
+      bio: [
+        "Pope and Doctor of the Church, an excellent preacher — his homilies on the Gospel were read throughout the Middle Ages. Gregorian chant takes its name from him.",
+        "He sent missionaries to England and was the first to call the pope “the servant of the servants of God”. He shows that reading the Word is service, not showing off.",
+      ],
+    },
+  },
+  {
+    name: "Knight of the Immaculata",
+    patron: {
+      name: "St. Maximilian Maria Kolbe",
+      life: "1894–1941",
+      feast: "14 August",
+      motto: "Only love creates.",
+      bio: [
+        "A Franciscan, founder of Niepokalanów and the Knights of the Immaculata. He published newspapers, built a radio station and dreamed that the Good News would reach everyone.",
+        "In the Auschwitz camp he freely gave his life for a fellow prisoner, Franciszek Gajowniczek, a father of a family. Patron of hard times and of media people.",
+      ],
+    },
+  },
+  {
+    name: "Witness to the Truth",
+    patron: {
+      name: "Bl. Fr. Jerzy Popiełuszko",
+      life: "1947–1984",
+      feast: "19 October",
+      motto: "Overcome evil with good.",
+      bio: [
+        "Chaplain of “Solidarity” who celebrated Masses for the Homeland in Warsaw under martial law. He spoke of truth, dignity and forgiveness, never of revenge.",
+        "Murdered by officers of the Security Service, declared blessed in 2010. He teaches courage without hatred.",
+      ],
+    },
+  },
+  {
+    name: "Hermit",
+    patron: {
+      name: "St. Celestine V",
+      life: "c. 1210–1296",
+      feast: "19 May",
+      motto: "A silence in which God can be heard.",
+      bio: [
+        "A hermit from the mountains of Abruzzo who was unexpectedly elected pope in 1294.",
+        "After a few months he freely gave up the office to return to prayer and silence. His humility reminds us that the most important battle is fought in the heart.",
+      ],
+    },
+  },
+  {
+    name: "Sower of Peace",
+    patron: {
+      name: "St. John XXIII",
+      life: "1881–1963",
+      feast: "11 October",
+      motto: "Obedience and peace.",
+      bio: [
+        "Called “the good pope” — cheerful, warm-hearted, with a sense of humour. He called the Second Vatican Council to open the Church's windows to the world.",
+        "In the encyclical “Pacem in terris” he wrote that peace is built on truth, justice, love and freedom.",
+      ],
+    },
+  },
+  {
+    name: "Hetman",
+    patron: {
+      name: "Bl. Innocent XI",
+      life: "1611–1689",
+      feast: "12 August",
+      motto: "Together defend what is precious.",
+      bio: [
+        "The pope who united Christian rulers in the Holy League and supported King Jan III Sobieski before the Relief of Vienna in 1683.",
+        "He himself lived very modestly and fought nepotism and extravagance at the papal court. Patron of those who lead others.",
+      ],
+    },
+  },
+  {
+    name: "Defender of the Gates",
+    patron: {
+      name: "St. Leo the Great",
+      life: "d. 461",
+      feast: "10 November",
+      motto: "Christian, recognise your dignity.",
+      bio: [
+        "Pope and Doctor of the Church. In 452 he went out without an army to meet Attila and persuaded him to turn back from Rome. A few years later he won from the Vandals the sparing of the city's people.",
+        "The Council of Chalcedon received his letter on the two natures of Christ with the words: “Peter has spoken through Leo”.",
+      ],
+    },
+  },
+  {
+    name: "Shepherd",
+    patron: {
+      name: "St. John Paul II",
+      life: "1920–2005",
+      feast: "22 October",
+      motto: "Be not afraid!",
+      bio: [
+        "Karol Wojtyła from Wadowice — actor, labourer, priest, bishop of Kraków and pope from 1978. He visited over a hundred countries and started World Youth Day.",
+        "At Westerplatte in 1987 he told the young: “Each of you, young friends, also finds in life some Westerplatte of your own”.",
+      ],
+    },
+  },
+  {
+    name: "Rock",
+    patron: {
+      name: "St. Peter the Apostle",
+      life: "d. c. 64–67",
+      feast: "29 June",
+      motto: "You are Peter, the Rock.",
+      bio: [
+        "A fisherman from Galilee whom Jesus made a fisher of men. He walked on water and then began to sink; he denied Him three times and then three times confessed: “Lord, You know that I love You”.",
+        "The first pope, crucified in Rome. The highest rank reminds us that a rock isn't someone who never falls, but someone who always comes back.",
+      ],
+    },
+  },
+];
+
+RANKS.forEach((r, i) => {
+  const en = RANKS_EN[i];
+  if (!en) return;
+  overlay(r, { name: en.name });
+  overlay(r.patron, en.patron);
+});

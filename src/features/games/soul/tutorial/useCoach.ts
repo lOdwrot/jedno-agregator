@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { Action } from "../engine/actions";
 import type { Game } from "../engine/state";
 import type { TutorialStep } from "./steps";
+import { tr } from "../i18n/lang";
 
 /** A guided duel: the steps and how the demons play while the player is being led. */
 export interface TutorialScript {
@@ -29,9 +30,18 @@ export interface Coach {
   aiMove?: (g: Game) => Action | null;
 }
 
-const READ_FIRST = "Najpierw przeczytaj wskazówkę i stuknij przycisk pod nią.";
-const NOT_NOW = "To jeszcze nie ten ruch — zrób to, co pokazuje wskazówka 👉.";
-const WAIT = "Poczekaj, aż pomioty skończą swój ruch.";
+const READ_FIRST = () =>
+  tr(
+    "Najpierw przeczytaj wskazówkę i stuknij przycisk pod nią.",
+    "First read the hint and tap the button under it.",
+  );
+const NOT_NOW = () =>
+  tr(
+    "To jeszcze nie ten ruch — zrób to, co pokazuje wskazówka 👉.",
+    "That's not the move yet — do what the hint shows 👉.",
+  );
+const WAIT = () =>
+  tr("Poczekaj, aż pomioty skończą swój ruch.", "Wait for the fiends to finish their move.");
 
 /** Step-by-step guide of the tutorial duel (inactive without a script). */
 export function useCoach(script: TutorialScript | undefined): Coach {
@@ -46,8 +56,8 @@ export function useCoach(script: TutorialScript | undefined): Coach {
   const check = useCallback(
     (g: Game, a: Action): string | null => {
       if (!step) return null;
-      if (step.expect) return step.expect(g, a) ? null : NOT_NOW;
-      return step.until ? WAIT : READ_FIRST;
+      if (step.expect) return step.expect(g, a) ? null : NOT_NOW();
+      return step.until ? WAIT() : READ_FIRST();
     },
     [step],
   );

@@ -5,6 +5,7 @@ import type { CardInst } from "../engine/state";
 import { DUEL_CARD_PANEL, DuelCardDetail } from "./DuelCardDetail";
 import { CardMini } from "./CardMini";
 import { groupDiscard } from "./discardGroups";
+import { tr } from "../i18n/lang";
 
 /**
  * A look at one discard pile: every card from the top down, identical cards merged ("×3")
@@ -40,7 +41,10 @@ export function DiscardDialog({
         detail
           ? undefined
           : pile.length
-            ? `${pile.length} ${cardsWord(pile.length)}, od ostatnio odrzuconej. Dotknij karty, aby zobaczyć szczegóły.`
+            ? tr(
+                `${pile.length} ${cardsWord(pile.length)}, od ostatnio odrzuconej. Dotknij karty, aby zobaczyć szczegóły.`,
+                `${pile.length} ${pile.length === 1 ? "card" : "cards"}, most recently discarded first. Tap a card to see its details.`,
+              )
             : undefined
       }
       size={detail ? "lg" : "md"}
@@ -49,7 +53,7 @@ export function DiscardDialog({
       {detail ? (
         <DuelCardDetail cardId={detail.cardId} finish={detail.finish} showLesson={lessons}>
           <Button variant="navy" fullWidth onClick={() => setDetail(null)}>
-            Wróć do stosu
+            {tr("Wróć do stosu", "Back to the pile")}
           </Button>
         </DuelCardDetail>
       ) : (
@@ -62,7 +66,10 @@ export function DiscardDialog({
                   <li key={card.uid} className="relative">
                     <button
                       type="button"
-                      aria-label={`Szczegóły karty: ${name}${count > 1 ? `, ${count} sztuki` : ""}`}
+                      aria-label={tr(
+                        `Szczegóły karty: ${name}${count > 1 ? `, ${count} sztuki` : ""}`,
+                        `Card details: ${name}${count > 1 ? `, ${count} copies` : ""}`,
+                      )}
                       onClick={() => setDetail(card)}
                       className="block aspect-[5/7] w-full rounded-card transition-transform hover:scale-[1.02]"
                     >
@@ -81,10 +88,10 @@ export function DiscardDialog({
               })}
             </ol>
           ) : (
-            <p>Stos odrzuconych jest pusty.</p>
+            <p>{tr("Stos odrzuconych jest pusty.", "The discard pile is empty.")}</p>
           )}
           <Button fullWidth onClick={close}>
-            Zamknij
+            {tr("Zamknij", "Close")}
           </Button>
         </div>
       )}

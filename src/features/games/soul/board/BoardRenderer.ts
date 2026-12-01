@@ -10,6 +10,7 @@ import { palette } from "./palette";
 import { playFrame } from "./playFrame";
 import { Table } from "./table";
 import { ease, Tweener } from "./tween";
+import { tr } from "../i18n/lang";
 
 export interface Highlights {
   playable: number[];
@@ -215,10 +216,19 @@ export class BoardRenderer {
     return this.sprites.get(key);
   }
 
+  /** The language changed: redraw every card face and the table labels in it. */
+  relabel() {
+    for (const sp of this.sprites.values()) sp.redraw();
+    this.table.relabel();
+    if (this.state) this.table.update(this.state);
+  }
+
   setThinking(on: boolean, g?: Game) {
     this.table.thinking.visible = on;
     if (on && g && this.table.theme !== "infernal")
-      this.table.thinking.text = g.pvp ? "rywal myśli…" : "pomioty kombinują…";
+      this.table.thinking.text = g.pvp
+        ? tr("rywal myśli…", "the rival is thinking…")
+        : tr("pomioty kombinują…", "the fiends are scheming…");
   }
 
   setHover(key: number | null) {

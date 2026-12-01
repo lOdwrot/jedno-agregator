@@ -7,7 +7,7 @@ import type { Action } from "../engine/actions";
 import type { DeckList, Game, PlayerId } from "../engine/state";
 
 /** Bump when the engine or the messages change — older clients are turned away politely. */
-export const PROTOCOL = 15;
+export const PROTOCOL = 16;
 
 export type Msg =
   /** guest → host, right after connecting */
@@ -76,7 +76,8 @@ export const cleanName = (s: unknown, fallback: string) =>
 
 /** FNV-1a of the serialized game — both browsers must arrive at the same state after each move. */
 export function hashGame(g: Game): number {
-  const s = JSON.stringify(g);
+  // log lines and the end reason are written in each player's own language — not part of the rules state
+  const s = JSON.stringify(g, (k, v: unknown) => (k === "log" || k === "reason" ? undefined : v));
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);

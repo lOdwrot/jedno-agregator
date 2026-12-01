@@ -3,6 +3,7 @@ import { Button, Dialog } from "@/ui";
 import type { Game } from "../engine/state";
 import { DuelView } from "../components/DuelView";
 import { newPvpGame, type Session } from "./session";
+import { tr } from "../i18n/lang";
 
 interface Props {
   session: Session;
@@ -39,10 +40,14 @@ export function PvpDuel({ session, onExit }: Props) {
         setGame((p) => ({ g: m.game, key: p.key + 1 }));
       }
       if (m.t === "rematch" && role === "host") setRematch("wanted");
-      if (m.t === "bye") setGone(`${rival} opuszcza pojedynek.`);
+      if (m.t === "bye") setGone(tr(`${rival} opuszcza pojedynek.`, `${rival} leaves the duel.`));
     });
     const offClose = link.onClose(() =>
-      setGone((g) => g ?? "Połączenie z rywalem zostało przerwane."),
+      setGone(
+        (g) =>
+          g ??
+          tr("Połączenie z rywalem zostało przerwane.", "The connection to the rival was lost."),
+      ),
     );
     return () => {
       off();
@@ -74,7 +79,7 @@ export function PvpDuel({ session, onExit }: Props) {
       net={net}
       frozen={!!gone}
       onOver={setOver}
-      exitLabel="Opuść pojedynek"
+      exitLabel={tr("Opuść pojedynek", "Leave the duel")}
       onExit={leave}
       notice={
         gone && (
@@ -84,7 +89,7 @@ export function PvpDuel({ session, onExit }: Props) {
           >
             <p className="font-bold text-navy">{gone}</p>
             <Button className="mt-3" onClick={onExit}>
-              Wróć do menu
+              {tr("Wróć do menu", "Back to the menu")}
             </Button>
           </div>
         )
@@ -95,27 +100,36 @@ export function PvpDuel({ session, onExit }: Props) {
           <Dialog
             open
             onClose={leave}
-            title={won ? "🕊️ Wygrana!" : `Tym razem lepszy był(a) ${rival}`}
+            title={
+              won
+                ? tr("🕊️ Wygrana!", "🕊️ Victory!")
+                : tr(`Tym razem lepszy był(a) ${rival}`, `${rival} was better this time`)
+            }
             size="sm"
           >
             <div className="flex flex-col gap-3 text-center">
               <p className="text-ink">{over.reason}</p>
               {rematch === "wanted" && (
                 <p className="font-bold text-navy" role="status">
-                  {rival} chce zagrać jeszcze raz!
+                  {tr(`${rival} chce zagrać jeszcze raz!`, `${rival} wants to play again!`)}
                 </p>
               )}
               {rematch === "asked" ? (
                 <p className="text-ink-muted" role="status">
-                  Czekamy, aż {rival} rozda nową partię…
+                  {tr(
+                    `Czekamy, aż ${rival} rozda nową partię…`,
+                    `Waiting for ${rival} to deal a new game…`,
+                  )}
                 </p>
               ) : (
                 <Button size="lg" onClick={again}>
-                  {role === "host" ? "Rewanż" : "Poproś o rewanż"}
+                  {role === "host"
+                    ? tr("Rewanż", "Rematch")
+                    : tr("Poproś o rewanż", "Ask for a rematch")}
                 </Button>
               )}
               <Button variant="ghost" onClick={leave}>
-                Wróć do menu
+                {tr("Wróć do menu", "Back to the menu")}
               </Button>
             </div>
           </Dialog>
