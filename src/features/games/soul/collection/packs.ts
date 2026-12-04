@@ -1,11 +1,12 @@
 /** Booster editions: each pack has its own look, price and odds. */
 import { COLLECTIBLE, isPopeCard } from "../data/cards";
+import { CAMINO_IDS, PILGRIM } from "../data/camino";
 import type { CardDef, Finish, Rarity } from "../data/types";
 import { keyOf, type CardKey } from "./profile";
 import { overlay } from "../i18n/lang";
 
 export type PackId =
-  "wspolnota" | "swieci" | "papieze" | "zakrystia" | "witraze" | "skarbiec" | "rozeta";
+  "wspolnota" | "swieci" | "papieze" | "camino" | "zakrystia" | "witraze" | "skarbiec" | "rozeta";
 
 export interface PackType {
   id: PackId;
@@ -77,6 +78,25 @@ export const PACKS: readonly PackType[] = [
       rareInUncommonSlot: 0.25,
       // every pope evolves from the candidate — this pack always brings one, often gilded or stained
       first: { id: "kandydat", finish: { stained: 0.15, gilded: 0.35 } },
+    },
+  },
+  {
+    id: "camino",
+    name: "Szlak Jakubowy",
+    subtitle: "Camino de Santiago",
+    sticker: "Pewny pielgrzym Camino!",
+    price: 180,
+    art: "compostela",
+    emoji: "🐚",
+    foil: "from-logo-yellow via-logo-blue to-logo-yellow",
+    odds: {
+      // the legendary slot draws only St. James or the cathedral
+      legendary: 0.35,
+      legendaryPool: (c) => CAMINO_IDS.has(c.id),
+      rareInUncommonSlot: 0.25,
+      // the rare slot gives Botafumeiro / Camino de Santiago 70% of the time
+      pool: (c) => CAMINO_IDS.has(c.id) && c.rarity === "rare",
+      first: { id: PILGRIM, finish: { stained: 0.05, gilded: 0.2 } },
     },
   },
   {
@@ -153,6 +173,11 @@ const PACKS_EN: Record<PackId, Pick<PackType, "name" | "subtitle" | "sticker">> 
     name: "Popes of the Ages",
     subtitle: "From St. Peter to Francis",
     sticker: "40% chance of a pope!",
+  },
+  camino: {
+    name: "The Way of St. James",
+    subtitle: "Camino de Santiago",
+    sticker: "A sure Camino pilgrim!",
   },
   zakrystia: {
     name: "Sacristy and Shrines",

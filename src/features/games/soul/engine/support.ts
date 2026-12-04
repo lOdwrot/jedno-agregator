@@ -5,6 +5,7 @@ import { addStatus, discardEnergy, healAll, placeRule } from "./combat";
 import { recoverPick } from "./aiSearch";
 import { emit } from "./events";
 import {
+  alliesInPlay,
   charDef,
   choicePending,
   coin,
@@ -146,6 +147,10 @@ export function canPlaySupport(g: Game, pid: PlayerId, card: CardInst): boolean 
     case "cleanse":
     case "fullHeal":
       return !!a && (a.damage > 0 || a.statuses.length > 0);
+    case "censer":
+      return inPlay(me).some((c) => c.damage > 0) || (a?.statuses.length ?? 0) > 0;
+    case "gather":
+      return me.deck.length > 0;
     case "shield":
       return !!a;
     case "discardOppEnergy":
@@ -304,6 +309,35 @@ export function playSupport(
       emit(g, { t: "cleanse", uids: [a!.uid] });
       healAll(g, [a!], e.heal);
       break;
+    case "censer": {
+      const n = e.n + e.per * alliesInPlay(g, pid, e.ids);
+      if (a?.statuses.length) {
+        a.statuses = [];
+        emit(g, { t: "cleanse", uids: [a.uid] });
+      }
+      healAll(g, inPlay(me), n);
+      log(
+        g,
+        tr(`Każda postać odzyskuje do ${n} wytrwałości.`, `Every character heals up to ${n}.`),
+      );
+      break;
+    }
+    case "gather": {
+      const room = Math.min(e.n, BENCH_SIZE - me.bench.length);
+      const picks = me.deck.filter((c) => e.ids.includes(c.cardId)).slice(0, Math.max(0, room));
+      me.deck = me.deck.filter((c) => !picks.includes(c));
+      for (const pick of picks) {
+        me.bench.push(toInPlay(pick, g.turnNo));
+        log(g, tr(`Na ławkę wchodzi: ${nameOf(pick)}.`, `${nameOf(pick)} joins the bench.`));
+        emit(g, { t: "bench", pid, uid: pick.uid });
+      }
+      if (picks.length) {
+        shuffle(g, me.deck);
+        emit(g, { t: "shuffle", pid });
+      }
+      draw(g, pid, alliesInPlay(g, pid, e.ids));
+      break;
+    }
     case "fullHeal":
       a!.statuses = [];
       emit(g, { t: "cleanse", uids: [a!.uid] });

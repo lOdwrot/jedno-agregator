@@ -558,6 +558,48 @@ export const CARDS_EN_PARISH: Record<string, CardEn> = {
     f: "Saul left Jerusalem as a basic. He fell off the horse as Paul — no intermediate stage.",
     t: "Put a stage 2 evolution from your hand onto your basic character (in play since at least the previous turn) — skipping stage 1. Not on a player's first turn.",
   },
+  peregrino: {
+    n: "Camino Pilgrim",
+    s: "with a scallop shell on the backpack",
+    f: "Set off from Saint-Jean-Pied-de-Port with a 12-kilo backpack. Carried 6 to Santiago. The rest were “just in case” things.",
+    a: [
+      ["Buen Camino!", "+10 for each of your other Camino Pilgrims in play."],
+      ["A 30 km Stage", "+30 if St. James the Apostle is in your play."],
+    ],
+  },
+  jakub: {
+    n: "St. James the Apostle",
+    s: "Son of Thunder, patron of pilgrims",
+    f: "With Jesus on Mount Tabor, in the Garden of Olives and… on every shell milestone from the Pyrenees to Finisterre.",
+    a: [
+      ["To the Ends of the Earth", "Draw 1 card."],
+      ["Son of Thunder", "+30 for each of your Camino Pilgrims in play."],
+    ],
+    ab: [
+      "Patron of Pilgrims",
+      "Works from the bench too: each of your Camino Pilgrims has +30 endurance.",
+    ],
+  },
+  camino: {
+    n: "Camino de Santiago",
+    f: "Yellow arrows lead the way for 800 km. Every pilgrim still takes one wrong turn — to get coffee.",
+    t: "Camino Pilgrims and St. James the Apostle (the rival's too) deal +20 damage and retreat for free.",
+  },
+  compostela: {
+    n: "Santiago de Compostela Cathedral",
+    f: "Whoever walks through the Portico of Glory forgets the blisters. For a moment. Then the stairs to the Apostle's tomb remind them.",
+    t: "Camino Pilgrims and St. James the Apostle (the rival's too) have +30 endurance and heal 20 at the end of their player's turn.",
+  },
+  botafumeiro: {
+    n: "Botafumeiro",
+    f: "53 kilos of silver and incense, 8 tiraboleiros and a flight under the vault at 68 km/h. They say it was once meant to drown out the smell of pilgrims.",
+    t: "Each of your characters heals 20, +10 for each Camino Pilgrim and St. James the Apostle in your play. Remove all statuses from your active character.",
+  },
+  albergue: {
+    n: "A Night at the Albergue de Peregrinos",
+    f: "Bunk beds, 40 sleeping bags, one shower and a choir of snorers in six languages. The best night of your life.",
+    t: "Put up to 2 Camino Pilgrims from your deck onto your bench. Then draw 1 card for each Camino Pilgrim in your play.",
+  },
   laska: {
     n: "Grace",
     f: "Free. Always. It's hard to get your head around.",

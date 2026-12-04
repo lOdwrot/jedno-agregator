@@ -1,3 +1,4 @@
+import { CAMINO_CARDS } from "./camino";
 import { ORDERS_CARDS } from "./orders";
 import type { CardDef } from "./types";
 
@@ -1537,6 +1538,7 @@ export const PARISH_CARDS: CardDef[] = [
       "Barokowa katedra na wzgórzu nad Lwowem. Na szczycie fasady św. Jerzy wciąż dobija smoka.",
   },
   ...ORDERS_CARDS,
+  ...CAMINO_CARDS,
   // ── Energy (unlimited, not in boosters) ─────────────────────────────────────
   {
     id: "laska",

@@ -14,6 +14,7 @@ import { aiSearch, searchPick } from "./aiSearch";
 import {
   applyDefense,
   attackCost,
+  allyDamage,
   bonusDamage,
   energyNeed,
   fuelMax,
@@ -70,7 +71,8 @@ function canKO(g: Game, pid: PlayerId, target: InPlay): boolean {
   return charDef(a).attacks.some((atk) => {
     if (a.energy < attackCost(g, pid, atk) || atk.damage <= 0) return false;
     if (popeBane(atk, target)) return true;
-    const dmg = applyDefense(g, other(pid), a, target, atk.damage + bonusDamage(g, pid, a));
+    const raw = atk.damage + bonusDamage(g, pid, a) + allyDamage(g, pid, a, atk);
+    const dmg = applyDefense(g, other(pid), a, target, raw);
     return dmg >= hpLeft(g, target);
   });
 }
@@ -114,6 +116,13 @@ function pickSupport(g: Game, pid: PlayerId): Action | null {
           if (t && t.damage >= 30) return play(t.uid);
         } else if (inPlay(me).reduce((s2, x) => s2 + x.damage, 0) >= (e.target === "all" ? 40 : 30))
           return play();
+        break;
+      case "censer":
+        if (inPlay(me).reduce((s2, x) => s2 + x.damage, 0) >= 40 || (a?.statuses.length ?? 0) > 0)
+          return play();
+        break;
+      case "gather":
+        if (me.bench.length < 3 && me.deck.length > 6) return play();
         break;
       case "fullHeal":
       case "cleanse":
