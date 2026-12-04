@@ -35,7 +35,11 @@ const attack = (id: string, i: number) => (getCard(id) as CharacterDef).attacks[
 
 describe("Camino de Santiago set", () => {
   it("all six cards are collectible, St. James is a saint", () => {
-    for (const id of CAMINO_IDS) expect(COLLECTIBLE.some((c) => c.id === id), id).toBe(true);
+    for (const id of CAMINO_IDS)
+      expect(
+        COLLECTIBLE.some((c) => c.id === id),
+        id,
+      ).toBe(true);
     expect(isSaint(getCard(JAMES))).toBe(true);
   });
 
