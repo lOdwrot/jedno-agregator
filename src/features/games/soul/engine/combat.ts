@@ -14,6 +14,7 @@ import type { AbilityEffect, AttackDef, SupportDef } from "../data/types";
 import { FINISH_BONUS, STATUS_INFO } from "../data/types";
 import { emit } from "./events";
 import {
+  alliesInPlay,
   charDef,
   coin,
   draw,
@@ -25,6 +26,7 @@ import {
   nameOfPlayer,
   other,
   ownerOf,
+  placeAllies,
   placeRule,
   say,
   type Game,
@@ -57,7 +59,7 @@ export const placeArmor = (g: Game, pid: PlayerId) => placeAura(g, pid)?.armor ?
 
 export function retreatCost(g: Game, pid: PlayerId, c: InPlay): number {
   const own = abilities(g, pid);
-  if (own.some((a) => a.k === "freeRetreat")) return 0;
+  if (own.some((a) => a.k === "freeRetreat") || placeAllies(g, c)?.freeRetreat) return 0;
   const minus = Math.max(0, ...own.map((a) => (a.k === "retreatMinus" ? a.n : 0)));
   return Math.max(0, charDef(c).retreat - (placeAura(g, pid)?.retreatMinus ?? 0) - minus);
 }
@@ -99,8 +101,18 @@ export function bonusDamage(g: Game, pid: PlayerId, attacker: InPlay): number {
     ab +
     teamBonus(g, pid, attacker) +
     (placeAura(g, pid)?.attackBonus ?? 0) +
+    (placeAllies(g, attacker)?.attackBonus ?? 0) +
     FINISH_BONUS[attacker.finish].damage
   );
+}
+
+/** `perAlly` bonus of an attack: +n for every other own character in play with one of its ids. */
+export function allyDamage(g: Game, pid: PlayerId, attacker: InPlay, atk: AttackDef): number {
+  let n = 0;
+  for (const e of atk.effects ?? [])
+    if (e.k === "perAlly")
+      n += Math.min(e.max ?? 99, alliesInPlay(g, pid, e.ids, attacker.uid)) * e.n;
+  return n;
 }
 
 /** Whether the defender's weakness applies to this attacker (places and `noWeakness` abilities —
@@ -162,7 +174,7 @@ export function previewDamage(g: Game, pid: PlayerId, atk: AttackDef, fuel = 0):
   const me = g.players[pid].active;
   const foe = g.players[other(pid)].active;
   if (!me || !foe || atk.damage === 0) return 0;
-  let raw = atk.damage + bonusDamage(g, pid, me);
+  let raw = atk.damage + bonusDamage(g, pid, me) + allyDamage(g, pid, me, atk);
   for (const e of atk.effects ?? []) {
     if (e.k === "revenge") raw += Math.floor(me.damage / 10) * e.n;
     if (e.k === "fuel") raw += Math.min(fuel, e.max) * e.n;
@@ -422,7 +434,7 @@ export function endTurn(g: Game) {
   const endHeal = placeAura(g, pid)?.endHeal ?? 0;
   for (const c of inPlay(g.players[pid])) {
     const a = own(g, c);
-    healAll(g, [c], endHeal + (a?.k === "endHeal" ? a.n : 0));
+    healAll(g, [c], endHeal + (a?.k === "endHeal" ? a.n : 0) + (placeAllies(g, c)?.endHeal ?? 0));
   }
   for (const who of ["me", "ai"] as const) {
     const c = g.players[who].active;

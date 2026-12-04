@@ -94,6 +94,12 @@ export const ALBUM_ORDER: readonly string[] = [
   "bernadetta", // Św. Bernadetta Soubirous
   "biedaczyna", // Św. Franciszek z Asyżu
   "izydor", // Św. Izydor Oracz
+  "peregrino", // Pielgrzym Camino
+  "jakub", // Św. Jakub Apostoł
+  "camino", // Camino de Santiago
+  "compostela", // Katedra Santiago de Compostela
+  "botafumeiro", // Botafumeiro
+  "albergue", // Nocleg w Albergue de Peregrinos
 ];
 
 const NUMBER = new Map(ALBUM_ORDER.map((id, i) => [id, i + 1]));

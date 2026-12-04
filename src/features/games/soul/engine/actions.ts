@@ -7,6 +7,7 @@ import {
   defendedDamage,
   placeGuards,
   attackCost,
+  allyDamage,
   bonusDamage,
   discardEnergy,
   endTurn,
@@ -164,7 +165,7 @@ function attack(g: Game, pid: PlayerId, index: number, fuel = 0, target?: number
   // `name` stays in the original wording: it keys the signature animations (board/signatures.ts)
   const key = (baseCard(a.cardId) as CharacterDef).attacks[index]?.name ?? atk.name;
   emit(g, { t: "attack", pid, uid: a.uid, target: d.uid, name: key, index });
-  let raw = atk.damage > 0 ? atk.damage + bonusDamage(g, pid, a) : 0;
+  let raw = atk.damage > 0 ? atk.damage + bonusDamage(g, pid, a) + allyDamage(g, pid, a, atk) : 0;
   if (fuel > 0) {
     const burn = handEnergy(g, pid).slice(0, fuel);
     me.hand = me.hand.filter((c) => !burn.includes(c));

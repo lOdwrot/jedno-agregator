@@ -29,7 +29,10 @@ export type AttackEffect =
   /** +n for every 10 damage already on the attacker ("zło dobrem zwyciężaj"). */
   | { k: "revenge"; n: number }
   /** A pope defender (stage 1 of Kandydat na papieża) is knocked out at once, whatever its HP. */
-  | { k: "popeBane" };
+  | { k: "popeBane" }
+  /** +n damage for every OTHER character of the attacker's owner in play with one of these card ids
+   *  (counted up to `max`). */
+  | { k: "perAlly"; ids: readonly string[]; n: number; max?: number };
 
 export interface AttackDef {
   name: string;
@@ -75,7 +78,9 @@ export type AbilityEffect =
   /** +n max HP for every other blessed character ("Bł.") on the owner's side of the table. */
   | { k: "blessedHp"; n: number }
   /** Works from the bench too: the owner's OTHER characters with one of these card ids deal +n damage (no stacking). */
-  | { k: "teamBonus"; ids: string[]; n: number };
+  | { k: "teamBonus"; ids: string[]; n: number }
+  /** Works from the bench too: the owner's characters with one of these card ids get +n max HP (no stacking). */
+  | { k: "allyHp"; ids: readonly string[]; n: number };
 
 /** Abilities the player activates (once per turn); the others are always on. */
 export const ACTIVE_ABILITIES = new Set<AbilityEffect["k"]>([
@@ -168,6 +173,12 @@ export type SupportEffect =
   /** Put a stage 2 card from the hand onto its basic in play, skipping stage 1 (like Rare Candy).
    *  The action's `target` is the basic in play, `with` the hand uid of the stage 2 card. */
   | { k: "skipEvolve" }
+  /** Heal n (+`per` for every character with one of `ids` on your side) from each of your characters,
+   *  then remove every status from your active. */
+  | { k: "censer"; n: number; per: number; ids: readonly string[] }
+  /** Put up to n characters with one of these ids from your deck onto your bench, then draw 1 card for
+   *  every such character you have in play. */
+  | { k: "gather"; ids: readonly string[]; n: number }
   /** Both players put their hand under the deck and draw one card per soul still to win (like Iono). */
   | { k: "iono" }
   | {
@@ -186,6 +197,15 @@ export type SupportEffect =
       guard?: { ids: readonly string[]; over: number };
       /** For BOTH players: damage taken by every saint ("Św.") in play is reduced by n. */
       saintArmor?: number;
+      /** For BOTH players: characters with one of these ids get +hp max HP, +attackBonus damage,
+       *  heal `endHeal` at the end of their owner's turn and (`freeRetreat`) retreat for free. */
+      allies?: {
+        ids: readonly string[];
+        hp?: number;
+        attackBonus?: number;
+        endHeal?: number;
+        freeRetreat?: boolean;
+      };
     };
 
 export interface SupportDef extends BaseDef {

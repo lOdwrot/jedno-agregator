@@ -188,6 +188,13 @@ attack hit above 100 on a Kleryk na praktykach / Kandydat na papieża — checke
 The rare place `jur` (Archikatedralny Sobór św. Jura we Lwowie, `saintArmor: 20` on the place effect, for BOTH players)
 takes 20 off every attack hit on a saint (`isSaint`: name starts with "Św. "; `saintArmor` in `combat.ts`,
 `engine/saintArmor.test.ts`). Św. Jerzy (`jerzy`, rare basic) is the knight saint who goes with it.
+**Camino de Santiago** (`soul/data/camino.ts`, booster-only, `engine/camino.test.ts`): Pielgrzym Camino (`peregrino` — the id
+`pielgrzym` is the Jasna Góra pilgrim) attacks get `perAlly` (+n per OTHER own character with given ids, optional `max`); Św. Jakub
+Apostoł (legendary saint) has `allyHp` (+30 max HP for pilgrims, from the bench, no stacking) and „Syn Gromu” +30 per pilgrim.
+Places carry `allies` (for BOTH players: hp / attackBonus / endHeal / freeRetreat for listed ids, `placeAllies` in `state.ts`):
+Camino de Santiago (+20, free retreat), Katedra Santiago de Compostela (+30 HP, heal 20). Botafumeiro = `censer` (heal all 20 +10 per
+walker, cleanse active), Nocleg w Albergue = `gather` supporter (bench ≤2 pilgrims from the deck, draw 1 per pilgrim in play).
+Booster "Szlak Jakubowy" (`camino`): first card always a pilgrim, 35% legendary only from the Camino set.
 Ksiądz proboszcz has `teamBonus` (Dobry pasterz, works from the bench): the owner's OTHER Kleryk / Wikariusz / Proboszcz deal
 +30 (strongest one, no stacking; `engine/teamBonus.test.ts`). While a choice is pending (`SearchDialog`, the peek dialog) every
 card tile has an "i" badge with the full card (`components/CardPreview.tsx`) and "Spójrz na rękę" opens the hand (`HandDialog`).

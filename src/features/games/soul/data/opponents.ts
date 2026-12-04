@@ -324,8 +324,17 @@ export const OPPONENTS: readonly Opponent[] = [
 ];
 
 const IDEAL_PRIZE: readonly PrizeChance[] = (
-  ["wspolnota", "swieci", "papieze", "zakrystia", "witraze", "skarbiec", "rozeta"] as const
-).map((pack) => ({ pack, chance: 1 / 7 }));
+  [
+    "wspolnota",
+    "swieci",
+    "papieze",
+    "camino",
+    "zakrystia",
+    "witraze",
+    "skarbiec",
+    "rozeta",
+  ] as const
+).map((pack) => ({ pack, chance: 1 / 8 }));
 
 /**
  * "Idealny oponent" (experimental): no fixed deck — the strongest demon deck against the player's

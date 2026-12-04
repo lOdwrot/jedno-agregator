@@ -124,8 +124,37 @@ function blessedBonus(g: Game, c: InPlay): number {
   return e.n * others.length;
 }
 
+/** The place's `allies` rule (for BOTH players) when this character is one of its ids. */
+export function placeAllies(g: Game, c: InPlay) {
+  if (!g.place) return null;
+  const e = (getCard(g.place.cardId) as SupportDef).effect;
+  return e.k === "place" && e.allies?.ids.includes(c.cardId) ? e.allies : null;
+}
+
+/** `allyHp` abilities of the owner's OTHER characters (strongest one, no stacking). */
+function allyHpBonus(g: Game, c: InPlay): number {
+  if (placeRule(g, "noAbilities")) return 0;
+  const owner = ownerOf(g, c);
+  if (!owner) return 0;
+  let best = 0;
+  for (const x of inPlay(g.players[owner])) {
+    const e = charDef(x).ability?.effect;
+    if (x.uid !== c.uid && e?.k === "allyHp" && e.ids.includes(c.cardId))
+      best = Math.max(best, e.n);
+  }
+  return best;
+}
+
+/** Characters of `pid` in play with one of these card ids (except `skip`). */
+export const alliesInPlay = (g: Game, pid: PlayerId, ids: readonly string[], skip?: number) =>
+  inPlay(g.players[pid]).filter((x) => x.uid !== skip && ids.includes(x.cardId)).length;
+
 export const maxHp = (g: Game, c: InPlay) =>
-  charDef(c).hp + FINISH_BONUS[c.finish].hp + blessedBonus(g, c);
+  charDef(c).hp +
+  FINISH_BONUS[c.finish].hp +
+  blessedBonus(g, c) +
+  allyHpBonus(g, c) +
+  (placeAllies(g, c)?.hp ?? 0);
 export const hpLeft = (g: Game, c: InPlay) => Math.max(0, maxHp(g, c) - c.damage);
 export const findInPlay = (p: PlayerState, uid: number) => inPlay(p).find((c) => c.uid === uid);
 export const nameOf = (c: CardInst) => getCard(c.cardId).name;
