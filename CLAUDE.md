@@ -297,7 +297,9 @@ from both → the server deals again. The client first waits for `/api/status` (
 gry się budzi…"), then creates/checks the room over REST. URL hard-coded in `pvp/online.ts` (`SERVER_URL`,
 `VITE_PVP_SERVER` overrides it, e.g. `.env.development.local` → `http://localhost:8787`). Render: free web service
 from this repo, branch `main`, build `npm ci --include=dev`, start `npm run server`, health check `/api/status`,
-auto-deploy on push. Rooms live in memory (a deploy/restart forgets them).
+redeployed by the `deploy-server` job in `deploy.yml` (secret `RENDER_DEPLOY_HOOK`, only when `server/`, `soul/` or the
+dependencies changed — the repo is linked by public URL, so Render itself sees no pushes). Rooms live in memory (a
+deploy/restart forgets them).
 **Rank** (`soul/rank/`): `Profile.xp` points shown at the top of the hub (`RankMeter`: patron portrait above the progress
 bar; tapping the patron opens `PatronDialog` with the story + the ladder). 11 ranks in `ranks.ts`, each with a patron
 whose picture is a card art key. `xp.ts`: every step costs more (`stepCost`), a win gives `WIN_XP[difficulty]`, a defeat or
