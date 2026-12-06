@@ -1,4 +1,7 @@
-/** Messages exchanged by the two browsers of a two-player duel (WebRTC data channel, JSON). */
+/**
+ * Messages of a two-player duel (JSON): between the two browsers over WebRTC ("Lokalnie"), or
+ * between a browser and the game server over a WebSocket ("Online", see `server/rooms.ts`).
+ */
 import { DECK_SIZE, ENERGY_ID, isBasic, MAX_COPIES, MIN_BASICS } from "../data/cards";
 import { PARISH_CARDS } from "../data/parish";
 import { TALE_CARDS } from "../data/tales";
@@ -7,7 +10,7 @@ import type { Action } from "../engine/actions";
 import type { DeckList, Game, PlayerId } from "../engine/state";
 
 /** Bump when the engine or the messages change — older clients are turned away politely. */
-export const PROTOCOL = 17;
+export const PROTOCOL = 18;
 
 export type Msg =
   /** guest → host, right after connecting */
@@ -26,7 +29,22 @@ export type Msg =
   /** host → guest: refused (old version, invalid deck…) */
   | { t: "refuse"; reason: string }
   /** the other player left */
-  | { t: "bye" };
+  | { t: "bye" }
+  /** online, browser → server: take a seat in a room (`token`: back after a dropped connection) */
+  | {
+      t: "join";
+      v: number;
+      code: string;
+      name: string;
+      deck: DeckList;
+      sleeve?: string;
+      token?: string;
+    }
+  /** online, server → browser: your seat ("me" = the engine's first seat) + a token to come back */
+  | { t: "joined"; seat: PlayerId; token: string }
+  /** online, server → browser: the rival's connection dropped / is back */
+  | { t: "away" }
+  | { t: "back" };
 
 const TYPES = new Set<Msg["t"]>([
   "hello",
@@ -38,6 +56,10 @@ const TYPES = new Set<Msg["t"]>([
   "rematch",
   "refuse",
   "bye",
+  "join",
+  "joined",
+  "away",
+  "back",
 ]);
 
 /** Shallow check of anything that arrives over the wire (the deck is checked by `validDeck`). */

@@ -32,8 +32,11 @@ const app = (label: string) => (
   </div>
 );
 
-describe("multiplayer", () => {
-  beforeEach(() => localStorage.clear());
+describe("multiplayer (WebRTC)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem("jedno-walka-o-dusze:pvp-mode", "local");
+  });
 
   it("refuses a wrong code", async () => {
     render(app("gość"));

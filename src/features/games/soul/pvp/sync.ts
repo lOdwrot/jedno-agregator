@@ -2,7 +2,8 @@
  * Lock-step sync of a two-player duel. The host's browser decides the order of moves: every move
  * (its own, or one the guest asked for) is applied there and then sent as `apply` with a running
  * number and a checksum. The guest replays the same moves on its copy of the deterministic engine;
- * if the checksum ever differs it asks for the whole state.
+ * if the checksum ever differs it asks for the whole state. Online (`server`), the game server plays
+ * the host's part and both browsers replay like the guest.
  */
 import { actorOf, type Action } from "../engine/actions";
 import type { Game, PlayerId } from "../engine/state";
@@ -26,11 +27,16 @@ export class DuelSync {
   private waiting = false;
   private off: () => void;
 
+  /** This browser orders the moves (WebRTC host); online the server does. */
+  private leads: boolean;
+
   constructor(
     readonly role: Role,
     private link: Link,
     private target: SyncTarget,
+    server = false,
   ) {
+    this.leads = role === "host" && !server;
     this.off = link.onMessage((m) => this.receive(m));
   }
 
@@ -43,7 +49,7 @@ export class DuelSync {
     // opening moves name their player: on the guest's screen "me" is the guest
     if (a.type === "redraw" || a.type === "ready") a = { ...a, pid: seatOf(this.role) };
     if (actorOf(this.target.canonical(), a) !== seatOf(this.role)) return;
-    if (this.role === "host") this.commit(a);
+    if (this.leads) this.commit(a);
     else this.link.send({ t: "act", a });
   }
 
@@ -53,7 +59,7 @@ export class DuelSync {
   }
 
   private receive(m: Msg) {
-    if (this.role === "host") {
+    if (this.leads) {
       if (m.t === "act" && actorOf(this.target.canonical(), m.a) === "ai") this.commit(m.a);
       else if (m.t === "resync")
         this.link.send({ t: "state", n: this.n, game: this.target.canonical() });

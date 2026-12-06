@@ -19,6 +19,7 @@ npm run build        # typecheck + production build to dist/
 npm run check        # typecheck + lint + unit tests — must be green before every commit
 npm run test         # Vitest (unit + component)
 npm run e2e          # Playwright smoke + axe accessibility (against `vite preview`)
+npm run server       # online duel server (server/, port $PORT or 8787) — deployed on Render
 ```
 
 ## Architecture — the one rule that explains everything
@@ -283,7 +284,20 @@ deterministic engine (resync with the full state on mismatch). The engine always
 guest `"ai"` (`g.pvp` set: no AI, both sides `parish`, both pick their first character, chained promotes); the guest's
 screen shows `flipGame(g)`. Log lines about a player's move go through `say(g, pid, mine, solo, rival)` so each
 person reads them from their side (`g.pvp.log` / `g.pvp.reason` hold the guest's copy). No talents for PvP.
-Bump `PROTOCOL` in `pvp/protocol.ts` whenever the engine or messages change.
+Bump `PROTOCOL` in `pvp/protocol.ts` whenever the engine or messages change (the server checks it too — redeploy it).
+The lobby has two modes (`PvpLobby` chips, choice in localStorage): **Online** (default, `OnlinePanel`) and **Lokalnie**
+(WebRTC, `LocalPanel`); both share `LobbyCards`. **Online server** (`server/`, Node + `ws`, run with tsx, imports the
+same engine from `src/`): REST `GET /api/status` (rooms/players numbers, no names or codes), `POST /api/rooms` (→ code),
+`GET /api/rooms/:code`; WebSocket `/ws` for the game. The server is the authority: `RoomStore` (`server/rooms.ts`,
+pure, `rooms.test.ts`) applies every `act` with `dispatch` and broadcasts `apply`; both browsers replay it like the
+WebRTC guest (`DuelSync` with `server`: nobody `leads`). Seat "me" = first to sit (role "host"). A dropped socket keeps
+its seat 2 min (`wsLink.ts` retries with the seat token → `state`; the rival sees `away`/`back`); the room closes
+when both players left (`bye` or grace over) or nobody joined for 30 min. After a game both stay in the room: "Rewanż"
+from both → the server deals again. The client first waits for `/api/status` (free Render instance sleeps → "Serwer
+gry się budzi…"), then creates/checks the room over REST. URL hard-coded in `pvp/online.ts` (`SERVER_URL`,
+`VITE_PVP_SERVER` overrides it, e.g. `.env.development.local` → `http://localhost:8787`). Render: free web service
+from this repo, branch `main`, build `npm ci --include=dev`, start `npm run server`, health check `/api/status`,
+auto-deploy on push. Rooms live in memory (a deploy/restart forgets them).
 **Rank** (`soul/rank/`): `Profile.xp` points shown at the top of the hub (`RankMeter`: patron portrait above the progress
 bar; tapping the patron opens `PatronDialog` with the story + the ladder). 11 ranks in `ranks.ts`, each with a patron
 whose picture is a card art key. `xp.ts`: every step costs more (`stepCost`), a win gives `WIN_XP[difficulty]`, a defeat or

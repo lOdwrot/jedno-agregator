@@ -31,7 +31,7 @@ interface Props {
   /** Who we play against (top bar). */
   opponent: { emoji: string; name: string; theme?: "infernal" };
   /** Two-player duel: the screen shows this seat and moves go through the WebRTC sync. */
-  net?: { role: Role; link: Link };
+  net?: { role: Role; link: Link; server?: boolean };
   onOver: (g: Game) => void;
   /** A demon card was seen for the first time in this duel (one call per card on the table) — bestiary. */
   onSighting?: (cardId: string) => void;

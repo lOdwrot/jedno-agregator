@@ -13,6 +13,8 @@ export interface Session {
   names: Record<PlayerId, string>;
   /** Card sleeves of both players, in the host's perspective ("me" = host). */
   sleeves: Record<PlayerId, string>;
+  /** Online: the game server keeps the game and deals rematches (both players ask for one). */
+  server?: boolean;
 }
 
 export const newPvpGame = (decks: Record<PlayerId, DeckList>, names: Record<PlayerId, string>) =>
